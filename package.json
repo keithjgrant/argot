@@ -93,6 +93,7 @@
     "cssnano": "^9.9.0",
     "postcss": "^8.5.33",
     "postcss-reporter": "^7.1.0",
+    "search-closest": "^3.1.0",
     "stylelint": "^18.0.0",
     "stylelint-config-recommended": "^19.0.0"
   },
