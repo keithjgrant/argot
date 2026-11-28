@@ -3,20 +3,27 @@ import { runSemantics } from '../semantics/cli.ts';
 import { runPalette } from '../palette/cli.ts';
 import { runProcessor } from '../processor/cli.ts';
 import { printError } from './print.ts';
+import { getConfig } from './getConfig.ts';
 
 async function run() {
   try {
-    await handleArgs(process.argv.slice(2));
+    await routeArgs(process.argv.slice(2));
   } catch (e) {
     printError(e);
     process.exit(1);
   }
 }
 
-async function handleArgs(args: string[]) {
+async function routeArgs(args: string[]) {
   const [command, ...rest] = args;
+  const config = await getConfig();
 
-  if (!command || ['help', '--help', '-h'].includes(command)) {
+  if (!command && !config) {
+    process.stdout.write(USAGE);
+    return;
+  }
+
+  if (['help', '--help', '-h'].includes(command)) {
     process.stdout.write(USAGE);
     return;
   }
@@ -29,8 +36,12 @@ async function handleArgs(args: string[]) {
     return await runPalette(rest);
   }
 
-  if (command.endsWith('.css')) {
-    return await runProcessor(args);
+  if (command === 'process') {
+    return await runProcessor(rest, config);
+  }
+
+  if (!command || command.endsWith('.css')) {
+    return await runProcessor(args, config);
   }
 
   printError(`Unknown command: ${command}`);
