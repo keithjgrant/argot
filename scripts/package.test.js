@@ -27,6 +27,7 @@ const LINKED_DEPENDENCIES = [
   'postcss',
   'postcss-reporter',
   'cssnano',
+  'search-closest',
 ];
 
 // link a dependency into node_modules so imports resolve while running from dist
