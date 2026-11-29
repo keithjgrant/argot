@@ -1,8 +1,9 @@
 ---
 layout: docs.njk
 title: Configuration file
-description: Argot configuration file structure and options
+description: Argot configuration file structure
 permalink: /docs/reference/configuration/
+human-reviewed: true
 ---
 
 # Configuration file
@@ -30,9 +31,7 @@ Example shape:
     "lintConfig": "stylelint.config.js",
     "minify": true
   },
-  "scaffold": {
-    "directory": "styles"
-  },
+  "scaffoldDirectory": "styles",
   "palette": {
     "output": "styles/primitives.css",
     "seedColors": [
@@ -58,6 +57,13 @@ Example shape:
 
 All fields are optional, but CLI commands may require some values as
 command-line arguments if not provided in your config file.
+
+Options are grouped under the feature they affect. Note that scaffolding uses
+both palette and semantics, so options from those sections are used when running
+`argot scaffold`.
+
+See [Configuration options]({{ '/docs/reference/' | url }}) for explanation of
+all options.
 
 ## Related
 

@@ -1,157 +1,93 @@
 ---
 layout: docs.njk
-title: CLI
-description:
-  argot command-line reference—process CSS, semantics, palette, scaffold, help.
+title: Configuration options
+description: Argot configuration options
 permalink: /docs/reference/
 ---
 
-# CLI
+# Options
 
-Package name: **`argot-css`**. Binary name: **`argot`**.
+Options may be set via [configuration
+file]({{ '/docs/reference/configuration/' | url }}) or, in most cases, via [CLI
+commands]({{ '/docs/reference/cli/' | url }}). Command-line arguments always
+override config file settings.
 
-```bash
-npm install argot-css
-npx argot <command>
-# or via package.json scripts after install
-```
+## Processor
 
-Requires **Node.js 22.18+**. The package is native ESM.
+These four options control the Argot [processor]({{ '/docs/processor/' | url }})
+(CLI command `argot` or `argot process`), and are specified under the
+`processor` key of the config file.
 
-```text
-Usage:
-  argot <input.css> <output.css> [options]   Process CSS
-  argot semantics [path] [--extended]        Write semantic CSS template
-  argot palette <definition.json> [out.css]  Write primitive palette CSS
-  argot scaffold [directory]                 Write starter stylesheet tree
-  argot help                                 Show help
-```
+### Input source
 
-Dispatch rules:
+| Config             | CLI                                     | Type     | Default                |
+| ------------------ | --------------------------------------- | -------- | ---------------------- |
+| `processor.source` | 1st positional argument (`<input.css>`) | `string` | <i>none</i> (required) |
 
-- `semantics`, `palette`, `scaffold`, and `help` / `--help` / `-h` are
-  subcommands.
-- If the first argument ends with `.css`, the CLI runs the **processor** (no
-  `process` subcommand).
+File path to the entry stylesheet for processing. Relative paths resolve from
+the current working directory. Must end in `.css`.
 
-Deep dives: [Processor]({{ '/docs/processor/' | url }}), [Semantic
-tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}), [Palette
-generator]({{ '/docs/scaffold/palette-generator/' | url }}),
-[Scaffold]({{ '/docs/scaffold/' | url }}).
+Processor source and processor destination must both be provided via the same
+method (i.e. if one is passed via CLI, both must be).
 
----
+### Output destination
 
-## `argot <input.css> <output.css>`
+| Config                  | CLI                                      | Type     | Default                |
+| ----------------------- | ---------------------------------------- | -------- | ---------------------- |
+| `processor.destination` | 2nd positional argument (`<output.css>`) | `string` | <i>none</i> (required) |
 
-Assemble local `@import`s, lint, minify, write output.
+File path where processed CSS will be written. Relative paths resolve from the
+current working directory. Must end in `.css`. Parent directories are created as
+needed.
 
-```bash
-argot styles/index.css dist/styles.css
-argot styles/index.css dist/styles.css --lint-config=./stylelint.config.js
-argot styles/index.css dist/styles.css -c ./stylelint.config.js
-```
+Processor source and processor destination must both be provided via the same
+method (i.e. if one is passed via CLI, both must be).
 
-| Argument / flag        | Meaning                                                                                       |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `input.css`            | Entry stylesheet (required)                                                                   |
-| `output.css`           | Destination (required). Parent directories are created.                                       |
-| `--lint-config` / `-c` | Stylelint config file. When omitted, built-in default (recommended + `argot/color-contrast`). |
+### Stylelint config
 
-Paths resolve against the current working directory. Does not run palette,
-semantics, or scaffold generation.
+| Config                 | CLI                    | Type     | Default                   |
+| ---------------------- | ---------------------- | -------- | ------------------------- |
+| `processor.lintConfig` | `--lint-config` / `-c` | `string` | built-in Stylelint config |
 
----
+Path to a Stylelint config file. Relative paths resolve from the current working
+directory. When omitted, Argot uses its [built-in
+default]({{ '/docs/processor/linting/#default-configuration' | url }}).
 
-## `argot semantics [path] [--extended]`
+### CSS minify
 
-Write a semantic custom-property template (`:root` declarations).
+| Config             | CLI         | Type                | Default |
+| ------------------ | ----------- | ------------------- | ------- |
+| `processor.minify` | <i>none</i> | boolean or `"both"` | `true`  |
 
-```bash
-argot semantics
-argot semantics ./styles/semantics.css
-argot semantics --extended
-argot semantics ./styles/semantics-extended.css --extended
-```
+Controls whether or not processed CSS is minified using cssnano.
 
-| Argument / flag | Meaning                                           |
-| --------------- | ------------------------------------------------- |
-| `path`          | Output file (default `./semantics.css`)           |
-| `--extended`    | Include extended-tier tokens (default: core only) |
+Valid options:
 
-Creates parent directories as needed. **Overwrites** an existing file at the
-output path. Refuses if the path is a directory.
+- `true` (default) — minifies processed CSS
+- `false` — does not minify CSS during processing
+- `"both"` — outputs both minified (`*.min.css`) and unminified (`*.css`) copies
+  of processed CSS.
 
----
+## Scaffold directory
 
-## `argot palette <definition.json> [output.css]`
+| Config              | CLI           | Type     | Default    |
+| ------------------- | ------------- | -------- | ---------- |
+| `scaffoldDirectory` | `--directory` | `string` | `./styles` |
 
-Generate primitive palette CSS from a versioned JSON definition.
+Path where output files of [scaffold]({{ '/docs/scaffold' | url }}) will be
+written. Relative paths resolve from the current working directory.
 
-```bash
-argot palette ./palette.json
-argot palette ./palette.json ./styles/primitives.css
-argot palette ./palette.json ./styles/primitives.css --dry-run
-argot palette ./palette.json ./styles/primitives.css --force
-argot palette --help
-```
+## Palette
 
-| Argument / flag   | Meaning                                                                           |
-| ----------------- | --------------------------------------------------------------------------------- |
-| `definition.json` | Palette definition (required)                                                     |
-| `output.css`      | Destination (default `./primitives.css`)                                          |
-| `--force`         | Allow replacing an existing output file                                           |
-| `--dry-run`       | Validate and render without writing (still requires `--force` if the path exists) |
-| `--help` / `-h`   | Palette-specific usage                                                            |
+The following options control the [palette
+generator]({{ '/docs/scaffold/palette-generator/' | url}}) when running
+`argot palette` and `argot scaffold`. These are specified under the `palette`
+key of the config file.
 
-Input and output paths must differ. Existing files are refused without
-`--force`. See [Palette
-generator]({{ '/docs/scaffold/palette-generator/' | url }}) for the definition
-schema (`seedColors`, curves, format, gamut).
+### Palette output file
 
----
+| Config           | CLI         | Type     | Default                                  |
+| ---------------- | ----------- | -------- | ---------------------------------------- |
+| `palette.output` | <i>none</i> | `string` | `<scaffoldDirectory>/vars-primitive.css` |
 
-## `argot scaffold [directory]`
-
-Write a starter layered CSS tree (entrypoint, reset, base, token hooks,
-modules).
-
-```bash
-argot scaffold
-argot scaffold ./path/to/project
-```
-
-Refuses destructive overwrite of existing consumer-owned files unless forced;
-prefer dry-run when available. File map:
-[Architecture]({{ '/docs/scaffold/architecture/' | url }}).
-
----
-
-## `argot help`
-
-```bash
-argot help
-argot --help
-argot -h
-```
-
-Prints top-level usage to stdout.
-
----
-
-## Exit status and errors
-
-Failures (unknown command, invalid args, missing files, validation errors) print
-to stderr and exit **nonzero**. Successful writes may print a short confirmation
-(e.g. palette `Wrote …`, semantics `Wrote …`, processor destination message).
-
----
-
-## Library vs CLI
-
-Most generation and palette logic is also available as package subpath imports
-(no subprocess). See [Installation]({{ '/docs/installation/' | url }}) and
-[Technical details]({{ '/docs/reference/technical/' | url }}). There is **no**
-root `argot-css` JS entrypoint—import named subpaths only.
-
-Full typed API notes ship in the package as
-[`docs/api.md`](https://github.com/keithjgrant/argot/blob/main/docs/api.md).
+Path where palette custom properties will be written.
