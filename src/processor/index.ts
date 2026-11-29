@@ -7,7 +7,7 @@ import atImport from './atImport.ts';
 import { print } from '../cli/print.ts';
 import { ANSI_GREEN } from '../cli/ansiColors.ts';
 import defaultLintConfig from './stylelintDefault.ts';
-import type { ArgotConfig } from '../cli/getConfig.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
 /**
  * Processes stylesheet and outputs destination css
@@ -31,7 +31,7 @@ async function processStylesheet(
 
   const result = await postcss([
     atImport(),
-    getStylelint(config.lintConfig),
+    getStylelint(config.processor?.lintConfig),
     cssnano(),
     reporter({ clearReportedMessages: true }),
   ]).process(css, {

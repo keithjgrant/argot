@@ -1,13 +1,6 @@
 import { createRequire } from 'module';
 import { FileSearcher, type SearcherOptions } from 'search-closest';
 
-export interface ArgotConfig {
-  cssSource?: string;
-  cssDest?: string;
-  lintConfig?: string;
-  minify?: boolean | 'both';
-}
-
 type SearchTarget =
   string | { name: string; filter: SearcherOptions['filter'] };
 
@@ -22,7 +15,8 @@ const CONFIG_FILES: SearchTarget[] = [
       }
     },
   },
-  // '.argotrc',
+  '.argot.json',
+  'argot.json',
   '.argotrc.json',
   'argot.config.json',
 ];
@@ -30,9 +24,8 @@ const CONFIG_FILES: SearchTarget[] = [
 const require = createRequire(import.meta.url);
 
 async function loadConfigFromPackageJson(path: string) {
-  const json = await import(path);
-  const { argot } = JSON.parse(json);
-  return !!argot;
+  const json = require(path);
+  return !!json.argot;
 }
 
 export async function getConfig() {
