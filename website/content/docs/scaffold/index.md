@@ -21,7 +21,7 @@ build step, or process CSS that never came from a scaffold.
 ## Command
 
 ```bash
-argot scaffold [directory]
+argot scaffold [--directory=path/to/directory]
 ```
 
 Default target is the current working directory (or a path you pass). The
