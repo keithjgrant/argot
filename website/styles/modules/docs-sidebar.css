@@ -47,3 +47,14 @@
     color: var(--text-primary);
   }
 }
+
+.docs-container {
+  & h2 {
+    border-block-start: 1px solid var(--border-color-subtle);
+    padding-block-start: var(--space-md);
+  }
+
+  & h3 {
+    margin-block-start: var(--space-xl);
+  }
+}
