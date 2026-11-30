@@ -9,7 +9,7 @@ export interface ProcessorConfig {
 
 export interface ArgotConfig {
   processor?: ProcessorConfig;
-  scaffoldDirectory: string;
+  scaffoldDirectory?: string;
   semanticSet?: 'core' | 'extended';
   palette?: PaletteDefinition;
 }
