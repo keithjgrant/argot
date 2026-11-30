@@ -3,6 +3,7 @@ layout: docs.njk
 title: Configuration options
 description: Argot configuration options
 permalink: /docs/reference/
+human-reviewed: true
 ---
 
 # Options
@@ -63,7 +64,7 @@ Controls whether or not processed CSS is minified using cssnano.
 
 Valid options:
 
-- `true` (default) — minifies processed CSS
+- `true` — minifies processed CSS
 - `false` — does not minify CSS during processing
 - `"both"` — outputs both minified (`*.min.css`) and unminified (`*.css`) copies
   of processed CSS.
@@ -90,4 +91,119 @@ key of the config file.
 | ---------------- | ----------- | -------- | ---------------------------------------- |
 | `palette.output` | <i>none</i> | `string` | `<scaffoldDirectory>/vars-primitive.css` |
 
-Path where palette custom properties will be written.
+Path where palette custom properties will be written. Relative paths resolve
+from the current working directory.
+
+### Palette seed colors
+
+| Config               | CLI         | Type               | Default |
+| -------------------- | ----------- | ------------------ | ------- |
+| `palette.seedColors` | <i>none</i> | `array` of objects | `[]`    |
+
+An array of seed color definitions. Each seed color will be used to produce a
+set of 16 color shades. Each seed color object contains a color and an optional
+name:
+
+```json
+{
+  "name": "green",
+  "color": "#009366"
+}
+```
+
+A color name will be generated if one is not provided. The resulting shades will
+be the `name` followed by a numbers 1 through 16 (e.g. `green-4`), with 1 near
+white and 16 near black.
+
+The `color` value may be expressed in any valid CSS color format.
+
+These seeds are only used during palette generation. Once you are satisfied with
+your site's colors, it is safe to delete them, but it may be beneficial to keep
+them for future reference or for redesigns.
+
+### Lightness curve
+
+| Config                   | CLI         | Type     | Default   |
+| ------------------------ | ----------- | -------- | --------- |
+| `palette.lightnessCurve` | <i>none</i> | `string` | `uniform` |
+
+Controls the lightness values of the 16 generated shades of each hue.
+
+Valid options:
+
+- `uniform` — Uses hand-crafted lightness scales and ensures all palette hues
+  share uniform lightness. Seed colors may be rounded slightly.
+- `inclusive` — Preserves seed colors and evenly spaces shades around them.
+- `centered` — Places seed colors at the middle of each set of shades.
+
+See [palette generator]({{ '/docs/scaffold/palette-generator/' | url }}) for
+more details.
+
+### Chroma curve
+
+| Config                | CLI         | Type     | Default    |
+| --------------------- | ----------- | -------- | ---------- |
+| `palette.chromaCurve` | <i>none</i> | `string` | `centered` |
+
+Controls the chroma values (vividness) of the 16 generated shades of each hue.
+
+Valid options:
+
+- `centered` — Shades near the center of the scale have the highest chroma.
+- `weighted` — Shades near the seed color have the highest chroma. Useful for
+  light/pastel palettes.
+
+See [palette generator]({{ '/docs/scaffold/palette-generator/' | url }}) for
+more details.
+
+### Color format
+
+| Config           | CLI         | Type     | Default |
+| ---------------- | ----------- | -------- | ------- |
+| `palette.format` | <i>none</i> | `string` | `oklch` |
+
+The color format of the generated palette CSS.
+
+Valid options:
+
+- `hex`
+- `rgb`
+- `hsl`
+- `hwb`
+- `oklch`
+- `oklab`
+- `lch`
+- `lab`
+
+Note that `hex`, `rgb`, `hsl`, or `hwb` color formats can only specify colors in
+the sRGB gamut; computed colors will be rounded to the nearest sRGB value. The
+newer color formats can express wide gamut colors; computed colors will be
+rounded to the nearest P3 gamut value (most hardware is not capable of
+displaying colors outside this range).
+
+## Semantic properties
+
+The following two properties control the use of Argot's [semantic
+tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
+
+### Semantic output file
+
+| Config             | CLI         | Type     | Default                                 |
+| ------------------ | ----------- | -------- | --------------------------------------- |
+| `semantics.output` | <i>none</i> | `string` | `<scaffoldDirectory>/vars-semantic.css` |
+
+Path where semantic custom properties will be written. Relative paths resolve
+from the current working directory.
+
+### Semantic token set
+
+| Config          | CLI         | Type     | Default |
+| --------------- | ----------- | -------- | ------- |
+| `semantics.set` | <i>none</i> | `string` | `core`  |
+
+Controls whether to generate the core or extended set of semantic properties.
+
+Supported values:
+
+- `core`
+- `extended`
