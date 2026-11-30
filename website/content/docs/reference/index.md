@@ -28,7 +28,7 @@ These four options control the Argot [processor]({{ '/docs/processor/' | url }})
 File path to the entry stylesheet for processing. Relative paths resolve from
 the current working directory. Must end in `.css`.
 
-Processor source and processor destination must both be provided via the same
+Processor input source and output destination must both be provided via the same
 method (i.e. if one is passed via CLI, both must be).
 
 ### Output destination
@@ -41,8 +41,8 @@ File path where processed CSS will be written. Relative paths resolve from the
 current working directory. Must end in `.css`. Parent directories are created as
 needed.
 
-Processor source and processor destination must both be provided via the same
-method (i.e. if one is passed via CLI, both must be).
+Processor input source and output processor destination must both be provided
+via the same method (i.e. if one is passed via CLI, both must be).
 
 ### Stylelint config
 

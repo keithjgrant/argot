@@ -20,19 +20,20 @@ Requires **Node.js 22.18+**. The package is native ESM.
 
 ```text
 Usage:
-  argot <input.css> <output.css> [options]   Process CSS
-  argot semantics [path] [--extended]        Write semantic CSS template
-  argot palette <definition.json> [out.css]  Write primitive palette CSS
-  argot scaffold [directory]                 Write starter stylesheet tree
-  argot help                                 Show help
+  argot <input.css> <output.css> [options]    Process CSS
+  argot process <input.css> <output.css>      Process CSS
+  argot scaffold [--directory=path/to/dir]    Scaffold stylesheets for new project
+  argot semantics [path] [--extended]         Write semantic CSS template
+  argot palette <definition.json> [out.css]   Write primitive palette CSS
+  argot help                                  Show help
 ```
 
 Dispatch rules:
 
-- `semantics`, `palette`, `scaffold`, and `help` / `--help` / `-h` are
-  subcommands.
-- If the first argument ends with `.css`, the CLI runs the **processor** (no
-  `process` subcommand).
+- `process`, `scaffold`, `semantics`, `palette`, and `help` / `--help` / `-h`
+  are subcommands.
+- If the first argument ends with `.css`, the CLI runs the **processor**
+  (equivalent to `process` subcommand).
 
 Deep dives: [Processor]({{ '/docs/processor/' | url }}), [Semantic
 tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}), [Palette
@@ -62,6 +63,23 @@ semantics, or scaffold generation.
 
 ---
 
+## `argot scaffold [--directory="output/path"]`
+
+Write a starter layered CSS tree (entrypoint, reset, base, token hooks,
+modules).
+
+```bash
+argot scaffold
+argot scaffold --directory="./path/to/project"
+argot scaffold --overwrite
+```
+
+Refuses overwrite of existing consumer-owned files unless forced with
+`--overwrite` flag. File map:
+[Architecture]({{ '/docs/scaffold/architecture/' | url }}).
+
+---
+
 ## `argot semantics [path] [--extended]`
 
 Write a semantic custom-property template (`:root` declarations).
@@ -75,7 +93,7 @@ argot semantics ./styles/semantics-extended.css --extended
 
 | Argument / flag | Meaning                                           |
 | --------------- | ------------------------------------------------- |
-| `path`          | Output file (default `./semantics.css`)           |
+| `path`          | Output file (default `./vars-semantic.css`)       |
 | `--extended`    | Include extended-tier tokens (default: core only) |
 
 Creates parent directories as needed. **Overwrites** an existing file at the
@@ -98,7 +116,7 @@ argot palette --help
 | Argument / flag   | Meaning                                                                           |
 | ----------------- | --------------------------------------------------------------------------------- |
 | `definition.json` | Palette definition (required)                                                     |
-| `output.css`      | Destination (default `./primitives.css`)                                          |
+| `output.css`      | Destination (default `./vars-primitive.css`)                                      |
 | `--force`         | Allow replacing an existing output file                                           |
 | `--dry-run`       | Validate and render without writing (still requires `--force` if the path exists) |
 | `--help` / `-h`   | Palette-specific usage                                                            |
@@ -107,22 +125,6 @@ Input and output paths must differ. Existing files are refused without
 `--force`. See [Palette
 generator]({{ '/docs/scaffold/palette-generator/' | url }}) for the definition
 schema (`seedColors`, curves, format, gamut).
-
----
-
-## `argot scaffold [directory]`
-
-Write a starter layered CSS tree (entrypoint, reset, base, token hooks,
-modules).
-
-```bash
-argot scaffold
-argot scaffold ./path/to/project
-```
-
-Refuses destructive overwrite of existing consumer-owned files unless forced;
-prefer dry-run when available. File map:
-[Architecture]({{ '/docs/scaffold/architecture/' | url }}).
 
 ---
 
