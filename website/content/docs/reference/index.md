@@ -87,9 +87,9 @@ key of the config file.
 
 ### Palette output file
 
-| Config           | CLI         | Type     | Default                                  |
-| ---------------- | ----------- | -------- | ---------------------------------------- |
-| `palette.output` | <i>none</i> | `string` | `<scaffoldDirectory>/vars-primitive.css` |
+| Config           | CLI                                                | Type     | Default                                  |
+| ---------------- | -------------------------------------------------- | -------- | ---------------------------------------- |
+| `palette.output` | first positional argument<br />for `argot palette` | `string` | `<scaffoldDirectory>/vars-primitive.css` |
 
 Path where palette custom properties will be written. Relative paths resolve
 from the current working directory.
@@ -188,18 +188,18 @@ tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
 
 ### Semantic output file
 
-| Config             | CLI         | Type     | Default                                 |
-| ------------------ | ----------- | -------- | --------------------------------------- |
-| `semantics.output` | <i>none</i> | `string` | `<scaffoldDirectory>/vars-semantic.css` |
+| Config             | CLI                                                 | Type     | Default                                 |
+| ------------------ | --------------------------------------------------- | -------- | --------------------------------------- |
+| `semantics.output` | first positional argument<br />for `argot semantic` | `string` | `<scaffoldDirectory>/vars-semantic.css` |
 
 Path where semantic custom properties will be written. Relative paths resolve
 from the current working directory.
 
 ### Semantic token set
 
-| Config          | CLI         | Type     | Default |
-| --------------- | ----------- | -------- | ------- |
-| `semantics.set` | <i>none</i> | `string` | `core`  |
+| Config          | CLI     | Type     | Default |
+| --------------- | ------- | -------- | ------- |
+| `semantics.set` | `--set` | `string` | `core`  |
 
 Controls whether to generate the core or extended set of semantic properties.
 
