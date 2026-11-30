@@ -37,15 +37,14 @@ A typical layout (names may match `styles/` in the app):
 
 ```text
 styles/
-  styles.css          # entry: @layer order + @import into layers
-  reset.css           # box model, form fonts, reduced-motion baseline
-  base.css            # document defaults using semantic tokens
-  primitives.css      # palette scales / raw values (often generated)
-  semantics.css       # intent tokens mapped to primitives
-  layout.css          # optional shared layout helpers
+  index.css           # entry: @layer order + @import into layers
+  vars-primitive.css  # color primitive custom properties
+  vars-semantic.css   # semantic tokens custom properties (template)
+  reset.css           # unopinionated CSS reset
+  base.css            # document defaults
+  layout.css          # placeholder for layout styles
   modules/
-    index.css         # @import each module partial
-    ….css
+    index.css         # placeholder to @import each module partial
 ```
 
 This documentation site’s `website/styles/` follows the same pattern and is a
@@ -56,7 +55,7 @@ live example of the architecture.
 | Kind of file                             | Who owns it after scaffold                                                                                |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Entrypoint, reset, base, layout, modules | **You** — edit freely; scaffold does not reclaim them                                                     |
-| Semantic mappings (`semantics.css`)      | **You** — fill and maintain values; regenerate only when you choose a fresh template                      |
+| Semantic mappings (`vars-semantic.css`)  | **You** — fill and maintain values; regenerate only when you choose a fresh template                      |
 | Primitive palette CSS                    | **Generator-owned** when produced by `argot palette` — regenerate from the JSON definition with `--force` |
 | Build output (`dist/…`)                  | **Processor** — never confuses source with output                                                         |
 

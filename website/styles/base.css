@@ -116,3 +116,9 @@ td {
 th {
   text-align: start;
 }
+
+hr {
+  margin-block-start: var(--space-lg);
+  border-block-start: 1px solid var(--border-color);
+  border-block-end: 0;
+}
