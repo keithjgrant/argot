@@ -82,8 +82,11 @@ written. Relative paths resolve from the current working directory.
 
 The following options control the [palette
 generator]({{ '/docs/scaffold/palette-generator/' | url}}) when running
-`argot palette` and `argot scaffold`. These are specified under the `palette`
-key of the config file.
+`argot palette` and `argot scaffold`.
+
+These are specified under the `palette` key of the config file. The `--force`
+and `--dry-run` flags documented below apply only to `argot palette` CLI command
+and cannot be set it config.
 
 ### Palette output file
 
@@ -180,6 +183,24 @@ the sRGB gamut; computed colors will be rounded to the nearest sRGB value. The
 newer color formats can express wide gamut colors; computed colors will be
 rounded to the nearest P3 gamut value (most hardware is not capable of
 displaying colors outside this range).
+
+### Force overwrite
+
+| Config      | CLI                                 | Type      | Default |
+| ----------- | ----------------------------------- | --------- | ------- |
+| <i>none</i> | `--force`<br /> for `argot palette` | `boolean` | `false` |
+
+The `argot palette` and `argot scaffold` commands will not overwrite existing
+files unless this flag is set.
+
+### Dry run
+
+| Config      | CLI                                   | Type      | Default |
+| ----------- | ------------------------------------- | --------- | ------- |
+| <i>none</i> | `--dry-run`<br /> for `argot palette` | `boolean` | `false` |
+
+Running `argot palette --dry-run` will validate your palette config and generate
+CSS without writing it to disc.
 
 ## Semantic properties
 
