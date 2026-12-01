@@ -149,7 +149,7 @@ describe('Palette CLI', () => {
 
     test('should reject too many positional arguments', (t) => {
       const cwd = withArgotConfig(t);
-      fails(invoke(cwd, 'one.css', 'two.css'), /Usage:/i);
+      fails(invoke(cwd, 'one.css', 'two.css'), /Error: too many arguments/i);
     });
 
     test('should reject unknown options', (t) => {

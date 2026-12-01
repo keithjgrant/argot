@@ -61,11 +61,11 @@ describe('native TypeScript development entrypoints', () => {
   test('should generate semantics.css via the dev CLI', (t) => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'argot-native-'));
     t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
-    execFileSync(process.execPath, [devCli, 'semantics', 'semantics.css'], {
+    execFileSync(process.execPath, [devCli, 'semantics', 'semantic-out.css'], {
       cwd,
     });
     assert.equal(
-      fs.readFileSync(path.join(cwd, 'semantics.css'), 'utf8'),
+      fs.readFileSync(path.join(cwd, 'semantic-out.css'), 'utf8'),
       generateCss(),
     );
   });
