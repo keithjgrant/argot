@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { normalizePaletteDefinition } from './validation.ts';
 import { generatePaletteCss } from './render.ts';
 import { loadPaletteDefinition, writePalette } from './node.ts';
-import type { PaletteDefinition } from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
 
 const definition: PaletteDefinition = {
   version: 1,
-  seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
+  seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
 
 const samplePath = fileURLToPath(
@@ -25,7 +25,7 @@ function workspace(t: TestContext): string {
 }
 
 describe('loadPaletteDefinition', () => {
-  test('should load numeric seeds directly from sample JSON', () => {
+  test('should load sample fixture JSON with normalized coordinates', () => {
     assert.deepEqual(loadPaletteDefinition(samplePath).seedColors, [
       { name: 'gray', l: 0.6, c: 0.015, h: 250 },
       { name: 'brand', l: 0.6, c: 0.2, h: 250 },
@@ -96,14 +96,13 @@ describe('loadPaletteDefinition', () => {
       input,
       JSON.stringify({
         version: 1,
-        seedColors: [{ name: 'brand', l: '60%', c: 0.2, h: 250 }],
+        seedColors: [{ name: 'brand', color: 'not-a-color' }],
       }),
     );
     assert.throws(
       () => loadPaletteDefinition(input),
       (error: Error) =>
-        error.message.includes(input) &&
-        error.message.includes('seedColors[0].l'),
+        error.message.includes(input) && error.message.includes('not-a-color'),
     );
     assert.deepEqual(fs.readdirSync(cwd), ['palette.json']);
   });
@@ -269,7 +268,9 @@ describe('writePalette', () => {
 
 describe('integration', () => {
   test('should generate primitive CSS from sample JSON', () => {
-    const css = generatePaletteCss(loadPaletteDefinition(samplePath));
+    const css = generatePaletteCss(
+      JSON.parse(fs.readFileSync(samplePath, 'utf8')),
+    );
     assert.match(css, /--gray-16:/);
     assert.match(css, /--brand-16:/);
   });

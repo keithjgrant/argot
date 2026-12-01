@@ -1,8 +1,12 @@
-import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { loadPaletteDefinition, writePalette } from './node.ts';
+import { writePalette } from './node.ts';
+import type {
+  ArgotConfig,
+  PaletteConfig,
+  PaletteDefinition,
+} from '../config/types.ts';
 
-function runPalette(args: string[]): void {
+function runPalette(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -12,27 +16,51 @@ function runPalette(args: string[]): void {
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
+
+  if (!config.palette) {
+    config.palette = {
+      seedColors: [],
+    };
+  }
+  if (!config.scaffoldDirectory) {
+    config.scaffoldDirectory = './styles';
+  }
+
   if (values.help) {
-    console.log(
-      'Usage: argot palette <definition.json> [output.css] [--force] [--dry-run]',
-    );
+    console.log('Usage: argot palette [output.css] [--force] [--dry-run]');
     return;
   }
-  if (positionals.length < 1 || positionals.length > 2) {
-    throw new Error(
-      'Usage: argot palette <definition.json> [output.css] [--force] [--dry-run]',
-    );
+
+  if (positionals.length === 1) {
+    config.palette.output = positionals[0];
   }
-  const [input, output = 'primitives.css'] = positionals;
-  if (path.resolve(input) === path.resolve(output)) {
-    throw new Error('Palette input and output paths must be different');
+
+  if (positionals.length > 1) {
+    throw new Error('Usage: argot palette [output.css] [--force] [--dry-run]');
   }
-  const definition = loadPaletteDefinition(input);
-  const result = writePalette(output, definition, {
+
+  const split = splitPaletteConfig(config.palette);
+  let output = split.output;
+  if (positionals.length === 1) {
+    output = positionals[0];
+  } else if (!output) {
+    output = config.scaffoldDirectory
+      ? `${config.scaffoldDirectory}/vars-primitive.css`
+      : 'styles/vars-primitive.css';
+  }
+  const result = writePalette(output, split.definition, {
     force: values.force,
     dryRun: values['dry-run'],
   });
   console.log(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
+}
+
+function splitPaletteConfig(palette: PaletteConfig): {
+  output?: string;
+  definition: PaletteDefinition;
+} {
+  const { output, ...definition } = palette;
+  return { output, definition };
 }
 
 export { runPalette };

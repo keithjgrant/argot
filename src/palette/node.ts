@@ -2,10 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { normalizePaletteDefinition } from './validation.ts';
 import { generatePaletteCss } from './render.ts';
-import type {
-  NormalizedPaletteDefinition,
-  PaletteDefinition,
-} from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { NormalizedPaletteDefinition } from './types.ts';
 
 export interface WritePaletteOptions {
   force?: boolean;
@@ -50,6 +48,8 @@ function loadPaletteDefinition(filename: string): NormalizedPaletteDefinition {
  * Write only explicitly designated output. Dry runs validate without writing.
  * Exclusive creation protects existing files; forced writes reject symlinks
  * and non-regular files rather than following them.
+ *
+ * outPath is used rather than optional definition.output
  */
 function writePalette(
   outPath: string,
@@ -69,7 +69,7 @@ function writePalette(
   }
   if (stat && !force) {
     throw new Error(
-      `Output already exists: ${resolved}. Use --force to replace it.`,
+      `Output file already exists: ${resolved}. Use --force to replace it.`,
     );
   }
   if (!dryRun) {

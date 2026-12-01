@@ -1,29 +1,44 @@
-import { generateName, dedupeNames } from './generateName.ts';
-import type {
-  NormalizedPaletteDefinition,
-  NormalizedPaletteOptions,
-  OklchColor,
-  PaletteDefinition,
+import {
+  generateName,
+  dedupeNames as dedupeSeedNames,
+} from './generateName.ts';
+import {
+  type NormalizedPaletteDefinition,
+  type PaletteOptions,
+  type NormalizedSeedColor,
+  type OklchColor,
+  LightnessCurve,
+  ChromaCurve,
+  ColorFormat,
 } from './types.ts';
+import Color from 'colorjs.io';
 
 const OPTION_VALUES = {
-  lightnessCurve: ['uniform', 'inclusive', 'centered'],
-  chromaCurve: ['centered', 'weighted'],
-  format: ['oklch', 'hex'],
-  gamut: ['p3', 'srgb'],
+  lightnessCurve: Object.values(LightnessCurve),
+  chromaCurve: Object.values(ChromaCurve),
+  format: Object.values(ColorFormat),
 } as const;
 
 /**
- * Validate a version-1 definition and return a fresh copy with explicit defaults.
+ * Validate a palette definition and return a "normalized" fresh copy with
+ * explicit defaults set.
  * Color names must also be unique across all emitted step names and aliases.
  */
 function normalizePaletteDefinition(
   definition: unknown,
 ): NormalizedPaletteDefinition {
-  checkObject(definition, 'definition', ['version', 'seedColors', 'options']);
-  if (definition.version !== 1) {
+  checkObjectKeys(definition, 'definition', [
+    'version',
+    'seedColors',
+    'lightnessCurve',
+    'chromaCurve',
+    'format',
+  ]);
+
+  if (definition.version && definition.version !== 1) {
     throw new Error('definition.version: expected supported version 1');
   }
+
   if (
     !Array.isArray(definition.seedColors) ||
     definition.seedColors.length === 0
@@ -31,70 +46,89 @@ function normalizePaletteDefinition(
     throw new Error('definition.seedColors: expected a nonempty array');
   }
 
-  // const names = new Set<string>();
   const entries: unknown[] = definition.seedColors;
-  const colors = Array.from(entries, (entry, index) => {
-    const field = `definition.seedColors[${index}]`;
-    checkObject(entry, field, ['name', 'l', 'c', 'h']);
-    checkCoordinates(entry, field);
-    if (!entry.name) {
-      entry.name = generateName(entry);
-      // throw new Error('name ' + entry.name);
-    }
-    checkName(entry.name, `${field}.name`);
-    // for (const name of [
-    //   entry.name,
-    //   ...Array.from({ length: 16 }, (_, i) => `${entry.name}-${i + 1}`),
-    // ]) {
-    //   if (names.has(name)) {
-    //     throw new Error(`${field}.name: duplicate custom property "--${name}"`);
-    //   }
-    //   names.add(name);
-    // }
-    return { name: entry.name, l: entry.l, c: entry.c, h: entry.h };
-  });
+  const colors = Array.from(entries, normalizeSeedColor);
 
   return {
     version: 1,
-    seedColors: dedupeNames(colors),
-    options: normalizeOptions(definition.options),
+    seedColors: dedupeSeedNames(colors),
+    options: normalizeOptions(definition),
   };
 }
 
-function normalizeOptions(options: unknown = {}): NormalizedPaletteOptions {
-  checkObject(options, 'definition.options', Object.keys(OPTION_VALUES));
-  const supplied = options;
-  function option<K extends keyof NormalizedPaletteOptions>(
-    key: K,
-    fallback: NormalizedPaletteOptions[K],
-  ): NormalizedPaletteOptions[K] {
-    const value = Object.hasOwn(supplied, key) ? supplied[key] : fallback;
-    const values = OPTION_VALUES[key];
-    if (!values.some((candidate) => candidate === value)) {
+function normalizeSeedColor(entry: unknown, index: number) {
+  {
+    const fieldName = `definition.seedColors[${index}]`;
+    // let seed: Partial<NormalizedSeedColor> = {};
+
+    let colorStr: string;
+    let name: string = '';
+    if (typeof entry === 'string') {
+      colorStr = entry;
+    } else {
+      checkObjectKeys(entry, fieldName, ['name', 'color']);
+      colorStr = entry.color as string;
+      name = entry.name as string;
+    }
+
+    let parsed;
+    try {
+      parsed = new Color(colorStr.trim()).to('oklch');
+    } catch (error) {
       throw new Error(
-        `definition.options.${key}: expected one of ${values.join(', ')}`,
+        `${fieldName}.color: expected a CSS color (${error instanceof Error ? error.message : String(error)})`,
+        { cause: error },
       );
     }
-    // Runtime membership validation above establishes the public option union.
-    return value as NormalizedPaletteOptions[K];
+
+    const [l, c, h] = parsed.coords;
+    const coords = { l, c, h };
+    checkCoordinates(coords, fieldName);
+
+    const seed: NormalizedSeedColor = {
+      name,
+      ...coords,
+    };
+
+    if (!name) {
+      seed.name = generateName(seed);
+    }
+    checkName(seed.name, `${fieldName}.name`);
+
+    return seed;
   }
-  const result: NormalizedPaletteOptions = {
-    lightnessCurve: option('lightnessCurve', 'uniform'),
-    chromaCurve: option('chromaCurve', 'centered'),
-    format: option('format', 'oklch'),
-    gamut: 'p3',
+}
+
+function normalizeOptions(options: unknown = {}): PaletteOptions {
+  const supplied: Partial<PaletteOptions> = options || {};
+
+  function option<K extends keyof PaletteOptions>(
+    key: K,
+    fallback: PaletteOptions[K],
+  ): PaletteOptions[K] {
+    const value = Object.hasOwn(supplied, key) ? supplied[key] : fallback;
+    const values = OPTION_VALUES[key];
+
+    if (!values.some((candidate) => candidate === value)) {
+      throw new Error(`palette.${key}: expected one of ${values.join(', ')}`);
+    }
+
+    return value as PaletteOptions[K];
+  }
+
+  const result: PaletteOptions = {
+    lightnessCurve: option('lightnessCurve', LightnessCurve.UNIFORM),
+    chromaCurve: option('chromaCurve', ChromaCurve.CENTERED),
+    format: option('format', ColorFormat.OKLCH),
   };
-  result.gamut = option('gamut', result.format === 'hex' ? 'srgb' : 'p3');
-  if (result.format === 'hex' && result.gamut !== 'srgb') {
-    throw new Error('definition.options.gamut: hex output requires srgb');
-  }
   return result;
 }
 
-function checkObject(
+/* Asserts `value` is an object with no unknown/unexpected keys */
+function checkObjectKeys(
   value: unknown,
-  field: string,
-  keys: readonly string[],
+  fieldName: string,
+  validKeys: readonly string[],
 ): asserts value is Record<string, unknown> {
   if (
     value === null ||
@@ -102,11 +136,12 @@ function checkObject(
     Array.isArray(value) ||
     ![Object.prototype, null].includes(Object.getPrototypeOf(value))
   ) {
-    throw new Error(`${field}: expected a plain object`);
+    throw new Error(`${fieldName}: expected a plain object`);
   }
+
   for (const key of Object.keys(value)) {
-    if (!keys.includes(key)) {
-      throw new Error(`${field}.${key}: unknown field`);
+    if (!validKeys.includes(key)) {
+      throw new Error(`${fieldName}.${key}: unknown field`);
     }
   }
 }
@@ -139,14 +174,8 @@ function checkCoordinates(
   }
 }
 
-/** Serialize generation inputs, not generated CSS or browser application state. */
-function serializePaletteDefinition(definition: PaletteDefinition): string {
-  return `${JSON.stringify(normalizePaletteDefinition(definition), null, 2)}\n`;
-}
-
 export {
   normalizePaletteDefinition,
-  serializePaletteDefinition,
   normalizeOptions,
   checkName,
   checkCoordinates,

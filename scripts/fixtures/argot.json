@@ -1,0 +1,13 @@
+{
+  "scaffoldDirectory": ".",
+  "palette": {
+    "version": 1,
+    "seedColors": [
+      { "name": "gray", "color": "oklch(60% 0.015 250)" },
+      { "name": "brand", "color": "oklch(60% 0.2 250)" }
+    ],
+    "lightnessCurve": "inclusive",
+    "chromaCurve": "weighted",
+    "format": "oklch"
+  }
+}

@@ -159,12 +159,15 @@ import assert from 'node:assert/strict';
 import stylelint from 'stylelint';
 import { generateCss } from 'argot-css/semantics';
 import {
-  generatePalette, generatePaletteCss, parseCssColor, serializePaletteDefinition,
+  generatePalette, generatePaletteCss, parseCssColor,
 } from 'argot-css/palette';
 import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
 import { colorContrast } from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
-const definition = { version: 1, seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }] };
+const definition = {
+  version: 1,
+  seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
+};
 assert.deepEqual(parseCssColor('oklch(60% 0.2 250)'), { l: 0.6, c: 0.2, h: 250 });
 const palette = generatePalette(definition);
 assert.equal(palette.colors[0].steps.length, 16);
@@ -174,7 +177,7 @@ assert.equal(colorContrast.ruleName, 'argot/color-contrast');
 const result = writePalette('palette.css', definition);
 assert.equal(result.written, true);
 const fs = await import('node:fs');
-fs.writeFileSync('palette.json', serializePaletteDefinition(definition));
+fs.writeFileSync('palette.json', JSON.stringify(definition));
 assert.equal(loadPaletteDefinition('palette.json').version, 1);
 const lint = await stylelint.lint({
   code: 'a { color: var(--text-primary); }',
@@ -237,12 +240,9 @@ assert.equal(config.plugins[0].ruleName, 'argot/color-contrast');
     });
 
     test('should generate palette CSS', () => {
-      fs.writeFileSync(
-        path.join(cwd, 'palette.json'),
-        JSON.stringify({
-          version: 1,
-          seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
-        }),
+      fs.copyFileSync(
+        path.join(root, 'scripts/fixtures/argot.json'),
+        path.join(cwd, '.argot.json'),
       );
       execFileSync(
         process.execPath,
@@ -250,7 +250,6 @@ assert.equal(config.plugins[0].ruleName, 'argot/color-contrast');
           '--no-experimental-strip-types',
           path.join(installed, 'bin/argot.js'),
           'palette',
-          'palette.json',
           'cli-palette.css',
         ],
         { cwd, stdio: 'pipe' },
@@ -303,12 +302,9 @@ describe('native development commands', () => {
     for (const dependency of LINKED_DEPENDENCIES) {
       linkDependency(cwd, dependency);
     }
-    fs.writeFileSync(
-      path.join(cwd, 'palette.json'),
-      JSON.stringify({
-        version: 1,
-        seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
-      }),
+    fs.copyFileSync(
+      path.join(root, 'scripts/fixtures/argot.json'),
+      path.join(cwd, '.argot.json'),
     );
     execFileSync(
       process.execPath,
@@ -317,7 +313,7 @@ describe('native development commands', () => {
     );
     execFileSync(
       process.execPath,
-      ['scripts/devCli.js', 'palette', 'palette.json'],
+      ['scripts/devCli.js', 'palette', 'primitives.css'],
       { cwd, stdio: 'pipe' },
     );
   });

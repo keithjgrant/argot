@@ -1,26 +1,22 @@
 import Color from 'colorjs.io';
-import { checkName, normalizeOptions } from './validation.ts';
+import { checkName } from './validation.ts';
 import { generatePalette } from './generatePalette.ts';
-import type {
-  NormalizedPaletteOptions,
-  OklchColor,
-  Palette,
-  PaletteDefinition,
-} from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { PaletteOptions, OklchColor, Palette } from './types.ts';
 
 /**
  * Render a model returned by generatePalette without mutating its raw steps.
  * Gamut mapping happens here, independently of CSS output format.
  */
 function renderPaletteCss(palette: Palette): string {
-  const options = normalizeOptions(palette.options);
+  // const options = normalizeOptions(palette.options);
   const blocks = palette.colors.map(({ name, baseStep, steps }) => {
     checkName(name, 'palette color name');
     const lines = steps.map(({ step, l, c, h }) => {
       if (!Number.isInteger(step) || step < 1 || step > 16) {
         throw new Error('palette step: expected an integer from 1 to 16');
       }
-      return `  --${name}-${step}: ${formatColor({ l, c, h }, options)};`;
+      return `  --${name}-${step}: ${formatColor({ l, c, h }, palette.options)};`;
     });
     if (!Number.isInteger(baseStep) || baseStep < 1 || baseStep > 16) {
       throw new Error('palette baseStep: expected an integer from 1 to 16');
@@ -39,11 +35,15 @@ function renderPaletteCss(palette: Palette): string {
 
 function formatColor(
   { l, c, h }: OklchColor,
-  { format, gamut }: NormalizedPaletteOptions,
+  { format }: PaletteOptions,
 ): string {
   if (![l, c, h].every(Number.isFinite)) {
     throw new Error('palette coordinates: expected finite OKLCH values');
   }
+
+  const gamut = ['oklch', 'oklab', 'lch', 'lab'].includes(format)
+    ? 'p3'
+    : 'srgb';
   const color = new Color('oklch', [l, c, h]).toGamut({
     space: gamut,
     method: 'css',
@@ -51,7 +51,7 @@ function formatColor(
   if (format === 'hex') {
     return color.to('srgb').toString({ format: 'hex', collapse: false });
   }
-  return color.to('oklch').toString({ precision: 6 });
+  return color.to(format).toString({ precision: 6 });
 }
 
 function generatePaletteCss(definition: PaletteDefinition): string {

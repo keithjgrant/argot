@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { generatePalette } from './generatePalette.ts';
 import { generatePaletteCss } from './render.ts';
-import type { OklchColor, PaletteDefinition, PaletteOptions } from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { OklchColor, PaletteOptions } from './types.ts';
 
 /*
   Validates functional parity with a previous implementation of the shade
@@ -38,12 +39,13 @@ const golden = JSON.parse(
 
 function definition(
   seed: OklchColor,
-  options?: PaletteOptions,
+  options?: PaletteDefinition,
 ): PaletteDefinition {
+  const { l, c, h } = seed;
   return {
     version: 1,
-    seedColors: [{ name: 'brand', ...seed }],
-    options,
+    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    ...options,
   };
 }
 
@@ -108,7 +110,7 @@ describe('golden palette', () => {
         ['hex', 'srgb'],
       ] as const) {
         const css = generatePaletteCss(
-          definition(seed, { ...options, format, gamut }),
+          definition(seed, { ...options, format }),
         );
         const declarations: Array<[string, string]> = [];
         postcss.parse(css).walkDecls(({ prop, value }) => {

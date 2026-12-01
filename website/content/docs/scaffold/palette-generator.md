@@ -61,12 +61,12 @@ argot palette ./palette.json ./styles/primitives.css --force
 
 Each entry in `seedColors`:
 
-| Field  | Rules                                                                                               |
-| ------ | --------------------------------------------------------------------------------------------------- |
-| `name` | Lowercase ident: `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$` (e.g. `blue`, `brand-primary`). No leading `--`. |
-| `l`    | Finite lightness **0–1** (not 0–100)                                                                |
-| `c`    | Finite, nonnegative chroma                                                                          |
-| `h`    | Finite hue degrees (not wrapped; negatives and values above 360 are kept)                           |
+| Field  | Rules                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------- |
+| `name` | Color identifier: `^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$` (e.g. `blue`, `brand-primary`). No leading `--`. |
+| `l`    | Finite lightness **0–1** (not 0–100)                                                                          |
+| `c`    | Finite, nonnegative chroma                                                                                    |
+| `h`    | Finite hue degrees (not wrapped; negatives and values above 360 are kept)                                     |
 
 Names must not collide with another seed’s reserved steps. For example, `blue`
 and `blue-1` cannot both be seed names because `blue` already emits `--blue-1`.
@@ -125,7 +125,7 @@ one-based, 1–16).
 
 **Browser-safe** (`argot-css/palette`):
 
-- `normalizePaletteDefinition` / `serializePaletteDefinition`
+- `normalizePaletteDefinition`
 - `parseCssColor` — CSS color string → `{ l, c, h }` for composing seeds
 - `generatePalette` — structured scales (raw OKLCH before output mapping)
 - `renderPaletteCss` / `generatePaletteCss`

@@ -12,13 +12,7 @@ import {
   normalizePaletteDefinition,
   parseCssColor,
   renderPaletteCss,
-  serializePaletteDefinition,
-  type ChromaCurve,
-  type ColorFormat,
-  type ColorGamut,
-  type LightnessCurve,
   type NormalizedPaletteDefinition,
-  type OklchColor,
   type Palette,
   type PaletteDefinition,
   type PaletteOptions,
@@ -33,20 +27,15 @@ import { colorContrast } from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
 import type { Config, Plugin } from 'stylelint';
 
-const lightness: LightnessCurve = 'centered';
-const chroma: ChromaCurve = 'weighted';
-const format: ColorFormat = 'oklch';
-const gamut: ColorGamut = 'p3';
-const options: PaletteOptions = {
-  lightnessCurve: lightness,
-  chromaCurve: chroma,
-  format,
-  gamut,
-};
+const lightness = 'centered' as const;
+const chroma = 'weighted' as const;
+const format = 'oklch' as const;
 const definition = {
   version: 1,
-  seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
-  options,
+  seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
+  lightnessCurve: lightness,
+  chromaCurve: chroma,
+  format: format,
 } as const satisfies PaletteDefinition;
 
 const normalized: NormalizedPaletteDefinition = normalizePaletteDefinition(
@@ -54,19 +43,17 @@ const normalized: NormalizedPaletteDefinition = normalizePaletteDefinition(
 );
 const palette: Palette = generatePalette(definition);
 const css: string = renderPaletteCss(palette);
-const generated: string = generatePaletteCss(normalized);
-const serialized: string = serializePaletteDefinition(definition);
-const parsed: OklchColor = parseCssColor('#663399');
+const generated: string = generatePaletteCss(definition);
 const fromCss: PaletteDefinition = {
   version: 1,
-  seedColors: [{ name: 'brand', ...parsed }],
+  seedColors: [{ name: 'brand', color: '#663399' }],
 };
 const loaded: NormalizedPaletteDefinition =
   loadPaletteDefinition('palette.json');
 const writeOptions: WritePaletteOptions = { dryRun: true, force: false };
 const output: WritePaletteResult = writePalette(
   'palette.css',
-  loaded,
+  definition,
   writeOptions,
 );
 
@@ -125,7 +112,6 @@ generateCss({ extended: 'yes' });
 void [
   css,
   generated,
-  serialized,
   output,
   semanticCss,
   rendered,
@@ -139,4 +125,6 @@ void [
   fromCss,
   invalidCssSeed,
   missingCoordinate,
+  normalized,
+  loaded,
 ];

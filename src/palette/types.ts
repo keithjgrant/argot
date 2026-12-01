@@ -1,60 +1,65 @@
-export type LightnessCurve = 'uniform' | 'inclusive' | 'centered';
-export type ChromaCurve = 'centered' | 'weighted';
-export type ColorFormat = 'oklch' | 'hex';
-export type ColorGamut = 'p3' | 'srgb';
+// export type ColorGamut = 'p3' | 'srgb';
 
-// TODO convert to enums?
-// export const LightnessCurveEnum = {
-//   UNIFORM: 'uniform',
-//   INCLUSIVE: 'inclusive',
-//   CENTERED: 'centered',
-// } as const;
+/*
+ * Seed - input color (and optional name) to generate steps
+ * Step - tint/shade of a certain hue
+ * Scale - set of 16 steps
+ * Palette - full set of colors
+ */
 
-// Seed - input l,c,h (and optional name) to generate steps
-// Step - tint/shade of a certain hue
-// Scale - set of 16 steps
-// Palette - full set of colors
+export const LightnessCurve = {
+  UNIFORM: 'uniform',
+  INCLUSIVE: 'inclusive',
+  CENTERED: 'centered',
+};
+export type LightnessCurveEnum =
+  (typeof LightnessCurve)[keyof typeof LightnessCurve];
 
-export interface PaletteOptions {
-  lightnessCurve?: LightnessCurve;
-  chromaCurve?: ChromaCurve;
-  format?: ColorFormat;
-  gamut?: ColorGamut;
-}
+export const ChromaCurve = {
+  CENTERED: 'centered',
+  WEIGHTED: 'weighted',
+};
+export type ChromaCurveEnum = (typeof ChromaCurve)[keyof typeof ChromaCurve];
 
-export type NormalizedPaletteOptions = Required<PaletteOptions>;
+export const ColorFormat = {
+  HEX: 'hex',
+  RGB: 'rgb',
+  HSL: 'hsl',
+  HWB: 'hwb',
+  OKLCH: 'oklch',
+  OKLAB: 'oklab',
+  LCH: 'lch',
+  LAB: 'lab',
+};
+export type ColorFormatEnum = (typeof ColorFormat)[keyof typeof ColorFormat];
 
 export interface OklchColor {
   /** Lightness from 0 to 1 */
   l: number;
-  /** Chroma */
   c: number;
-  /** Hue angle in degrees; stored without wrapping or rounding. */
   h: number;
 }
 
-/** Numeric OKLCH seed coordinates, matching Theme Machine's data model. */
-export interface SeedColor extends OklchColor {
-  name?: string;
+export interface NormalizedSeedColor extends OklchColor {
+  name: string;
 }
-export type NormalizedSeedColor = Required<SeedColor>;
 
 export interface PaletteStep extends OklchColor {
   /** One-based index, from 1 through 16. */
   step: number;
 }
 
-export interface PaletteDefinition {
-  version: 1;
-  seedColors: readonly SeedColor[];
-  options?: PaletteOptions;
+export interface PaletteOptions {
+  lightnessCurve: LightnessCurveEnum;
+  chromaCurve: ChromaCurveEnum;
+  format: ColorFormatEnum;
 }
 
-// PaletteDefinition with all options filled in
+// Palette definition with all options filled in
 export interface NormalizedPaletteDefinition {
   version: 1;
   seedColors: NormalizedSeedColor[];
-  options: NormalizedPaletteOptions;
+  options: PaletteOptions;
 }
 
 // TODO: can baseStep be removed?
@@ -71,5 +76,5 @@ export interface PaletteScale {
 export interface Palette {
   version: 1;
   colors: PaletteScale[];
-  options: NormalizedPaletteOptions;
+  options: PaletteOptions;
 }

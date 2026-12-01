@@ -72,8 +72,8 @@ defined using numeric OKLCH values in this format:
 `version` must be the number `1`. `colors` must be a nonempty array. Each color
 requires:
 
-- `name`: a lowercase name matching `^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`, such as
-  `blue` or `brand-primary`. Do not include the leading `--`.
+- `name`: a unique name matching `^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$`,
+  such as `blue` or `brand-primary`. Do not include the leading `--`.
 - `l`: finite lightness from 0 through 1, not a percentage from 0 through 100.
 - `c`: finite, nonnegative chroma. There is no enforced upper bound; practical
   displayable values depend on lightness, hue, and output gamut (typically below
@@ -156,38 +156,6 @@ const definition = normalizePaletteDefinition({
 
 The result remains a version-1 definition suitable for generation or export. Use
 this boundary for data from JSON files, browser forms, or another tool.
-
-### `serializePaletteDefinition(definition: PaletteDefinition): string`
-
-Validate/normalize the definition and return two-space-indented JSON with a
-trailing newline and explicit defaults. Serializes generation inputs, not
-generated steps or CSS.
-
-```js
-import { serializePaletteDefinition } from 'argot-css/palette';
-
-const portableJson = serializePaletteDefinition({
-  version: 1,
-  colors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
-});
-// => `{
-//   "version": 1,
-//   "colors": [
-//     {
-//       "name": "brand",
-//       "l": 0.6,
-//       "c": 0.2,
-//       "h": 250
-//     }
-//   ],
-//   "options": {
-//     "lightnessCurve": "uniform",
-//     "chromaCurve": "centered",
-//     "format": "oklch",
-//     "gamut": "p3"
-//   }
-// }\n`
-```
 
 ### `parseCssColor(value: string): OklchColor`
 
@@ -404,7 +372,6 @@ other project files. Choose distinct input and output locations.
 
 ```js
 import { writeFileSync } from 'node:fs';
-import { serializePaletteDefinition } from 'argot-css/palette';
 import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
 
 const definition = loadPaletteDefinition('./palette.json');
@@ -416,9 +383,6 @@ const preview = writePalette('./styles/primitives.css', definition, {
 
 const result = writePalette('./styles/primitives.css', definition);
 // => { path: '/absolute/path/to/styles/primitives.css', written: true, css: '…' }
-
-// Optional export of the portable inputs, separate from the CSS output.
-writeFileSync('./palette-export.json', serializePaletteDefinition(definition));
 ```
 
 `WritePaletteOptions` and `WritePaletteResult` are exported types from this Node

@@ -21,11 +21,10 @@ import config from 'argot-css/stylelint/config';
 const root = path.resolve(import.meta.dirname, '..');
 const devCli = path.join(root, 'scripts/devCli.js');
 
-const paletteInput = {
-  version: 1,
-  seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
-  options: { lightnessCurve: 'centered', chromaCurve: 'weighted' },
-};
+const fixtures = path.join(root, 'scripts/fixtures');
+const paletteInput = JSON.parse(
+  fs.readFileSync(path.join(fixtures, 'palette.json'), 'utf8'),
+);
 
 describe('public package entrypoints', () => {
   test('should expose generate helpers', () => {
@@ -74,11 +73,11 @@ describe('native TypeScript development entrypoints', () => {
   test('should generate palette CSS via the dev CLI', (t) => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'argot-native-'));
     t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
-    fs.writeFileSync(
-      path.join(cwd, 'palette.json'),
-      JSON.stringify(paletteInput),
+    fs.copyFileSync(
+      path.join(fixtures, 'argot.json'),
+      path.join(cwd, '.argot.json'),
     );
-    execFileSync(process.execPath, [devCli, 'palette', 'palette.json'], {
+    execFileSync(process.execPath, [devCli, 'palette', 'primitives.css'], {
       cwd,
     });
     assert.match(

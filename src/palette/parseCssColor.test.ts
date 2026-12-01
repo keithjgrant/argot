@@ -4,17 +4,23 @@ import Color from 'colorjs.io';
 import { parseCssColor } from './parseCssColor.ts';
 import { normalizePaletteDefinition } from './validation.ts';
 import { generatePaletteCss } from './render.ts';
-import { serializePaletteDefinition } from './validation.ts';
-import type { OklchColor, PaletteDefinition, PaletteOptions } from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { OklchColor } from './types.ts';
+
+type DefinitionOptions = Pick<
+  PaletteDefinition,
+  'lightnessCurve' | 'chromaCurve' | 'format'
+>;
 
 function definition(
   seed: OklchColor,
-  options?: PaletteOptions,
+  options?: DefinitionOptions,
 ): PaletteDefinition {
+  const { l, c, h } = seed;
   return {
     version: 1,
-    seedColors: [{ name: 'brand', ...seed }],
-    options,
+    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    ...options,
   };
 }
 
@@ -115,20 +121,6 @@ describe('integration', () => {
       assert.match(
         generatePaletteCss(definition(parseCssColor(value))),
         /--brand-16:/,
-      );
-    }
-  });
-
-  test('should serialize parsed CSS colors as numeric seeds', () => {
-    for (const value of ['#663399', 'red', 'rgb(50% 0% 50%)']) {
-      const parsed = parseCssColor(value);
-      assert.deepEqual(
-        JSON.parse(serializePaletteDefinition(definition(parsed)))
-          .seedColors[0],
-        {
-          name: 'brand',
-          ...parsed,
-        },
       );
     }
   });

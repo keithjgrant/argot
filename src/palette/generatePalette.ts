@@ -1,10 +1,6 @@
 import { normalizePaletteDefinition } from './validation.ts';
-import type {
-  Palette,
-  PaletteDefinition,
-  PaletteOptions,
-  NormalizedSeedColor,
-} from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { Palette, PaletteOptions, NormalizedSeedColor } from './types.ts';
 
 const LIGHTNESS = Object.freeze([
   0.98, 0.97, 0.93, 0.84, 0.8, 0.71, 0.66, 0.58, 0.53, 0.49, 0.42, 0.35, 0.27,
@@ -23,12 +19,11 @@ function generatePalette(definition: PaletteDefinition): Palette {
   const normalized = normalizePaletteDefinition(definition);
 
   const colors = normalized.seedColors.map((seed) =>
-    generateScale(seed, definition.options || {}),
+    generateScale(seed, normalized.options),
   );
   return { version: 1, options: normalized.options, colors };
 }
 
-// TODO skip normalizing, just fill in defaults here
 function generateScale(seed: NormalizedSeedColor, options: PaletteOptions) {
   const { lightnessCurve = 'uniform', chromaCurve = 'centered' } = options;
   const index = findTargetIndex(seed.l);

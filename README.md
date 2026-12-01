@@ -155,10 +155,18 @@ output.
 }
 ```
 
-In a checkout, try
-`npm run dev -- palette scripts/fixtures/palette.json ./primitives.css` using
-the [sample definition](./scripts/fixtures/palette.json). Existing output
-requires `--force` to replace; `--dry-run` validates without writing.
+In a checkout, try palette generation from the sample
+[Argot config](./scripts/fixtures/argot.json) (copy or run with that directory as
+cwd):
+
+```bash
+npm run cli -- palette primitives.css
+```
+
+when `.argot.json` is present, or load the portable
+[palette definition](./scripts/fixtures/palette.json) via
+`loadPaletteDefinition`. Existing output requires `--force` to replace;
+`--dry-run` validates without writing.
 
 The browser-safe `argot-css/palette` entrypoint exports `SeedColor`,
 `OklchColor`, `PaletteDefinition`, and the generation functions. If an input

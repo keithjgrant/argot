@@ -1,22 +1,18 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generatePalette } from './generatePalette.ts';
-import type {
-  OklchColor,
-  PaletteOptions,
-  PaletteDefinition,
-  LightnessCurve,
-  ChromaCurve,
-} from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import { type OklchColor, LightnessCurve, ChromaCurve } from './types.ts';
 
 function definition(
   seed: OklchColor,
-  options?: PaletteOptions,
+  options?: PaletteDefinition,
 ): PaletteDefinition {
+  const { l, c, h } = seed;
   return {
     version: 1,
-    seedColors: [{ name: 'brand', ...seed }],
-    options,
+    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    ...options,
   };
 }
 
@@ -51,12 +47,8 @@ describe('generatePalette', () => {
 
   test('should resolve neutral seeds to zero chroma for every curve combination', () => {
     const seed = { l: 0.6, c: 0, h: 0 };
-    for (const lightnessCurve of [
-      'uniform',
-      'inclusive',
-      'centered',
-    ] as LightnessCurve[]) {
-      for (const chromaCurve of ['centered', 'weighted'] as ChromaCurve[]) {
+    for (const lightnessCurve of Object.values(LightnessCurve)) {
+      for (const chromaCurve of Object.values(ChromaCurve)) {
         const actual = generatePalette(
           definition(seed, { lightnessCurve, chromaCurve }),
         ).colors[0].steps;
@@ -65,16 +57,12 @@ describe('generatePalette', () => {
     }
   });
 
-  test('should leave raw steps unchanged for format and gamut options', () => {
+  test('should leave raw steps unchanged for format options', () => {
     const seed = { l: 0.65, c: 0.4, h: 30 };
     const baseline = generatePalette(definition(seed));
-    for (const [format, gamut] of [
-      ['oklch', 'p3'],
-      ['oklch', 'srgb'],
-      ['hex', 'srgb'],
-    ] as const) {
+    for (const format of ['oklch', 'rgb', 'hex']) {
       assert.deepEqual(
-        generatePalette(definition(seed, { format, gamut })).colors,
+        generatePalette(definition(seed, { format })).colors,
         baseline.colors,
       );
     }

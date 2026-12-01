@@ -5,13 +5,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { generatePaletteCss } from './render.ts';
-import type { PaletteDefinition } from './types.ts';
+import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const definition: PaletteDefinition = {
   version: 1,
-  seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
+  seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
+
+const defaultOutputRelative = path.join('styles', 'vars-primitive.css');
 
 function workspace(t: TestContext): string {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'argot-palette-cli-'));
@@ -47,69 +49,90 @@ function fails(
   assert.doesNotMatch(result.stdout, /Wrote /);
 }
 
-function withDefinition(t: TestContext): string {
+function withArgotConfig(
+  t: TestContext,
+  config: ArgotConfig = { palette: definition },
+): string {
   const cwd = workspace(t);
-  fs.writeFileSync(path.join(cwd, 'palette.json'), JSON.stringify(definition));
+  fs.writeFileSync(path.join(cwd, '.argot.json'), JSON.stringify(config));
   return cwd;
+}
+
+function defaultOutput(cwd: string): string {
+  return path.join(cwd, defaultOutputRelative);
 }
 
 describe('Palette CLI', () => {
   describe('--dry-run', () => {
     test('should not create output directories', (t) => {
-      const cwd = withDefinition(t);
-      const preview = invoke(
-        cwd,
-        'palette.json',
-        'nested/primitives.css',
-        '--dry-run',
-      );
+      const cwd = withArgotConfig(t);
+      const preview = invoke(cwd, 'nested/primitives.css', '--dry-run');
       assert.equal(preview.status, 0, preview.stderr);
       assert.match(preview.stdout, /Would write/);
       assert.equal(fs.existsSync(path.join(cwd, 'nested')), false);
     });
 
     test('should refuse overwrite of an existing file', (t) => {
-      const cwd = withDefinition(t);
-      fs.writeFileSync(path.join(cwd, 'primitives.css'), 'user edit');
-      fails(invoke(cwd, 'palette.json', '--dry-run'), /already exists/);
+      const cwd = withArgotConfig(t);
+      const output = defaultOutput(cwd);
+      fs.mkdirSync(path.dirname(output), { recursive: true });
+      fs.writeFileSync(output, 'user edit');
+      fails(invoke(cwd, '--dry-run'), /already exists/);
     });
 
     test('should not modify existing output when combined with --force', (t) => {
-      const cwd = withDefinition(t);
-      const output = path.join(cwd, 'primitives.css');
+      const cwd = withArgotConfig(t);
+      const output = defaultOutput(cwd);
+      fs.mkdirSync(path.dirname(output), { recursive: true });
       fs.writeFileSync(output, 'user edit');
-      const forcedPreview = invoke(cwd, 'palette.json', '--force', '--dry-run');
+      const forcedPreview = invoke(cwd, '--force', '--dry-run');
       assert.equal(forcedPreview.status, 0, forcedPreview.stderr);
       assert.equal(fs.readFileSync(output, 'utf8'), 'user edit');
     });
   });
 
   describe('default output', () => {
-    test('should write primitives.css from palette.json', (t) => {
-      const cwd = withDefinition(t);
-      const created = invoke(cwd, 'palette.json');
+    test('should write vars-primitive.css from argot config', (t) => {
+      const cwd = withArgotConfig(t);
+      const created = invoke(cwd);
       assert.equal(created.status, 0, created.stderr);
       assert.equal(
-        fs.readFileSync(path.join(cwd, 'primitives.css'), 'utf8'),
+        fs.readFileSync(defaultOutput(cwd), 'utf8'),
+        generatePaletteCss(definition),
+      );
+    });
+
+    test('should write palette.output from config without a positional arg', (t) => {
+      const outputRelative = path.join('custom', 'primitives.css');
+      const cwd = withArgotConfig(t, {
+        palette: { ...definition, output: outputRelative },
+      });
+      const created = invoke(cwd);
+      assert.equal(created.status, 0, created.stderr);
+      assert.match(created.stdout, /Wrote/);
+      assert.equal(
+        fs.readFileSync(path.join(cwd, outputRelative), 'utf8'),
         generatePaletteCss(definition),
       );
     });
 
     test('should refuse to overwrite an existing file', (t) => {
-      const cwd = withDefinition(t);
-      const output = path.join(cwd, 'primitives.css');
+      const cwd = withArgotConfig(t);
+      const output = defaultOutput(cwd);
+      fs.mkdirSync(path.dirname(output), { recursive: true });
       fs.writeFileSync(output, 'user edit');
-      fails(invoke(cwd, 'palette.json'), /already exists/);
+      fails(invoke(cwd), /already exists/);
       assert.equal(fs.readFileSync(output, 'utf8'), 'user edit');
     });
   });
 
   describe('--force', () => {
     test('should replace an existing file', (t) => {
-      const cwd = withDefinition(t);
-      const output = path.join(cwd, 'primitives.css');
+      const cwd = withArgotConfig(t);
+      const output = defaultOutput(cwd);
+      fs.mkdirSync(path.dirname(output), { recursive: true });
       fs.writeFileSync(output, 'user edit');
-      const forced = invoke(cwd, 'palette.json', '--force');
+      const forced = invoke(cwd, '--force');
       assert.equal(forced.status, 0, forced.stderr);
       assert.equal(
         fs.readFileSync(output, 'utf8'),
@@ -119,54 +142,24 @@ describe('Palette CLI', () => {
   });
 
   describe('arguments', () => {
-    test('should reject missing arguments', (t) => {
-      fails(invoke(workspace(t)), /Usage:/i);
+    test('should reject empty seedColors when palette is not configured', (t) => {
+      const cwd = workspace(t);
+      fails(invoke(cwd), /definition\.seedColors/);
     });
 
     test('should reject too many positional arguments', (t) => {
-      const cwd = withDefinition(t);
-      fails(invoke(cwd, 'palette.json', 'one.css', 'two.css'), /Usage:/i);
+      const cwd = withArgotConfig(t);
+      fails(invoke(cwd, 'one.css', 'two.css'), /Usage:/i);
     });
 
     test('should reject unknown options', (t) => {
-      const cwd = withDefinition(t);
-      fails(invoke(cwd, 'palette.json', '--unknown'), /Unknown option/i);
+      const cwd = withArgotConfig(t);
+      fails(invoke(cwd, '--unknown'), /Unknown option/i);
     });
 
     test('should reject --force with a value', (t) => {
-      const cwd = withDefinition(t);
-      fails(
-        invoke(cwd, 'palette.json', '--force=true'),
-        /does not take an argument/i,
-      );
-    });
-
-    test('should reject identical input and output paths', (t) => {
-      const cwd = withDefinition(t);
-      for (const output of [
-        'palette.json',
-        './palette.json',
-        'missing/../palette.json',
-      ]) {
-        fails(
-          invoke(cwd, 'palette.json', output, '--force'),
-          /paths must be different/,
-        );
-      }
-    });
-
-    test('should leave the input unchanged when rejecting paths', (t) => {
-      const cwd = withDefinition(t);
-      const input = JSON.stringify(definition);
-      fails(
-        invoke(cwd, 'palette.json', 'palette.json', '--force'),
-        /paths must be different/,
-      );
-      assert.equal(
-        fs.readFileSync(path.join(cwd, 'palette.json'), 'utf8'),
-        input,
-      );
-      assert.deepEqual(fs.readdirSync(cwd), ['palette.json']);
+      const cwd = withArgotConfig(t);
+      fails(invoke(cwd, '--force=true'), /does not take an argument/i);
     });
 
     test('should print usage for --help', (t) => {
@@ -176,35 +169,17 @@ describe('Palette CLI', () => {
     });
   });
 
-  describe('input errors', () => {
-    test('should report missing input without creating output', (t) => {
-      const cwd = workspace(t);
-      fails(
-        invoke(cwd, 'absent.json', 'missing/primitives.css'),
-        /Cannot read.*ENOENT/,
-      );
-      assert.equal(fs.existsSync(path.join(cwd, 'missing')), false);
-    });
-
-    test('should report invalid JSON without creating output', (t) => {
-      const cwd = workspace(t);
-      fs.writeFileSync(path.join(cwd, 'invalid.json'), '{ broken');
-      fails(
-        invoke(cwd, 'invalid.json', 'missing/primitives.css'),
-        /Invalid JSON/,
-      );
-      assert.equal(fs.existsSync(path.join(cwd, 'missing')), false);
-    });
-
+  describe('palette errors', () => {
     test('should report schema errors without creating output', (t) => {
-      const cwd = workspace(t);
-      fs.writeFileSync(
-        path.join(cwd, 'invalid.json'),
-        '{"version":2,"seedColors":[]}',
-      );
+      const cwd = withArgotConfig(t, {
+        palette: {
+          version: 2,
+          seedColors: [{ name: 'x', color: '#000' }],
+        } as unknown as PaletteDefinition,
+      });
       fails(
-        invoke(cwd, 'invalid.json', 'missing/primitives.css'),
-        /definition.version/,
+        invoke(cwd, 'missing/primitives.css', '--dry-run'),
+        /definition\.version/,
       );
       assert.equal(fs.existsSync(path.join(cwd, 'missing')), false);
     });
@@ -212,28 +187,22 @@ describe('Palette CLI', () => {
 
   describe('non-regular output', () => {
     test('should refuse directory output even with --force', (t) => {
-      const cwd = withDefinition(t);
-      fails(invoke(cwd, 'palette.json', cwd, '--force'), /non-regular file/);
+      const cwd = withArgotConfig(t);
+      fails(invoke(cwd, cwd, '--force'), /non-regular file/);
     });
 
     test('should refuse symlink output even with --force', (t) => {
-      const cwd = withDefinition(t);
+      const cwd = withArgotConfig(t);
       fs.writeFileSync(path.join(cwd, 'target.css'), 'keep target');
       fs.symlinkSync(path.join(cwd, 'target.css'), path.join(cwd, 'link.css'));
-      fails(
-        invoke(cwd, 'palette.json', 'link.css', '--force'),
-        /non-regular file/,
-      );
+      fails(invoke(cwd, 'link.css', '--force'), /non-regular file/);
     });
 
     test('should leave symlink targets unchanged', (t) => {
-      const cwd = withDefinition(t);
+      const cwd = withArgotConfig(t);
       fs.writeFileSync(path.join(cwd, 'target.css'), 'keep target');
       fs.symlinkSync(path.join(cwd, 'target.css'), path.join(cwd, 'link.css'));
-      fails(
-        invoke(cwd, 'palette.json', 'link.css', '--force'),
-        /non-regular file/,
-      );
+      fails(invoke(cwd, 'link.css', '--force'), /non-regular file/);
       assert.equal(
         fs.readFileSync(path.join(cwd, 'target.css'), 'utf8'),
         'keep target',

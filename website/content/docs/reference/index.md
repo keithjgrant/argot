@@ -101,8 +101,8 @@ from the current working directory.
 | `palette.seedColors` | <i>none</i> | `array` of objects | `[]`    |
 
 An array of seed color definitions. Each seed color will be used to produce a
-set of 16 color shades. Each seed color object contains a color and an optional
-name:
+scale of 16 color shades. Each seed color object contains a color and an
+optional name:
 
 ```json
 {
