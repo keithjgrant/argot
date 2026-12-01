@@ -133,31 +133,24 @@ Example shape:
 
 ## Primitive palette definitions
 
-Palette inputs use numeric OKLCH coordinates. Each color has a required name and
-`l`, `c`, `h`:
-
-- `l`: finite lightness from 0 through 1 (not 0 through 100).
-- `c`: finite, nonnegative chroma (0.0 through 0.42 for reasonable range).
-- `h`: a finite hue angle in degrees, including for neutral colors.
-
-Coordinates are retained as supplied, without hue wrapping, chroma thresholding,
-or rounding. Gamut mapping and final precision limiting happen during CSS
-output.
+Palettes are built from _seed_ colors, as defined in your `argot.json` config
+file. Any valid CSS color format is accepted.
 
 ```json
 {
-  "version": 1,
-  "colors": [{ "name": "brand", "l": 0.6, "c": 0.2, "h": 250 }],
-  "options": {
+  "palette": {
+    "output": "vars-output.css",
+    "seedColors": [{ "name": "brand", "color": "oklch(60% 0.2 250deg)" }],
     "lightnessCurve": "inclusive",
-    "chromaCurve": "weighted"
+    "chromaCurve": "weighted",
+    "format": "oklch"
   }
 }
 ```
 
 In a checkout, try palette generation from the sample
-[Argot config](./scripts/fixtures/argot.json) (copy or run with that directory as
-cwd):
+[Argot config](./scripts/fixtures/argot.json) (copy or run with that directory
+as cwd):
 
 ```bash
 npm run cli -- palette primitives.css
@@ -167,14 +160,6 @@ when `.argot.json` is present, or load the portable
 [palette definition](./scripts/fixtures/palette.json) via
 `loadPaletteDefinition`. Existing output requires `--force` to replace;
 `--dry-run` validates without writing.
-
-The browser-safe `argot-css/palette` entrypoint exports `SeedColor`,
-`OklchColor`, `PaletteDefinition`, and the generation functions. If an input
-interface accepts CSS strings, call the separate `parseCssColor()` helper and
-compose a numeric seed such as `{ name: 'brand', ...parseCssColor('#663399') }`.
-Definitions themselves do not accept CSS strings. JSON loading and serialization
-preserve numeric generation inputs rather than converting them to CSS and
-reparsing them.
 
 ## Development
 
