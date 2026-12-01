@@ -29,7 +29,7 @@ async function routeArgs(args: string[]) {
   }
 
   if (command === 'semantics') {
-    return await runSemantics(rest);
+    return await runSemantics(rest, config);
   }
 
   if (command === 'palette') {

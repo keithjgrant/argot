@@ -1,10 +1,15 @@
 import { parseArgs } from 'node:util';
 import { writePalette } from './node.ts';
+import { print, printError } from '../cli/print.ts';
+import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { getScaffoldDirectory } from '../config/util.ts';
 import type {
   ArgotConfig,
   PaletteConfig,
   PaletteDefinition,
 } from '../config/types.ts';
+
+const USAGE = 'Usage: argot palette [output.css] [--force] [--dry-run]';
 
 function runPalette(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
@@ -17,18 +22,15 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
     },
   });
 
+  if (values.help) {
+    print(USAGE, ANSI_YELLOW);
+    return;
+  }
+
   if (!config.palette) {
     config.palette = {
       seedColors: [],
     };
-  }
-  if (!config.scaffoldDirectory) {
-    config.scaffoldDirectory = './styles';
-  }
-
-  if (values.help) {
-    console.log('Usage: argot palette [output.css] [--force] [--dry-run]');
-    return;
   }
 
   if (positionals.length === 1) {
@@ -36,7 +38,9 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
   }
 
   if (positionals.length > 1) {
-    throw new Error('Usage: argot palette [output.css] [--force] [--dry-run]');
+    printError('Error: too many arguments');
+    print(USAGE, ANSI_YELLOW);
+    process.exit(1);
   }
 
   const split = splitPaletteConfig(config.palette);
@@ -44,9 +48,7 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
   if (positionals.length === 1) {
     output = positionals[0];
   } else if (!output) {
-    output = config.scaffoldDirectory
-      ? `${config.scaffoldDirectory}/vars-primitive.css`
-      : 'styles/vars-primitive.css';
+    output = `${getScaffoldDirectory(config)}/vars-primitive.css`;
   }
   const result = writePalette(output, split.definition, {
     force: values.force,

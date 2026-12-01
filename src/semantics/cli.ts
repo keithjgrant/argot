@@ -1,34 +1,64 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
+import { print, printError } from '../cli/print.ts';
+import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { getScaffoldDirectory } from '../config/util.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
-function runSemantics(args: string[]): void {
-  const flags = args.reduce<Record<string, string | boolean>>((acc, arg) => {
-    if (arg.startsWith('--')) {
-      const [key, value] = arg.slice(2).split('=');
-      acc[key] = parseFlagValue(value);
-    } else if (arg.startsWith('-')) {
-      acc[arg.slice(1)] = true;
-    }
-    return acc;
-  }, {});
-  const outArg = args.find((a) => !a.startsWith('-'));
-  const outPath = path.resolve(process.cwd(), outArg || 'semantics.css');
+const USAGE = 'Usage: argot semantics [output.css] [--extended] [--force]';
 
-  if (fs.existsSync(outPath) && fs.statSync(outPath).isDirectory()) {
-    throw new Error(`Refusing to overwrite directory: ${outPath}`);
+function runSemantics(args: string[], config: ArgotConfig = {}): void {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      force: { type: 'boolean', default: false },
+      extended: { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+  });
+
+  if (values.help) {
+    print(USAGE, ANSI_YELLOW);
+    return;
   }
 
-  writeTemplate(outPath, { extended: flags.extended === true });
-  console.log(`Wrote ${outPath}`);
-}
+  let extended = false;
+  if (config.semantics?.set === 'extended') {
+    extended = true;
+  }
 
-function parseFlagValue(value: string | undefined): string | boolean {
-  if (value === undefined) return true;
-  const normalized = String(value).toLowerCase();
-  if (normalized === 'true' || normalized === '1') return true;
-  if (normalized === 'false' || normalized === '0') return false;
-  return value;
+  if (values.extended) {
+    extended = true;
+  }
+
+  if (positionals.length > 1) {
+    printError('Error: too many arguments');
+    print(USAGE, ANSI_YELLOW);
+    process.exit(1);
+  }
+
+  let output = config.semantics?.output;
+  if (positionals.length === 1) {
+    output = positionals[0];
+  }
+  if (!output) {
+    output = `${getScaffoldDirectory(config)}/vars-semantic.css`;
+  }
+
+  console.log('C');
+  const outPath = path.resolve(process.cwd(), output);
+
+  if (fs.existsSync(outPath) && fs.statSync(outPath).isDirectory()) {
+    printError(`Refusing to overwrite directory: ${outPath}`);
+    process.exit(1);
+  }
+  console.log({ outPath });
+
+  writeTemplate(outPath, { extended });
+  print(`Wrote ${outPath}`);
 }
 
 export { runSemantics };
