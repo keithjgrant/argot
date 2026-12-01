@@ -88,7 +88,8 @@ will move into site [Reference]({{ '/docs/reference/' | url }}) over time.
 ```bash
 npm run cli -- help
 npm run cli -- semantics ./out.css
-npm run cli -- palette ./scripts/fixtures/palette.json ./out.css
+cp scripts/fixtures/argot.json .argot.json
+npm run cli -- palette ./out.css
 ```
 
 `npm run cli` runs the TypeScript CLI without a prior `dist/` build. The

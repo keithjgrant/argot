@@ -33,7 +33,7 @@ async function routeArgs(args: string[]) {
   }
 
   if (command === 'palette') {
-    return await runPalette(rest);
+    return await runPalette(rest, config);
   }
 
   if (command === 'process') {

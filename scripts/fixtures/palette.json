@@ -1,13 +1,10 @@
 {
   "version": 1,
   "seedColors": [
-    { "name": "gray", "l": 0.6, "c": 0.015, "h": 250 },
-    { "name": "brand", "l": 0.6, "c": 0.2, "h": 250 }
+    { "name": "gray", "color": "oklch(60% 0.015 250)" },
+    { "name": "brand", "color": "oklch(60% 0.2 250)" }
   ],
-  "options": {
-    "lightnessCurve": "inclusive",
-    "chromaCurve": "weighted",
-    "format": "oklch",
-    "gamut": "p3"
-  }
+  "lightnessCurve": "inclusive",
+  "chromaCurve": "weighted",
+  "format": "oklch"
 }

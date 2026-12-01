@@ -101,15 +101,15 @@ output path. Refuses if the path is a directory.
 
 ---
 
-## `argot palette <definition.json> [output.css]`
+## `argot palette [output.css]`
 
 Generate primitive palette CSS from a versioned JSON definition.
 
 ```bash
-argot palette ./palette.json
-argot palette ./palette.json ./styles/primitives.css
-argot palette ./palette.json ./styles/primitives.css --dry-run
-argot palette ./palette.json ./styles/primitives.css --force
+argot palette
+argot palette ./styles/primitives.css
+argot palette ./styles/primitives.css --dry-run
+argot palette ./styles/primitives.css --force
 argot palette --help
 ```
 

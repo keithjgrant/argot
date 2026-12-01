@@ -41,17 +41,17 @@ The documentation **website** is not part of the published library package.
 
 There is **no root** `import 'argot-css'` JavaScript entry. Use subpaths:
 
-| Subpath                                      | Environment           | Provides                                                       |
-| -------------------------------------------- | --------------------- | -------------------------------------------------------------- |
-| `argot-css/palette`                          | Browser-safe          | Palette normalize/serialize, generate, render, `parseCssColor` |
-| `argot-css/palette/node`                     | Node                  | `loadPaletteDefinition`, `writePalette`                        |
-| `argot-css/semantics`                        | Node                  | `generateCss`, `renderCss`, `writeTemplate`                    |
-| `argot-css/stylelint`                        | Node (Stylelint host) | Plugin exports                                                 |
-| `argot-css/stylelint/config`                 | Node                  | Shareable Stylelint config                                     |
-| `argot-css/stylelint-default`                | Node                  | Processor’s default Stylelint config object                    |
-| `argot-css/tokens/*`                         | Any (JSON)            | Packaged token files                                           |
-| `argot-css/templates/semantics.css`          | CSS                   | Static core template                                           |
-| `argot-css/templates/semantics-extended.css` | CSS                   | Static core + extended                                         |
+| Subpath                                      | Environment           | Provides                                             |
+| -------------------------------------------- | --------------------- | ---------------------------------------------------- |
+| `argot-css/palette`                          | Browser-safe          | Palette normalize, generate, render, `parseCssColor` |
+| `argot-css/palette/node`                     | Node                  | `loadPaletteDefinition`, `writePalette`              |
+| `argot-css/semantics`                        | Node                  | `generateCss`, `renderCss`, `writeTemplate`          |
+| `argot-css/stylelint`                        | Node (Stylelint host) | Plugin exports                                       |
+| `argot-css/stylelint/config`                 | Node                  | Shareable Stylelint config                           |
+| `argot-css/stylelint-default`                | Node                  | Processor’s default Stylelint config object          |
+| `argot-css/tokens/*`                         | Any (JSON)            | Packaged token files                                 |
+| `argot-css/templates/semantics.css`          | CSS                   | Static core template                                 |
+| `argot-css/templates/semantics-extended.css` | CSS                   | Static core + extended                               |
 
 **Browser-safe** means the palette entrypoint does not require Node built-ins or
 browser globals; resolve the package with a bundler or other ESM loader as

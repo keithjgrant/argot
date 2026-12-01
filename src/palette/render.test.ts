@@ -4,22 +4,28 @@ import Color from 'colorjs.io';
 import postcss from 'postcss';
 import { generatePalette } from './generatePalette.ts';
 import { generatePaletteCss, renderPaletteCss } from './render.ts';
-import type { OklchColor, PaletteDefinition, PaletteOptions } from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { OklchColor } from './types.ts';
+
+type DefinitionOptions = Pick<
+  PaletteDefinition,
+  'lightnessCurve' | 'chromaCurve' | 'format'
+>;
 
 function definition(
   seed: OklchColor,
-  options?: PaletteOptions,
+  options?: DefinitionOptions,
 ): PaletteDefinition {
+  const { l, c, h } = seed;
   return {
     version: 1,
-    seedColors: [{ name: 'brand', ...seed }],
-    options,
+    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    ...options,
   };
 }
 
 const formatGamuts = [
   ['oklch', 'p3'],
-  ['oklch', 'srgb'],
   ['hex', 'srgb'],
 ] as const;
 
@@ -28,7 +34,7 @@ describe('renderPaletteCss', () => {
     const seed = { l: 0.65, c: 0.4, h: 30 };
     for (const [format, gamut] of formatGamuts) {
       const css = renderPaletteCss(
-        generatePalette(definition(seed, { format, gamut })),
+        generatePalette(definition(seed, { format })),
       );
       postcss.parse(css).walkDecls(({ value }) => {
         if (value.startsWith('var(')) return;
@@ -41,7 +47,7 @@ describe('renderPaletteCss', () => {
     const seed = { l: 0.65, c: 0.4, h: 30 };
     for (const [format, gamut] of formatGamuts) {
       const css = renderPaletteCss(
-        generatePalette(definition(seed, { format, gamut })),
+        generatePalette(definition(seed, { format })),
       );
       let steps = 0;
       postcss.parse(css).walkDecls(({ value }) => {
@@ -49,18 +55,19 @@ describe('renderPaletteCss', () => {
         steps++;
         if (format === 'hex') assert.match(value, /^#[0-9a-f]{6}$/i);
         else assert.match(value, /^oklch\(/);
+        assert.ok(new Color(value).inGamut(gamut, { epsilon: 0.0001 }), value);
       });
       assert.equal(steps, 16);
     }
   });
 
-  test('should emit different oklch CSS for p3 and srgb', () => {
+  test('should emit different CSS when mapping through p3 versus srgb gamuts', () => {
     const seed = { l: 0.65, c: 0.4, h: 30 };
     const p3 = renderPaletteCss(
-      generatePalette(definition(seed, { format: 'oklch', gamut: 'p3' })),
+      generatePalette(definition(seed, { format: 'oklch' })),
     );
     const srgb = renderPaletteCss(
-      generatePalette(definition(seed, { format: 'oklch', gamut: 'srgb' })),
+      generatePalette(definition(seed, { format: 'hex' })),
     );
     assert.notEqual(p3, srgb);
   });
@@ -110,8 +117,8 @@ describe('renderPaletteCss', () => {
 describe('integration', () => {
   test('should match generatePaletteCss to renderPaletteCss(generatePalette(...))', () => {
     const seed = { l: 0.65, c: 0.4, h: 30 };
-    for (const [format, gamut] of formatGamuts) {
-      const input = definition(seed, { format, gamut });
+    for (const [format] of formatGamuts) {
+      const input = definition(seed, { format });
       assert.equal(
         renderPaletteCss(generatePalette(input)),
         generatePaletteCss(input),

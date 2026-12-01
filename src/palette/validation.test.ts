@@ -1,20 +1,24 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  normalizePaletteDefinition,
-  serializePaletteDefinition,
-} from './validation.ts';
+import { normalizePaletteDefinition } from './validation.ts';
 import { generatePalette } from './generatePalette.ts';
-import type { OklchColor, PaletteDefinition, PaletteOptions } from './types.ts';
+import type { PaletteDefinition } from '../config/types.ts';
+import type { OklchColor } from './types.ts';
+
+type DefinitionOptions = Pick<
+  PaletteDefinition,
+  'lightnessCurve' | 'chromaCurve' | 'format'
+>;
 
 function definition(
   seed: OklchColor,
-  options?: PaletteOptions,
+  options?: DefinitionOptions,
 ): PaletteDefinition {
+  const { l, c, h } = seed;
   return {
     version: 1,
-    seedColors: [{ name: 'brand', ...seed }],
-    options,
+    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    ...options,
   };
 }
 
@@ -25,39 +29,29 @@ describe('normalizePaletteDefinition', () => {
       c: 1e-14,
       h: -721.2345678912345,
     });
-    const color = Object.freeze({ name: 'brand', ...seed });
+    const color = Object.freeze({
+      name: 'brand',
+      color: `oklch(${seed.l} ${seed.c} ${seed.h})`,
+    });
     const input = Object.freeze({
       version: 1 as const,
       seedColors: Object.freeze([color]),
-      options: Object.freeze({
-        lightnessCurve: 'inclusive' as const,
-        chromaCurve: 'weighted' as const,
-      }),
+      lightnessCurve: 'inclusive' as const,
+      chromaCurve: 'weighted' as const,
     });
     const normalized = normalizePaletteDefinition(input);
-    assert.deepEqual(normalized.seedColors, [color]);
+    assert.deepEqual(normalized.seedColors, [{ name: 'brand', ...seed }]);
     assert.notEqual(normalized.seedColors, input.seedColors);
     assert.notEqual(normalized.seedColors[0], color);
   });
 
   test('should reject invalid coordinate values by field', () => {
-    const invalid = {
-      l: [
-        undefined,
-        null,
-        '',
-        '0.6',
-        '60%',
-        NaN,
-        Infinity,
-        -Infinity,
-        -1e-14,
-        1.00000000000001,
-      ],
-      c: [undefined, null, '0.2', NaN, Infinity, -Infinity, -1e-14],
-      h: [undefined, null, '250deg', NaN, Infinity, -Infinity],
+    const outOfRange = {
+      l: [NaN, -1e-14, 1.00000000000001],
+      c: [NaN, -1e-14],
+      h: [NaN],
     };
-    for (const [field, values] of Object.entries(invalid)) {
+    for (const [field, values] of Object.entries(outOfRange)) {
       for (const value of values) {
         const seed = { l: 0.6, c: 0.2, h: 250, [field]: value };
         assert.throws(
@@ -66,16 +60,33 @@ describe('normalizePaletteDefinition', () => {
         );
       }
     }
+    for (const field of ['l', 'c', 'h']) {
+      for (const value of [Infinity, -Infinity]) {
+        const seed = { l: 0.6, c: 0.2, h: 250, [field]: value };
+        assert.throws(
+          () => normalizePaletteDefinition(definition(seed as OklchColor)),
+          /definition\.seedColors\[0\]\.color:/,
+        );
+      }
+    }
   });
 
   test('should reject missing coordinates by field', () => {
-    for (const field of ['l', 'c', 'h']) {
-      const seed: Record<string, number> = { l: 0.6, c: 0.2, h: 250 };
-      delete seed[field];
+    const invalidColors = [
+      'oklch(0.6 0.2)',
+      'oklch(0.6)',
+      'oklch()',
+      '',
+      'not-a-color',
+    ];
+    for (const color of invalidColors) {
       assert.throws(
         () =>
-          normalizePaletteDefinition(definition(seed as unknown as OklchColor)),
-        new RegExp(`definition\\.seedColors\\[0\\]\\.${field}:`),
+          normalizePaletteDefinition({
+            version: 1,
+            seedColors: [{ name: 'brand', color }],
+          }),
+        /definition\.seedColors\[0\]\.color:/,
       );
     }
   });
@@ -138,7 +149,7 @@ describe('normalizePaletteDefinition', () => {
       () =>
         normalizePaletteDefinition({
           version: 1,
-          seedColors: [{ name: '--brand', l: 0.6, c: 0.2, h: 250 }],
+          seedColors: [{ name: '--brand', color: 'oklch(60% 0.2 250deg)' }],
         }),
       /seedColors\[0\]\.name/,
     );
@@ -157,26 +168,13 @@ describe('normalizePaletteDefinition', () => {
     );
   });
 
-  test('should reject hex format with non-srgb gamut', () => {
-    assert.throws(
-      () =>
-        normalizePaletteDefinition(
-          definition(
-            { l: 0.6, c: 0.2, h: 250 },
-            { format: 'hex', gamut: 'p3' },
-          ),
-        ),
-      /hex output requires srgb/,
-    );
-  });
-
   test('should preserve name capitalization', () => {
     const definition: PaletteDefinition = {
       version: 1,
       seedColors: [
-        { name: 'brand', l: 0.6, c: 0.1, h: 240 },
-        { name: 'Azure', l: 0.6, c: 0.1, h: 240 },
-        { name: 'BlUe', l: 0.6, c: 0.1, h: 240 },
+        { name: 'brand', color: 'oklch(60% 0.1 240deg)' },
+        { name: 'Azure', color: 'oklch(60% 0.1 240deg)' },
+        { name: 'BlUe', color: 'oklch(60% 0.1 240deg)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -190,9 +188,25 @@ describe('normalizePaletteDefinition', () => {
     const definition: PaletteDefinition = {
       version: 1,
       seedColors: [
-        { l: 0.6, c: 0.1, h: 240 },
-        { l: 0.6, c: 0.1, h: 113 },
-        { l: 0.6, c: 0.1, h: 43.2 },
+        { color: 'oklch(0.6 0.1 240)' },
+        { color: 'oklch(0.6 0.1 113)' },
+        { color: 'oklch(0.6 0.1 43.2)' },
+      ],
+    };
+    const normalized = normalizePaletteDefinition(definition);
+
+    assert.equal(normalized.seedColors[0].name, 'azure');
+    assert.equal(normalized.seedColors[1].name, 'avocado');
+    assert.equal(normalized.seedColors[2].name, 'sienna');
+  });
+
+  test('should accept raw string colors', () => {
+    const definition: PaletteDefinition = {
+      version: 1,
+      seedColors: [
+        'oklch(0.6 0.1 240)',
+        'oklch(60% 0.1 113deg)',
+        'oklch(0.6 0.1 43.2)',
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -206,9 +220,9 @@ describe('normalizePaletteDefinition', () => {
     const definition: PaletteDefinition = {
       version: 1,
       seedColors: [
-        { l: 0.6, c: 0.03, h: 240 },
-        { l: 0.6, c: 0.04, h: 113 },
-        { l: 0.6, c: 0.01, h: 43.2 },
+        { color: 'oklch(0.6 0.03 240)' },
+        { color: 'oklch(0.6 0.04 113)' },
+        { color: 'oklch(0.6 0.01 43.2)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -222,11 +236,11 @@ describe('normalizePaletteDefinition', () => {
     const definition: PaletteDefinition = {
       version: 1,
       seedColors: [
-        { l: 0.6, c: 0.1, h: 255 },
-        { l: 0.4, c: 0.048, h: 12 },
-        { l: 0.4, c: 0.15, h: 249 },
-        { l: 0.6, c: 0.12, h: 254 },
-        { l: 0.6, c: 0.02, h: 15 },
+        { color: 'oklch(0.6 0.1 255)' },
+        { color: 'oklch(0.4 0.048 12)' },
+        { color: 'oklch(0.4 0.15 249)' },
+        { color: 'oklch(0.6 0.12 254)' },
+        { color: 'oklch(0.6 0.02 15)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -236,29 +250,6 @@ describe('normalizePaletteDefinition', () => {
     assert.equal(normalized.seedColors[2].name, 'blue2');
     assert.equal(normalized.seedColors[3].name, 'blue3');
     assert.equal(normalized.seedColors[4].name, 'dust2');
-  });
-});
-
-describe('serializePaletteDefinition', () => {
-  test('should round-trip through JSON without changing normalized values', () => {
-    const seed = Object.freeze({
-      l: 0.6234567891234567,
-      c: 1e-14,
-      h: -721.2345678912345,
-    });
-    const input = Object.freeze({
-      version: 1 as const,
-      seedColors: Object.freeze([{ name: 'brand', ...seed }]),
-      options: Object.freeze({
-        lightnessCurve: 'inclusive' as const,
-        chromaCurve: 'weighted' as const,
-      }),
-    });
-    const normalized = normalizePaletteDefinition(input);
-    const serialized = serializePaletteDefinition(input);
-    const reloaded = normalizePaletteDefinition(JSON.parse(serialized));
-    assert.deepEqual(reloaded, normalized);
-    assert.equal(serializePaletteDefinition(reloaded), serialized);
   });
 });
 
@@ -290,39 +281,5 @@ describe('integration', () => {
         ),
       /lightnessCurve/,
     );
-  });
-
-  test('should fail hex format with non-srgb gamut through generatePalette', () => {
-    assert.throws(
-      () =>
-        generatePalette(
-          definition(
-            { l: 0.6, c: 0.2, h: 250 },
-            { format: 'hex', gamut: 'p3' },
-          ),
-        ),
-      /hex output requires srgb/,
-    );
-  });
-
-  test('should preserve generatePalette output through serialize and normalize', () => {
-    const seed = Object.freeze({
-      l: 0.6234567891234567,
-      c: 1e-14,
-      h: -721.2345678912345,
-    });
-    const input = Object.freeze({
-      version: 1 as const,
-      seedColors: Object.freeze([{ name: 'brand', ...seed }]),
-      options: Object.freeze({
-        lightnessCurve: 'inclusive' as const,
-        chromaCurve: 'weighted' as const,
-      }),
-    });
-    const palette = generatePalette(input);
-    const reloaded = normalizePaletteDefinition(
-      JSON.parse(serializePaletteDefinition(input)),
-    );
-    assert.deepEqual(generatePalette(reloaded), palette);
   });
 });
