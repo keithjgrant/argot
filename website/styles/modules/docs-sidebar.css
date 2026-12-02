@@ -6,17 +6,20 @@
   max-block-size: calc(100dvb - var(--space-xl));
   overflow: auto;
   padding: var(--space-md);
-  border: 1px solid var(--border-color-subtle);
-  border-radius: var(--border-radius-md);
+  padding-inline-start: unset;
+  border-right: 1px solid var(--border-color-subtle);
   background: var(--bg-main);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+
+  @media (width < 1000px) {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+  }
 
   & > p {
     color: var(--text-subtle);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: var(--letter-spacing-uppercase);
-    text-transform: uppercase;
+    font-weight: var(--font-weight-normal);
 
     &:not(:first-child) {
       margin-block-start: var(--space-md);

@@ -4,6 +4,8 @@
 @import 'page-header.css';
 @import 'page-footer.css';
 @import 'docs-sidebar.css';
+@import 'headings-nav.css';
+@import 'heading-anchor.css';
 @import 'token-directory.css';
 @import 'token-detail.css';
 @import 'token-nav.css';

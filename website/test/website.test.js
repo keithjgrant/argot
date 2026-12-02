@@ -281,6 +281,25 @@ for (const prefix of ['/', '/argot/']) {
       }
     });
 
+    test('should add heading anchors and on-page nav to markdown docs', () => {
+      const file = path.join(output, 'docs/getting-started/index.html');
+      const { html } = pages.get(file);
+      assert.ok(html.includes('class="header-anchor" href="#'));
+      assert.ok(html.includes('class="docs-on-page'));
+      assert.match(
+        html,
+        /<h2 id="[^"]+"[^>]*>\s*<a class="header-anchor"/,
+      );
+      const [onPageNav] = html.match(/<nav class="docs-on-page[\s\S]*?<\/nav>/);
+      assert.ok(onPageNav);
+      for (const href of onPageNav.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(
+          html.includes(`id="${href[1]}"`),
+          `On-page link #${href[1]} missing target in ${file}`,
+        );
+      }
+    });
+
     test('should bundle site CSS without imports', () => {
       const css = fs.readFileSync(path.join(output, 'assets/site.css'), 'utf8');
       assert.doesNotMatch(css, /@import\b/);

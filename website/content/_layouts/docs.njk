@@ -1,7 +1,8 @@
 ---
 layout: base.njk
 ---
-<div class="site-body site-body--docs">
+<div class="content-container l-docs">
   {% include "docs-nav.njk" %}
   <main id="main" class="docs-container {% if prose != false %}prose{% endif %}">{{ content | safe }}</main>
+  {% include "page-headings-nav.njk" %}
 </div>
