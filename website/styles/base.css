@@ -1,5 +1,21 @@
 :root {
   color-scheme: dark light;
+
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    color-scheme: light;
+  }
+
+  &[data-color-mode='dark'] {
+    color-scheme: dark;
+  }
+
+  &[data-color-mode='light'] {
+    color-scheme: light;
+  }
 }
 
 body {

@@ -1,6 +1,6 @@
 :root {
   /* color — surfaces */
-  --bg-body: light-dark(var(--gray-3), var(--gray-13));
+  --bg-body: light-dark(var(--gray-2), var(--gray-13));
   --bg-main: light-dark(var(--gray-2), var(--gray-13));
   --bg-inset: light-dark(var(--gray-1), var(--gray-15));
   --bg-raised: light-dark(var(--gray-3), var(--gray-11));
@@ -9,36 +9,38 @@
   --bg-brand: var(--mint-7);
   --bg-brand-secondary: var(--mint-9);
 
-  --bg-success: var(--mint-12);
-  --bg-warning: var(--orange-12);
-  --bg-danger: var(--raspberry-12);
-  --bg-info: var(--azure-12);
-  --bg-disabled: var(--gray-12);
-  --bg-inverse: var(--gray-2);
+  --bg-success: light-dark(var(--mint-5), var(--mint-12));
+  --bg-warning: light-dark(var(--orange-5), var(--orange-12));
+  --bg-danger: light-dark(var(--raspberry-5), var(--raspberry-12));
+  --bg-info: light-dark(var(--azure-5), var(--azure-12));
+  --bg-disabled: light-dark(var(--gray-5), var(--gray-12));
+  --bg-inverse: light-dark(var(--gray-15), var(--gray-5));
 
   /* color — text */
-  --text-primary: light-dark(var(--gray-16), var(--gray-1));
-  --text-secondary: light-dark(var(--gray-15), var(--gray-4));
-  --text-subtle: light-dark(var(--gray-12), var(--gray-6));
-  --text-interactive: light-dark(var(--mint-13), var(--mint-4));
-  --text-interactive-hover: light-dark(var(--mint-14), var(--mint-3));
+  --text-primary: light-dark(var(--gray-15), var(--gray-1));
+  --text-secondary: light-dark(var(--gray-11), var(--gray-4));
+  --text-subtle: light-dark(var(--gray-9), var(--gray-6));
+  --text-interactive: light-dark(var(--mint-9), var(--mint-4));
+  --text-interactive-hover: light-dark(var(--mint-13), var(--mint-3));
   --text-interactive-active: light-dark(var(--mint-12), var(--mint-5));
 
   --text-brand: light-dark(var(--mint-9), var(--mint-5));
   --text-brand-secondary: light-dark(var(--mint-11), var(--mint-4));
 
-  --text-success: var(--mint-4);
-  --text-warning: var(--orange-4);
-  --text-danger: var(--raspberry-4);
-  --text-info: var(--azure-4);
-  --text-disabled: var(--gray-7);
-  --text-inverse: var(--gray-14);
+  --text-success: light-dark(var(--mint-11), var(--mint-4));
+  --text-warning: light-dark(var(--orange-11), var(--orange-4));
+  --text-danger: light-dark(var(--raspberry-11), var(--raspberry-4));
+  --text-info: light-dark(var(--azure-9), var(--azure-4));
+  --text-disabled: light-dark(var(--gray-10), var(--gray-7));
+  --text-inverse: light-dark(var(--gray-3), var(--gray-14));
 
   /* color — borders */
   --border-color: var(--gray-10);
   --border-color-subtle: var(--gray-12);
+
   --border-brand: var(--mint-7);
   --border-brand-secondary: var(--mint-9);
+
   --border-success: var(--mint-8);
   --border-warning: var(--orange-8);
   --border-danger: var(--raspberry-8);

@@ -7,6 +7,16 @@
     <meta name="generator" content="{{ eleventy.generator }}">
     <title>{% if title %}{{ title }} · {% endif %}Argot</title>
     <link rel="stylesheet" href="{{ '/assets/site.css' | url }}">
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('argot-color-mode');
+          if (mode === 'light' || mode === 'dark') {
+            document.documentElement.dataset.colorMode = mode;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body{% if singleColumn %} class="page-single-col"{% endif %}>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -20,7 +30,12 @@
           </div>
           <nav class="page-header__nav" aria-label="Primary">
             <a href="{{ '/docs/' | url }}"{% if page.url == '/docs/' %} aria-current="page"{% elif page.url.indexOf('/docs/') == 0 %} aria-current="true"{% endif %}>Docs</a>
-            <a href="https://github.com/keithjgrant/argot" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/keithjgrant/argot" rel="noopener noreferrer">
+              {% include "icons/github.njk" %}<span class="sr-only">GitHub</span></a>
+            <button type="button" class="theme-switcher" aria-label="Toggle light and dark mode">
+              {% include "icons/icon-sun.njk" %}
+              {% include "icons/icon-moon.njk" %}
+            </button>
           </nav>
         </div>
       </header>
@@ -33,6 +48,7 @@
         <p>Created by <a href="https://keithjgrant.com">Keith J. Grant</a></p>
       </footer>
     </div>
+    <script type="module" src="{{ '/assets/colorModeSwitcher.js' | url }}"></script>
     {% if tokenSearch %}<script type="module" src="{{ '/assets/token-search.js' | url }}"></script>{% endif %}
   </body>
 </html>

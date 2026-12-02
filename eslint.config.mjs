@@ -6,6 +6,7 @@ import tseslint from 'typescript-eslint';
 const browserGlobals = {
   document: 'readonly',
   window: 'readonly',
+  localStorage: 'readonly',
 };
 const nodeGlobals = {
   console: 'readonly',

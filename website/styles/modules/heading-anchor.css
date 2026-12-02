@@ -1,6 +1,6 @@
 .heading-anchor {
   position: absolute;
-  bottom: -0.6em;
+  bottom: -0.5em;
   display: inline-block;
   padding: 0.5em;
   font-family: Helvetica, sans-serif;
@@ -14,6 +14,10 @@
   transition:
     opacity linear 0.2s,
     translate var(--ease-out) 0.1s;
+}
+
+h3 .heading-anchor {
+  bottom: -0.6em;
 }
 
 :is(h2, h3):has(.heading-anchor) {
