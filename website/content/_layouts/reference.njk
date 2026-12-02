@@ -1,7 +1,8 @@
 ---
 layout: base.njk
+hasSidebar: true
 ---
-<div class="content-container site-body site-body--docs">
+<div class="content-container l-docs">
   {% include "docs-nav.njk" %}
   <main id="main" class="{% if prose != false %}prose{% endif %}">
     <nav class="token-group-nav" aria-label="Token groups">
@@ -15,4 +16,5 @@ layout: base.njk
     </nav>
     {{ content | safe }}
   </main>
+  <script type="module" src="{{ '/assets/docs.js' | url }}"></script>
 </div>

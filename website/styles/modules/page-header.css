@@ -12,9 +12,8 @@
   padding-block: var(--space-lg) var(--space-md);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-md) var(--space-lg);
+  gap: var(--space-md) var(--space-md);
   align-items: baseline;
-  justify-content: space-between;
 }
 
 .page-header__brand {
@@ -30,6 +29,7 @@
 }
 
 .page-header__nav {
+  margin-inline-start: auto;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);

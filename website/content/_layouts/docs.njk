@@ -1,8 +1,10 @@
 ---
 layout: base.njk
+hasSidebar: true
 ---
 <div class="content-container l-docs">
   {% include "docs-nav.njk" %}
   <main id="main" class="docs-container {% if prose != false %}prose{% endif %}">{{ content | safe }}</main>
   {% include "page-headings-nav.njk" %}
+  <script type="module" src="{{ '/assets/docs.js' | url }}"></script>
 </div>

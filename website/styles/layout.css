@@ -36,13 +36,12 @@
 
 .l-docs {
   flex: 1;
-  /* width: min(100% - 2 * var(--space-lg), var(--content-max-width)); */
   margin-inline: auto;
   padding-block: var(--space-xl) var(--space-xxl);
-  display: grid;
-  gap: var(--space-xl);
 
-  @media (width >= 400px) {
+  @media (width >= 800px) {
+    display: grid;
+    gap: var(--space-xl);
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
   }

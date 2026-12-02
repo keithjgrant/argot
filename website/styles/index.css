@@ -6,3 +6,4 @@
 @import 'semantics.css' layer(theme);
 @import 'layout.css' layer(layout);
 @import 'modules/index.css' layer(modules);
+@import 'utilities.css' layer(utilities);

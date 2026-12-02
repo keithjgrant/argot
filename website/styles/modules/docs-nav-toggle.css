@@ -1,0 +1,19 @@
+.docs-nav-toggle {
+  font-size: var(--font-size-xl);
+  color: var(--text-secondary);
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  @media (width >= 800px) {
+    display: none;
+  }
+}
+
+.l-docs--toggle[data-active] {
+  color: red;
+}

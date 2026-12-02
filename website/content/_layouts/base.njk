@@ -13,6 +13,7 @@
     <div class="site-frame">
       <header class="page-header">
         <div class="page-header__inner content-container">
+          {% if hasSidebar %}<button class="docs-nav-toggle" type="button">≡<span class="sr-only"> Menu</span></button>{% endif %}
           <div class="page-header__brand">
             <a class="wordmark" href="{{ '/' | url }}">Argot</a>
             <p class="page-header__tagline">Modern CSS toolset</p>

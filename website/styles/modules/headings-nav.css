@@ -25,6 +25,7 @@
   }
 
   & ul {
+    padding-block-start: var(--space-md);
     padding-inline-start: 0;
     list-style: none;
   }
