@@ -2,7 +2,7 @@
   /* color — surfaces */
   --bg-body: light-dark(var(--gray-2), var(--gray-13));
   --bg-main: light-dark(var(--gray-2), var(--gray-13));
-  --bg-inset: light-dark(var(--gray-1), var(--gray-15));
+  --bg-inset: light-dark(#fff, var(--gray-15));
   --bg-raised: light-dark(var(--gray-3), var(--gray-11));
   --bg-alt: light-dark(var(--azure-4), var(--azure-13));
 
@@ -35,8 +35,8 @@
   --text-inverse: light-dark(var(--gray-3), var(--gray-14));
 
   /* color — borders */
-  --border-color: var(--gray-10);
-  --border-color-subtle: var(--gray-12);
+  --border-color: light-dark(var(--gray-4), var(--gray-10));
+  --border-color-subtle: light-dark(var(--gray-3), var(--gray-12));
 
   --border-brand: var(--mint-7);
   --border-brand-secondary: var(--mint-9);
@@ -101,5 +101,9 @@
 
   /* misc */
   --focus-ring: var(--mint-6);
-  --box-shadow: 1px 5px 5px rgb(0 0 0 / 0.5), 2px 7px 10px rgb(0 0 0 /0.4);
+
+  --_shadow-color-a: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5));
+  --_shadow-color-b: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));
+  --box-shadow:
+    1px 5px 5px var(--_shadow-color-a), 2px 7px 10px var(--_shadow-color-b);
 }

@@ -1,43 +1,32 @@
 .hero {
-  background-color: var(--bg-info);
-  border-radius: var(--border-radius-sm);
-  border: 3px solid var(--border-info);
   padding: var(--space-xl) var(--space-lg);
-  box-shadow: var(--box-shadow);
+  text-align: center;
 
   & h1 {
     color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  & .hero__accent {
+    color: var(--text-brand);
   }
 }
 
 .home-section {
+  margin-inline: auto;
   padding-block: var(--space-xl);
-  border-block-end: 1px solid var(--border-color);
-  box-shadow: var(--box-shadow);
+  background-color: var(--bg-inset);
 
-  &:nth-child(2n + 1) {
-    background-color: var(--bg-raised);
+  & > .content-container {
+    --_prose-flow: var(--space-lg);
+    max-inline-size: max-content;
   }
 
-  & h2 {
-    font-size: var(--font-size-xxl);
-    text-align: center;
-    margin-block-end: var(--space-xl);
+  & ul {
+    padding-inline-start: 1em;
   }
 
-  &:nth-child(4n) h2 {
-    color: var(--text-info);
-  }
-
-  &:nth-child(4n + 1) h2 {
-    color: var(--text-danger);
-  }
-
-  &:nth-child(4n + 2) h2 {
-    color: var(--text-success);
-  }
-
-  &:nth-child(4n + 3) h2 {
-    color: var(--text-warning);
+  & li {
+    --_prose-flow: var(--space-xs);
   }
 }

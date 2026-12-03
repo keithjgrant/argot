@@ -7,6 +7,7 @@ const browserGlobals = {
   document: 'readonly',
   window: 'readonly',
   localStorage: 'readonly',
+  setInterval: 'readonly',
 };
 const nodeGlobals = {
   console: 'readonly',
