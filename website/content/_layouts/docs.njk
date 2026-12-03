@@ -4,7 +4,12 @@ hasSidebar: true
 ---
 <div class="content-container l-docs">
   {% include "docs-nav.njk" %}
-  <main id="main" class="docs-container {% if prose != false %}prose{% endif %}">{{ content | safe }}</main>
+  <main id="main" class="docs-container {% if prose != false %}prose{% endif %}">
+    {{ content | safe }}
+    {% if not humanReviewed %}
+      <div class="ai-gen">This page drafted by AI and pending human revision.</div>
+    {% endif %}
+  </main>
   {% include "page-headings-nav.njk" %}
   <script type="module" src="{{ '/assets/docs.js' | url }}"></script>
 </div>

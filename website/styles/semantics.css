@@ -9,10 +9,10 @@
   --bg-brand: var(--mint-7);
   --bg-brand-secondary: var(--mint-9);
 
-  --bg-success: light-dark(var(--mint-5), var(--mint-12));
-  --bg-warning: light-dark(var(--orange-5), var(--orange-12));
-  --bg-danger: light-dark(var(--raspberry-5), var(--raspberry-12));
-  --bg-info: light-dark(var(--azure-5), var(--azure-12));
+  --bg-success: light-dark(var(--mint-3), var(--mint-12));
+  --bg-warning: light-dark(var(--orange-3), var(--orange-13));
+  --bg-danger: light-dark(var(--raspberry-3), var(--raspberry-12));
+  --bg-info: light-dark(var(--azure-3), var(--azure-12));
   --bg-disabled: light-dark(var(--gray-5), var(--gray-12));
   --bg-inverse: light-dark(var(--gray-15), var(--gray-5));
 
@@ -28,9 +28,9 @@
   --text-brand-secondary: light-dark(var(--mint-11), var(--mint-4));
 
   --text-success: light-dark(var(--mint-11), var(--mint-4));
-  --text-warning: light-dark(var(--orange-11), var(--orange-4));
+  --text-warning: light-dark(var(--orange-10), var(--orange-4));
   --text-danger: light-dark(var(--raspberry-11), var(--raspberry-4));
-  --text-info: light-dark(var(--azure-9), var(--azure-4));
+  --text-info: light-dark(var(--azure-11), var(--azure-4));
   --text-disabled: light-dark(var(--gray-10), var(--gray-7));
   --text-inverse: light-dark(var(--gray-3), var(--gray-14));
 

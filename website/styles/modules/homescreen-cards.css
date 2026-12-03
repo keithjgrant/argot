@@ -1,11 +1,7 @@
 .homescreen-cards {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-xl);
   justify-content: center;
-
-  @media (width >= 600px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   & > div {
     padding: var(--space-md);
@@ -36,6 +32,21 @@
 
   & h2 {
     font-size: var(--font-size-lg);
+  }
+
+  & > p {
+    margin-block-start: var(--space-xl);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--text-secondary);
+  }
+
+  @media (width >= 600px) {
+    grid-template-columns: repeat(2, 1fr);
+
+    & > p {
+      grid-column: span 2;
+    }
   }
 }
 

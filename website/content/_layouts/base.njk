@@ -49,6 +49,6 @@
       <p>Created by <a href="https://keithjgrant.com">Keith J. Grant</a></p>
     </footer>
     <script type="module" src="{{ '/assets/colorModeSwitcher.js' | url }}"></script>
-    {% if script %}<script type="module" src="{{ '/assets/' + script  | url }}"></script>{% endif %}
+    {% if script %}<script type="module" src="{{ ('/assets/' + script)  | url }}"></script>{% endif %}
   </body>
 </html>

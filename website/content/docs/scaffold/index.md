@@ -9,6 +9,10 @@ permalink: /docs/scaffold/
 
 # Scaffold
 
+<div class="alert" data-alert="warning">
+This feature is planned for development before v1.0 but is not yet available.
+</div>
+
 The scaffold drops a **small, layered CSS project** into your repo: an entry
 stylesheet, reset, base styles, hooks for primitives and semantics, and a place
 for modules. After write, those files are ordinary project source—edit them,

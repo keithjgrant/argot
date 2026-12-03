@@ -100,10 +100,10 @@ td code {
 
 input,
 select {
-  padding: var(--space-md);
+  padding: var(--space-sm);
   border: 1px solid var(--text-brand);
-  border-radius: var(--border-radius-md);
-  background: var(--bg-main);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-inset);
 }
 
 [aria-current] {

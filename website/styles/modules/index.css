@@ -12,3 +12,10 @@
 @import 'token-detail.css';
 @import 'token-nav.css';
 @import 'theme-switcher.css';
+@import 'alert.css';
+
+.ai-gen {
+  font-size: var(--font-size-xs);
+  text-align: end;
+  color: var(--text-subtle);
+}

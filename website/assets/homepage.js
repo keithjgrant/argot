@@ -28,7 +28,7 @@ function init() {
   };
 
   update();
-  setInterval(update, 5000);
+  setInterval(update, 3000);
 }
 
 init();

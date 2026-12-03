@@ -146,10 +146,6 @@ describe('watch mode', () => {
               .some((part) => part === '_site' || part === '.test-output'),
         });
       }
-      fs.copyFileSync(
-        path.join(root, 'postcss.config.js'),
-        path.join(cwd, 'postcss.config.js'),
-      );
       fs.writeFileSync(path.join(cwd, 'package.json'), '{"type":"module"}');
       fs.symlinkSync(
         path.join(root, 'node_modules'),
@@ -284,13 +280,13 @@ for (const prefix of ['/', '/argot/']) {
     test('should add heading anchors and on-page nav to markdown docs', () => {
       const file = path.join(output, 'docs/getting-started/index.html');
       const { html } = pages.get(file);
-      assert.ok(html.includes('class="header-anchor" href="#'));
-      assert.ok(html.includes('class="docs-on-page'));
+      assert.ok(html.includes('class="heading-anchor" href="#'));
+      assert.ok(html.includes('class="headings-nav'));
       assert.match(
         html,
-        /<h2 id="[^"]+"[^>]*>\s*<a class="header-anchor"/,
+        /<h2 id="[^"]+"[^>]*>[\s\S]*?<a class="heading-anchor"/,
       );
-      const [onPageNav] = html.match(/<nav class="docs-on-page[\s\S]*?<\/nav>/);
+      const [onPageNav] = html.match(/<nav class="headings-nav[\s\S]*?<\/nav>/);
       assert.ok(onPageNav);
       for (const href of onPageNav.matchAll(/href="#([^"]+)"/g)) {
         assert.ok(

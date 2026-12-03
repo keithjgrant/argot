@@ -3,7 +3,7 @@ layout: docs.njk
 title: Processor
 description: Assemble local @import, lint with Stylelint, and minify CSS.
 permalink: /docs/processor/
-human-reviewed: true
+humanReviewed: true
 ---
 
 # Processor
