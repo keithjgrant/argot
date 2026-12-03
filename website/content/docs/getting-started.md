@@ -9,59 +9,64 @@ permalink: /docs/getting-started/
 
 # Getting started
 
-This page is a short path through Argot’s shipped pieces. For package
+This page is a quick introduction to some of Argot’s features. For package
 requirements, install options, and library entrypoints, see
 [Installation]({{ '/docs/installation/' | url }}).
 
-You do not need every step. Pick the path that matches what you are doing.
+Argot offers several useful features. Here are some places you might want to
+start.
 
-## 0. Install
+## Process a stylesheet
 
-```bash
-npm install argot-css
-```
-
-Node.js **22.18+**. The CLI binary is `argot` (via `npx argot` or an npm
-script).
-
-## 1. Process a stylesheet
-
-If you already have CSS with local `@import`s, point Argot at an entry file and
-an output path:
+To use the Argot CSS processor, first install the package, `argot-css`:
 
 ```bash
-argot styles/index.css dist/styles.css
+npm install --save-dev argot-css
 ```
+
+Node.js **22.18+** is required. The CLI binary is `argot`.
+
+Add this script to your package.json, adjusting the input and output filenames
+as needed:
+
+```json
+{
+  "scripts": {
+    "argot": "argot styles/index.css dist/output.css"
+  }
+}
+```
+
+Run `npm argot` to execute the script.
 
 Argot will:
 
-1. Inline local `@import`s (including mid-file imports and `layer(...)`)
+1. Inline local `@import`s (including mid-file imports)
 2. Run Stylelint (default recommended + Argot color-contrast, or your config)
 3. Minify with cssnano
-4. Write the result
+4. Write the result to the specified output file.
 
-Example entry shape (this site’s tree is similar):
+Example index.css:
 
 ```css
 @layer reset, base, theme, layout, modules;
 
 @import 'reset.css' layer(reset);
 @import 'base.css' layer(base);
-@import 'primitives.css' layer(theme);
-@import 'semantics.css' layer(theme);
+@import 'variables.css' layer(theme);
 @import 'layout.css' layer(layout);
 @import 'modules/index.css' layer(modules);
 ```
 
-Custom lint config:
+Specify your custom lint config with the `--lint-config` parameter:
 
 ```bash
-argot styles/index.css dist/styles.css --lint-config=./stylelint.config.js
+argot styles/index.css dist/styles.css --lint-config "./stylelint.config.js"
 ```
 
-More detail: [Processor]({{ '/docs/processor/' | url }}).
+For a deeper look, see [Processor]({{ '/docs/processor/' | url }}).
 
-## 2. Adopt semantic token names
+## Adopt semantic token names
 
 Generate an empty template of shared intent-based custom properties, then fill
 in values (usually from your primitives):
@@ -132,20 +137,6 @@ Drops a layered CSS tree (entrypoint, reset, base, primitives/semantics hooks,
 modules). Fill values, then process the entry file. See
 [Scaffold]({{ '/docs/scaffold/' | url }}) and
 [Architecture]({{ '/docs/scaffold/architecture/' | url }}).
-
-## 5. Optional: standalone Stylelint
-
-Lint without running the full processor:
-
-```js
-// stylelint.config.js
-export default {
-  extends: ['argot-css/stylelint/config'],
-};
-```
-
-Enables `argot/color-contrast`. See
-[Linting]({{ '/docs/processor/linting/' | url }}).
 
 ## Suggested npm scripts
 

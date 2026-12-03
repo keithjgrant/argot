@@ -119,6 +119,12 @@ You can use:
 without pulling unused subsystems into your import graph, provided you stick to
 the listed subpath exports.
 
+## Attribution
+
+Website icons created by
+<a href="https://www.flaticon.com/authors/bqlqn">bqlqn</a> and
+<a href="https://www.flaticon.com/authors/vectors-tank">Vectors Tank</a>.
+
 ## Related
 
 - [Configuration]({{ '/docs/reference/configuration/' | url }})

@@ -3,7 +3,7 @@ layout: docs.njk
 title: Configuration options
 description: Argot configuration options
 permalink: /docs/reference/
-human-reviewed: true
+humanReviewed: true
 ---
 
 # Options

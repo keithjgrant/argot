@@ -146,10 +146,6 @@ describe('watch mode', () => {
               .some((part) => part === '_site' || part === '.test-output'),
         });
       }
-      fs.copyFileSync(
-        path.join(root, 'postcss.config.js'),
-        path.join(cwd, 'postcss.config.js'),
-      );
       fs.writeFileSync(path.join(cwd, 'package.json'), '{"type":"module"}');
       fs.symlinkSync(
         path.join(root, 'node_modules'),
@@ -278,6 +274,25 @@ for (const prefix of ['/', '/argot/']) {
       for (const [file, { html, ids }] of pages) {
         const listed = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
         assert.equal(ids.size, listed.length, `Duplicate id in ${file}`);
+      }
+    });
+
+    test('should add heading anchors and on-page nav to markdown docs', () => {
+      const file = path.join(output, 'docs/getting-started/index.html');
+      const { html } = pages.get(file);
+      assert.ok(html.includes('class="heading-anchor" href="#'));
+      assert.ok(html.includes('class="headings-nav'));
+      assert.match(
+        html,
+        /<h2 id="[^"]+"[^>]*>[\s\S]*?<a class="heading-anchor"/,
+      );
+      const [onPageNav] = html.match(/<nav class="headings-nav[\s\S]*?<\/nav>/);
+      assert.ok(onPageNav);
+      for (const href of onPageNav.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(
+          html.includes(`id="${href[1]}"`),
+          `On-page link #${href[1]} missing target in ${file}`,
+        );
       }
     });
 

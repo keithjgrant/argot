@@ -1,0 +1,12 @@
+{% if pageHeadings and pageHeadings.length %}
+<nav class="headings-nav stack" aria-label="On this page">
+  <p>On this page</p>
+  <ul>
+    {% for item in pageHeadings %}
+    <li class="headings-nav__level-h{{ item.level }}">
+      <a href="#{{ item.slug }}">{{ item.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}

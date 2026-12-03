@@ -3,7 +3,7 @@ layout: docs.njk
 title: Custom property structure
 description: Primitive, semantic, and module tiers for CSS custom properties.
 permalink: /docs/custom-property-structure/
-human-reviewed: true
+humanReviewed: true
 ---
 
 # Custom property structure

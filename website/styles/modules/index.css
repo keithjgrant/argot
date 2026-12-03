@@ -1,9 +1,21 @@
 @import 'skip-link.css';
+@import 'homescreen-cards.css';
 @import 'typography.css';
 @import 'home-sections.css';
 @import 'page-header.css';
 @import 'page-footer.css';
 @import 'docs-sidebar.css';
+@import 'docs-nav-toggle.css';
+@import 'headings-nav.css';
+@import 'heading-anchor.css';
 @import 'token-directory.css';
 @import 'token-detail.css';
 @import 'token-nav.css';
+@import 'theme-switcher.css';
+@import 'alert.css';
+
+.ai-gen {
+  font-size: var(--font-size-xs);
+  text-align: end;
+  color: var(--text-subtle);
+}

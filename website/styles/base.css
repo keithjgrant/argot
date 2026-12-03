@@ -1,5 +1,21 @@
 :root {
   color-scheme: dark light;
+
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    color-scheme: light;
+  }
+
+  &[data-color-mode='dark'] {
+    color-scheme: dark;
+  }
+
+  &[data-color-mode='light'] {
+    color-scheme: light;
+  }
 }
 
 body {
@@ -84,10 +100,10 @@ td code {
 
 input,
 select {
-  padding: var(--space-md);
+  padding: var(--space-sm);
   border: 1px solid var(--text-brand);
-  border-radius: var(--border-radius-md);
-  background: var(--bg-main);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-inset);
 }
 
 [aria-current] {

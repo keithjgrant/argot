@@ -6,15 +6,28 @@
   background: color-mix(in oklch, var(--bg-alt) 92%, transparent);
   backdrop-filter: blur(10px);
   box-shadow: var(--box-shadow);
+
+  html[data-color-mode='light'] & {
+    box-shadow:
+      1px 5px 5px rgb(0 0 0 / 0.1),
+      2px 7px 10px rgb(0 0 0 / 0.05);
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-color-mode]) .page-header {
+    box-shadow:
+      1px 5px 5px rgb(0 0 0 / 0.1),
+      2px 7px 10px rgb(0 0 0 / 0.05);
+  }
 }
 
 .page-header__inner {
   padding-block: var(--space-lg) var(--space-md);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-md) var(--space-lg);
+  gap: var(--space-md) var(--space-md);
   align-items: baseline;
-  justify-content: space-between;
 }
 
 .page-header__brand {
@@ -30,6 +43,7 @@
 }
 
 .page-header__nav {
+  margin-inline-start: auto;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);

@@ -3,7 +3,7 @@ layout: docs.njk
 title: Configuration file
 description: Argot configuration file structure
 permalink: /docs/reference/configuration/
-human-reviewed: true
+humanReviewed: true
 ---
 
 # Configuration file
