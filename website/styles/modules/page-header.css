@@ -23,11 +23,15 @@
 }
 
 .page-header__inner {
-  padding-block: var(--space-lg) var(--space-md);
+  padding-block: var(--space-sm);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md) var(--space-md);
   align-items: baseline;
+
+  @media (width >= 500px) {
+    padding-block: var(--space-lg) var(--space-md);
+  }
 }
 
 .page-header__brand {
@@ -40,6 +44,10 @@
 .page-header__tagline {
   color: var(--text-subtle);
   font-size: var(--font-size-sm);
+
+  @media (width < 500px) {
+    display: none;
+  }
 }
 
 .page-header__nav {
