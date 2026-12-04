@@ -31,14 +31,18 @@ function writeScaffold(
     resolved: path.resolve(root, template.file),
   }));
 
-  const assertOptions = { force, getExistsMessage: getScaffoldExistsMessage };
+  const assertOptions = {
+    force,
+    root,
+    getExistsMessage: getScaffoldExistsMessage,
+  };
   for (const { resolved } of templateTargets) {
     assertWritableOutputFile(resolved, assertOptions);
   }
   assertWritableOutputFile(palettePath, assertOptions);
   assertWritableOutputFile(semanticsPath, assertOptions);
 
-  const writeOpts = { force, dryRun, skipAssert: true };
+  const writeOpts = { force, dryRun, skipAssert: true, root };
   const files: WriteScaffoldFileResult[] = [];
 
   for (const { resolved, contents } of templateTargets) {

@@ -350,6 +350,7 @@ Parameters are `outPath: string`, `definition: PaletteDefinition`, and optional
 interface WritePaletteOptions {
   force?: boolean; // default false
   dryRun?: boolean; // default false
+  root?: string; // default process.cwd(); output must stay inside this directory
 }
 
 interface WritePaletteResult {
@@ -364,6 +365,8 @@ interface WritePaletteResult {
   checks, so previewing over an existing file still needs `force: true` even
   though nothing is written.
 - Output directories and final-path symlinks are refused even with `force`.
+- Resolved output paths outside `root` (default `process.cwd()`) are refused,
+  including `..` escapes and absolute paths elsewhere.
 - Dry runs validate and render but do not create directories or modify output.
 - Invalid definitions fail before output directories or files are created.
 

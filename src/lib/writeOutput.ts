@@ -8,6 +8,11 @@ export interface WriteOutputOptions {
   dryRun?: boolean;
   /** When true, skip preflight (caller already checked all targets). */
   skipAssert?: boolean;
+  /**
+   * Directory that output paths must remain inside after resolution.
+   * Defaults to `process.cwd()`.
+   */
+  root?: string;
 }
 
 export interface WriteOutputResult {
@@ -18,6 +23,7 @@ export interface WriteOutputResult {
 export interface AssertWritableOptions {
   force?: boolean;
   getExistsMessage?: ExistsMessageGetter;
+  root?: string;
 }
 
 function writeOutput(
@@ -28,15 +34,17 @@ function writeOutput(
     dryRun = false,
     skipAssert = false,
     getExistsMessage = getDefaultExistsMessage,
+    root = process.cwd(),
   }: WriteOutputOptions & { getExistsMessage?: ExistsMessageGetter } = {},
 ): WriteOutputResult {
   const resolved = path.resolve(outPath);
+  assertPathInsideRoot(resolved, root);
 
   if (!skipAssert) {
-    assertWritableOutputFile(resolved, { force, getExistsMessage });
+    assertWritableOutputFile(resolved, { force, getExistsMessage, root });
   }
   if (!dryRun) {
-    writeOutputFile(resolved, contents, { force });
+    writeOutputFile(resolved, contents, { force, root });
   }
   return { path: resolved, written: !dryRun };
 }
@@ -45,13 +53,31 @@ function getDefaultExistsMessage(resolved: string): string {
   return `Output file already exists: ${resolved}. Use --force to replace it.`;
 }
 
+function assertPathInsideRoot(
+  resolvedPath: string,
+  root: string = process.cwd(),
+): void {
+  const resolvedRoot = path.resolve(root);
+  const relative = path.relative(resolvedRoot, resolvedPath);
+  if (
+    relative === '..' ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
+    throw new Error(`Refusing to write outside root: ${resolvedPath}`);
+  }
+}
+
 function assertWritableOutputFile(
   resolvedPath: string,
   {
     force = false,
     getExistsMessage = getDefaultExistsMessage,
+    root = process.cwd(),
   }: AssertWritableOptions = {},
 ): void {
+  assertPathInsideRoot(resolvedPath, root);
+
   let stat;
   try {
     stat = fs.lstatSync(resolvedPath);
@@ -70,8 +96,12 @@ function assertWritableOutputFile(
 function writeOutputFile(
   resolvedPath: string,
   contents: string,
-  { force = false }: { force?: boolean } = {},
+  {
+    force = false,
+    root = process.cwd(),
+  }: { force?: boolean; root?: string } = {},
 ): void {
+  assertPathInsideRoot(resolvedPath, root);
   fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
   const flags = force
     ? fs.constants.O_WRONLY |
@@ -90,6 +120,7 @@ function writeOutputFile(
 export {
   writeOutput,
   getDefaultExistsMessage as defaultExistsMessage,
+  assertPathInsideRoot,
   assertWritableOutputFile,
   writeOutputFile,
 };

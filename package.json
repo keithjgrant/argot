@@ -36,7 +36,7 @@
   ],
   "exports": {
     "./tokens/*": "./tokens/*",
-    "./templates/semantics.css": "./templates/semantics.css",
+    "./templates/semantics-core.css": "./templates/semantics-core.css",
     "./templates/semantics-extended.css": "./templates/semantics-extended.css",
     "./semantics": {
       "types": "./dist/semantics/generate.d.ts",
@@ -77,7 +77,7 @@
     "preversion": "npm run checks",
     "prettier": "prettier --check . --ignore-unknown",
     "prettier:fix": "prettier --write . --ignore-unknown",
-    "build:template": "node scripts/devCli.js semantics ./templates/semantics.css && node scripts/devCli.js semantics --extended ./templates/semantics-extended.css",
+    "build:template": "node scripts/devCli.js semantics ./templates/semantics-core.css && node scripts/devCli.js semantics --extended ./templates/semantics-extended.css",
     "test": "node --test 'src/**/*.test.ts' 'scripts/**/*.test.js' 'website/**/*.test.js'",
     "website:dev": "eleventy --config=website/eleventy.config.js --serve",
     "prewebsite:build": "npm run website:lint",

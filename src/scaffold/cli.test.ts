@@ -32,11 +32,15 @@ function withArgotConfig(t: TestContext, config: ArgotConfig): string {
 }
 
 function invoke(cwd: string, ...args: string[]) {
-  const result = spawnSync(process.execPath, [entrypoint, 'scaffold', ...args], {
-    cwd,
-    encoding: 'utf8' as const,
-    timeout: 10000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    [entrypoint, 'scaffold', ...args],
+    {
+      cwd,
+      encoding: 'utf8' as const,
+      timeout: 10000,
+    },
+  );
   assert.equal(result.error, undefined);
   return result;
 }
