@@ -27,28 +27,20 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
     return;
   }
 
-  const normalizedConfig = {
-    palette: { seedColors: [] },
-    ...config,
-  };
-
-  if (positionals.length === 1) {
-    normalizedConfig.palette.output = positionals[0];
-  }
-
   if (positionals.length > 1) {
     printError('Error: too many arguments');
     print(USAGE, ANSI_YELLOW);
     process.exit(1);
   }
 
-  const split = splitPaletteConfig(normalizedConfig.palette);
-  let output = split.output;
-  if (positionals.length === 1) {
-    output = positionals[0];
-  } else if (!output) {
-    output = `${getScaffoldDirectory(config)}/vars-primitive.css`;
-  }
+  const palette: PaletteConfig = {
+    seedColors: [],
+    ...config.palette,
+    ...(positionals[0] !== undefined ? { output: positionals[0] } : {}),
+  };
+  const split = splitPaletteConfig(palette);
+  const output =
+    split.output ?? `${getScaffoldDirectory(config)}/vars-primitive.css`;
   const result = writePalette(output, split.definition, {
     force: values.force,
     dryRun: values['dry-run'],

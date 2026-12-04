@@ -23,8 +23,10 @@ Usage:
   argot <input.css> <output.css> [options]    Process CSS
   argot process <input.css> <output.css>      Process CSS
   argot scaffold [--directory=path/to/dir]    Scaffold stylesheets for new project
-  argot semantics [path] [--extended]         Write semantic CSS template
-  argot palette <definition.json> [out.css]   Write primitive palette CSS
+  argot semantics [path] [--extended] [--force] [--dry-run]
+                                              Write semantic CSS template
+  argot palette [out.css] [--force] [--dry-run]
+                                              Write primitive palette CSS
   argot help                                  Show help
 ```
 
@@ -79,7 +81,7 @@ Refuses overwrite of existing files unless forced with `--force` flag. File map:
 
 ---
 
-## `argot semantics [path] [--extended]`
+## `argot semantics [path] [--extended] [--force] [--dry-run]`
 
 Write a semantic custom-property template (`:root` declarations).
 
@@ -88,40 +90,43 @@ argot semantics
 argot semantics ./styles/vars-semantic.css
 argot semantics --extended
 argot semantics ./styles/vars-semantic.css --extended
+argot semantics ./styles/vars-semantic.css --dry-run
+argot semantics ./styles/vars-semantic.css --force
 ```
 
-| Argument / flag | Meaning                                           |
-| --------------- | ------------------------------------------------- |
-| `path`          | Output file (default `./vars-semantic.css`)       |
-| `--extended`    | Include extended-tier tokens (default: core only) |
+| Argument / flag | Meaning                                                                           |
+| --------------- | --------------------------------------------------------------------------------- |
+| `path`          | Output file (default `./vars-semantic.css`)                                       |
+| `--extended`    | Include extended-tier tokens (default: core only)                                 |
+| `--force`       | Allow replacing an existing output file                                           |
+| `--dry-run`     | Validate and render without writing (still requires `--force` if the path exists) |
 
-Creates parent directories as needed. **Overwrites** an existing file at the
-output path. Refuses if the path is a directory.
+Creates parent directories as needed. Existing files are refused without
+`--force`. Output directories and final-path symlinks are refused.
 
 ---
 
-## `argot palette [output.css]`
+## `argot palette [output.css] [--force] [--dry-run]`
 
-Generate primitive palette CSS from a versioned JSON definition.
+Generate primitive palette CSS from config (`.argot.json` / `argot.config.*`)
+seed colors.
 
 ```bash
 argot palette
-argot palette ./styles/primitives.css
-argot palette ./styles/primitives.css --dry-run
-argot palette ./styles/primitives.css --force
+argot palette ./styles/vars-primitive.css
+argot palette ./styles/vars-primitive.css --dry-run
+argot palette ./styles/vars-primitive.css --force
 argot palette --help
 ```
 
-| Argument / flag   | Meaning                                                                           |
-| ----------------- | --------------------------------------------------------------------------------- |
-| `definition.json` | Palette definition (required)                                                     |
-| `output.css`      | Destination (default `./vars-primitive.css`)                                      |
-| `--force`         | Allow replacing an existing output file                                           |
-| `--dry-run`       | Validate and render without writing (still requires `--force` if the path exists) |
-| `--help` / `-h`   | Palette-specific usage                                                            |
+| Argument / flag | Meaning                                                                           |
+| --------------- | --------------------------------------------------------------------------------- |
+| `output.css`    | Destination (default `./vars-primitive.css` under the scaffold directory)         |
+| `--force`       | Allow replacing an existing output file                                           |
+| `--dry-run`     | Validate and render without writing (still requires `--force` if the path exists) |
+| `--help` / `-h` | Palette-specific usage                                                            |
 
-Input and output paths must differ. Existing files are refused without
-`--force`. See [Palette
+Existing files are refused without `--force`. See [Palette
 generator]({{ '/docs/scaffold/palette-generator/' | url }}) for the definition
 schema (`seedColors`, curves, format, gamut).
 

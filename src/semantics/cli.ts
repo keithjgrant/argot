@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
 import { print, printError } from '../cli/print.ts';
@@ -42,23 +40,13 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     process.exit(1);
   }
 
-  let output = config.semantics?.output;
-  if (positionals.length === 1) {
-    output = positionals[0];
-  }
-  if (!output) {
-    output = `${getScaffoldDirectory(config)}/vars-semantic.css`;
-  }
-
-  const outPath = path.resolve(process.cwd(), output);
-
-  if (fs.existsSync(outPath) && fs.statSync(outPath).isDirectory()) {
-    printError(`Refusing to overwrite directory: ${outPath}`);
-    process.exit(1);
-  }
+  const output =
+    positionals[0] ??
+    config.semantics?.output ??
+    `${getScaffoldDirectory(config)}/vars-semantic.css`;
 
   const result = writeTemplate(
-    outPath,
+    output,
     { extended },
     { force: values.force, dryRun: values['dry-run'] },
   );

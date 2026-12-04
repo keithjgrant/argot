@@ -31,12 +31,16 @@ Each group includes descriptions, core/extended tier, optional `pairsWith` /
 argot semantics                         # ./vars-semantic.css (core)
 argot semantics ./styles/vars-semantic.css
 argot semantics --extended ./styles/vars-semantic.css
+argot semantics ./styles/vars-semantic.css --dry-run
+argot semantics ./styles/vars-semantic.css --force
 ```
 
-| Option       | Meaning                                     |
-| ------------ | ------------------------------------------- |
-| `[path]`     | Output file (default `./vars-semantic.css`) |
-| `--extended` | Include extended-tier names as well as core |
+| Option       | Meaning                                                                           |
+| ------------ | --------------------------------------------------------------------------------- |
+| `[path]`     | Output file (default `./vars-semantic.css`)                                       |
+| `--extended` | Include extended-tier names as well as core                                       |
+| `--force`    | Allow replacing an existing output file                                           |
+| `--dry-run`  | Validate and render without writing (still requires `--force` if the path exists) |
 
 The file is a `:root { … }` block of empty (or starter) declarations, grouped
 with comments matching the token sections. **Assign values** after emit—usually
@@ -51,9 +55,8 @@ by referencing primitives from a palette or hand-written scales:
 }
 ```
 
-**Note:** semantic generation overwrites the output path if it already exists
-(unlike palette, which requires `--force`). It refuses to write onto a
-directory.
+Existing files need `--force`. Output directories and final-path symlinks are
+refused.
 
 ## Core vs extended
 

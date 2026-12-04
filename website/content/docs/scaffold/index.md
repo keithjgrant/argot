@@ -62,10 +62,9 @@ Rules of thumb:
 
 - **Generation is never an implicit build step.** Processing CSS does not run
   scaffold, palette, or semantics generation.
-- **Regeneration is explicit.** Palette rewrite needs `--force` (and supports
-  `--dry-run`). Semantic template write currently overwrites the target path;
-  point it at a path you intend to replace, or keep mappings in a file you own
-  by hand.
+- **Regeneration is explicit.** Palette and semantic rewrites need `--force`
+  (and support `--dry-run`). Prefer filling semantic values by hand after the
+  first template write.
 - **Destructive replacement of consumer-owned source is refused by default** on
   scaffold init.
 

@@ -18,25 +18,27 @@ processor.
 
 ## CLI
 
+Palette seeds come from project config (`.argot.json` / `argot.config.*`), not a
+positional definition file:
+
 ```bash
-argot palette <definition.json> [output.css] [--force] [--dry-run]
+argot palette [output.css] [--force] [--dry-run]
 ```
 
-| Argument / flag   | Meaning                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `definition.json` | Palette definition (required)                                                  |
-| `output.css`      | Destination (default `./vars-primitive.css`)                                   |
-| `--force`         | Allow replacing an existing output file                                        |
-| `--dry-run`       | Validate and render without writing (still needs `--force` if the path exists) |
+| Argument / flag | Meaning                                                                        |
+| --------------- | ------------------------------------------------------------------------------ |
+| `output.css`    | Destination (default `./vars-primitive.css` under the scaffold directory)      |
+| `--force`       | Allow replacing an existing output file                                        |
+| `--dry-run`     | Validate and render without writing (still needs `--force` if the path exists) |
 
-Input and output paths must differ. Parent directories are created on a real
-write. Output directories and unsafe paths are refused.
+Parent directories are created on a real write. Output directories and unsafe
+paths are refused.
 
 ```bash
-argot palette ./palette.json
-argot palette ./palette.json ./styles/vars-primitive.css
-argot palette ./palette.json ./styles/vars-primitive.css --dry-run
-argot palette ./palette.json ./styles/vars-primitive.css --force
+argot palette
+argot palette ./styles/vars-primitive.css
+argot palette ./styles/vars-primitive.css --dry-run
+argot palette ./styles/vars-primitive.css --force
 ```
 
 ## Definition format
