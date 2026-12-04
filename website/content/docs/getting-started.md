@@ -5,6 +5,7 @@ description:
   First-hour walkthrough—process CSS, adopt semantic tokens, optional palette
   and lint.
 permalink: /docs/getting-started/
+humanReviewed: true
 ---
 
 # Getting started
@@ -16,9 +17,15 @@ requirements, install options, and library entrypoints, see
 Argot offers several useful features. Here are some places you might want to
 start.
 
+<div class="alert" data-alert="danger" style="--_prose-flow: var(--space-xl)">
+  We're looking for feedback on the initial flow when scaffolding a project. Please
+  <a href="https://github.com/keithjgrant/argot/issues/27">leave a comment</a>
+  if you have suggestions.
+</div>
+
 ## Process a stylesheet
 
-To use the Argot CSS processor, first install the package, `argot-css`:
+To use the Argot **CSS processor**, first install the package, `argot-css`:
 
 ```bash
 npm install --save-dev argot-css
@@ -68,8 +75,12 @@ For a deeper look, see [Processor]({{ '/docs/processor/' | url }}).
 
 ## Adopt semantic token names
 
-Generate an empty template of shared intent-based custom properties, then fill
-in values (usually from your primitives):
+_Semantic_ tokens are a key part of Argot's recommended [custom property
+strategy]({{ '/docs/custom-property-structure/' | url }}).
+
+Begin by **generating an empty template** of [semantic custom
+properties]({{ '/docs/custom-property-structure/#2.-semantic' | url }}), then
+fill in values (usually from your primitives):
 
 ```bash
 argot semantics ./styles/vars-semantic.css
@@ -77,65 +88,89 @@ argot semantics ./styles/vars-semantic.css
 argot semantics --extended ./styles/vars-semantic.css
 ```
 
-Assign values:
+Assign values to the semantic properties:
 
 ```css
 :root {
+  --bg-main: var(--gray-2);
+  --bg-inset: var(--gray-1);
+  --bg-raised: var(--gray-4);
+  /* … */
+
   --text-primary: var(--gray-16);
-  --bg-body: var(--gray-2);
+  --text-secondary: var(--gray-14);
   /* … */
 }
 ```
 
-Use semantic names in components:
+Use the semantic properties throughout your stylesheet for consistency:
 
 ```css
 .card {
   background: var(--bg-raised);
   color: var(--text-primary);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--box-shadow);
 }
 ```
 
-Browse the full vocabulary: [Browse tokens]({{ '/docs/tokens/' | url }}). Read
-the model: [Custom property
-structure]({{ '/docs/custom-property-structure/' | url }}).
+Browse the full set of semantic tokens and their intended use: [Browse
+tokens]({{ '/docs/tokens/' | url }}).
 
-## 3. Optional: generate a primitive palette
+## Generate a color palette
 
-Define seed colors as numeric OKLCH, then emit `--name-1` … `--name-16` scales:
+Create a stylesheet partial with all your site's colors. Create an `.argot.json`
+config file and add _seed colors_ using any valid CSS color format:
 
 ```json
 {
-  "version": 1,
-  "seedColors": [
-    { "name": "gray", "l": 0.6, "c": 0.015, "h": 250 },
-    { "name": "brand", "l": 0.6, "c": 0.2, "h": 250 }
-  ],
-  "options": {
-    "lightnessCurve": "inclusive",
-    "chromaCurve": "weighted"
+  "palette": {
+    "output": "output": "styles/vars-primitive.css",
+    "seedColors": [
+      { "name": "gray", "color": "#767b80" },
+      { "name": "blue", "color": "oklch(60%, 0.12 250deg)" }
+    ]
   }
 }
 ```
 
-```bash
-argot palette ./palette.json ./styles/vars-primitive.css
-```
+If you need help finding your seed colors, we recommend the
+[Theme Machine](https://tools.keithjgrant.com/theme-machine/).
 
-Existing output needs `--force`. Preview with `--dry-run`. Map those primitives
-into your semantic file from step 2.
+Once your seed colors are defined, run the Argot palette command to generate a
+stylesheet with 16 shades of each seed color.
+
+```bash
+argot palette
+```
 
 Details: [Palette generator]({{ '/docs/scaffold/palette-generator/' | url }}).
 
-## 4. Optional: start from a scaffold
+## Start a stylesheet scaffold
+
+The **scaffold** command builds a full starter set of stylesheet partials.
 
 ```bash
-argot scaffold
+argot scaffold --directory "./styles"
 ```
 
-Drops a layered CSS tree (entrypoint, reset, base, primitives/semantics hooks,
-modules). Fill values, then process the entry file. See
-[Scaffold]({{ '/docs/scaffold/' | url }}) and
+This builds a structured set of CSS partials, including an `index.css`
+entrypoint, semantic properties, color palettes (if defined in your config), CSS
+reset, and placeholder files to begin building your site.
+
+```text
+styles/
+  index.css           # entrypoint with default layers defined
+  vars-primitive.css  # color primitive custom properties
+  vars-semantic.css   # semantic tokens custom properties (template)
+  reset.css           # unopinionated CSS reset
+  base.css            # empty starter for document defaults
+  layout.css          # empty starter for layout styles
+  modules/
+    index.css         # empty starter to @import each module partial
+```
+
+See [Scaffold]({{ '/docs/scaffold/' | url }}) and
 [Architecture]({{ '/docs/scaffold/architecture/' | url }}).
 
 ## Suggested npm scripts
@@ -143,12 +178,15 @@ modules). Fill values, then process the entry file. See
 ```json
 {
   "scripts": {
-    "css": "argot styles/index.css dist/styles.css",
-    "tokens": "argot semantics ./styles/vars-semantic.css",
-    "palette": "argot palette ./palette.json ./styles/vars-primitive.css --force"
+    "argot": "argot styles/index.css dist/styles.css",
+    "argot:tokens": "argot semantics ./styles/vars-semantic.css",
+    "argot:palette": "argot palette ./styles/vars-primitive.css --force"
   }
 }
 ```
+
+See [CLI documentation]({{ '/docs/reference/cli/' | url }}) for full details on
+using the CLI.
 
 ## Next reading
 

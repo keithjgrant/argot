@@ -6,6 +6,7 @@
   border-block-start: 1px solid var(--border-color-subtle);
   font-size: var(--font-size-sm);
   text-align: end;
+  line-height: var(--line-height-tight);
 
   & a:any-link {
     color: inherit;
