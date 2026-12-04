@@ -24,12 +24,7 @@ real-world use is especially helpful.
 | [`src/`](./src/)           | TypeScript library and CLI (+ Stylelint plugin)                                                       |
 | [`examples/`](./examples/) | Variable names from other frameworks for comparison (reference only, not dependencies)                |
 | [`website/`](./website/)   | Eleventy documentation site ([site README](./website/README.md))                                      |
-| [`docs/`](./docs/)         | Maintainer notes and the packaged [public API](./docs/api.md)                                         |
-
-Additional planning docs: [`docs/product-scope.md`](./docs/product-scope.md),
-[`docs/architecture.md`](./docs/architecture.md),
-[`docs/roadmap.md`](./docs/roadmap.md),
-[`docs/token-source-and-tooling.md`](./docs/token-source-and-tooling.md).
+| [`docs/`](./docs/)         | Packaged [public API](./docs/api.md) and [release process](./docs/RELEASE.md)                         |
 
 The `examples/` tree (Bootstrap, Bulma, PatternFly, Materialize, and others) is
 **reference material** to see how established systems name similar concepts. Do
