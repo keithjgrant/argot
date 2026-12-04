@@ -57,14 +57,39 @@ function assertPathInsideRoot(
   resolvedPath: string,
   root: string = process.cwd(),
 ): void {
-  const resolvedRoot = path.resolve(root);
-  const relative = path.relative(resolvedRoot, resolvedPath);
+  const resolvedRoot = fs.realpathSync(path.resolve(root));
+  const canonicalPath = findCanonicalPath(resolvedPath);
+  const relative = path.relative(resolvedRoot, canonicalPath);
   if (
     relative === '..' ||
     relative.startsWith(`..${path.sep}`) ||
     path.isAbsolute(relative)
   ) {
     throw new Error(`Refusing to write outside root: ${resolvedPath}`);
+  }
+}
+
+// Resolve symlinks on the longest existing prefix of filePath, then put any
+// missing trailing segments back (realpathSync cannot run on paths that do
+// not exist yet).
+function findCanonicalPath(filePath: string): string {
+  let cursor = path.resolve(filePath);
+  const pending: string[] = [];
+  for (;;) {
+    try {
+      const canonical = fs.realpathSync(cursor);
+      return pending.length === 0
+        ? canonical
+        : path.join(canonical, ...pending.reverse());
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      pending.push(path.basename(cursor));
+      const parent = path.dirname(cursor);
+      if (parent === cursor) {
+        return cursor;
+      }
+      cursor = parent;
+    }
   }
 }
 

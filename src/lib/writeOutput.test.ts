@@ -40,6 +40,18 @@ describe('assertPathInsideRoot', () => {
     const outside = path.join(os.tmpdir(), 'argot-outside-root.css');
     assert.throws(() => assertPathInsideRoot(outside, root), /outside root/);
   });
+
+  test('should allow paths when root prefixes differ only by symlinks', (t) => {
+    const root = workspace(t);
+    const canonicalRoot = fs.realpathSync(root);
+    if (canonicalRoot === root) {
+      t.skip('tmpdir is not behind a symlink prefix on this host');
+      return;
+    }
+    assertPathInsideRoot(root, canonicalRoot);
+    assertPathInsideRoot(path.join(root, 'nested/out.css'), canonicalRoot);
+    assertPathInsideRoot(canonicalRoot, root);
+  });
 });
 
 describe('assertWritableOutputFile', () => {
