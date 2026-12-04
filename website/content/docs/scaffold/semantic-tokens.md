@@ -4,47 +4,72 @@ title: Semantic tokens
 description:
   Shared intent-based custom property vocabulary, templates, and reference.
 permalink: /docs/scaffold/semantic-tokens/
+humanReviewed: true
 ---
 
 # Semantic tokens
 
-Argot ships a **shared vocabulary** of CSS custom property names for UI intent:
-surfaces, text, borders, type, space, motion, layout, and more. Names stay
-stable across projects; **values** are yours.
+Argot defines a **shared vocabulary** of CSS custom property names for common UI
+needs: background colors, text, borders, type, spacing, and more. The goal
+behind this is for your key _semantic_ custom property names to stay stable
+across projects. The values will differ for every site you design, but the
+language will always be the same.
 
 The vocabulary is the second tier in [custom property
 structure]({{ '/docs/custom-property-structure/' | url }}) (primitive →
 **semantic** → module).
 
+### Core vs extended sets
+
+| Tier         | Intent                                               |
+| ------------ | ---------------------------------------------------- |
+| **Core**     | Common UI needs most projects share                  |
+| **Extended** | Optional extras (e.g. chart series, some icon roles) |
+
+Default CLI and library generation emit core only. Pass the `--extended` flag or
+include `"semantics": { "set": "extended" }` in your [Argot
+config]({{ '/docs/reference/configuration/' | url }}) to use the extended set.
+
+### Pairings and linting
+
+Many color tokens declare **`pairsWith`** partners (e.g. text on surfaces). The
+[color-contrast]({{ '/docs/processor/linting/color-contrast/' | url }}) rule
+uses those relationships when both sides resolve to concrete colors. Pair
+metadata is guidance plus lint fuel—not a guarantee that every theme assignment
+passes WCAG.
+
 ## Browse the reference
 
-The live catalog is generated from the same token JSON the CLI uses:
+The [token catalog]({{ '/docs/tokens/' | url }}) lists all semantic property
+tokens and their intended use.
 
-**[Browse tokens]({{ '/docs/tokens/' | url }})**
-
-Each group includes descriptions, core/extended tier, optional `pairsWith` /
-`related` links, and a short usage example.
+Each group includes descriptions, core/extended tier, and other metadata. The
+`pairsWith` key lists intended color pairings (e.g. `--text-primary` is intended
+for use on backgrounds `--bg-main`, `--bg-raised`, and `--bg-inset`). The
+`argot/color-contrast` [lint
+rule]({{ '/docs/processor/linting/color-contrast/' | url }}) checks these
+pairings for adequate WCAG color contrast ratios.
 
 ## Emit a CSS template
 
+The argot `semantics` CLI command will generate a template CSS partial with the
+semantic custom properties in a `:root` block. Most values will remain empty
+after generation, ready for you to fill in with your design values.
+
 ```bash
 argot semantics                         # ./vars-semantic.css (core)
-argot semantics ./styles/vars-semantic.css
-argot semantics --extended ./styles/vars-semantic.css
-argot semantics ./styles/vars-semantic.css --dry-run
-argot semantics ./styles/vars-semantic.css --force
+argot semantics ./styles/vars-semantic.css --extended
 ```
 
-| Option       | Meaning                                                                           |
-| ------------ | --------------------------------------------------------------------------------- |
-| `[path]`     | Output file (default `./vars-semantic.css`)                                       |
-| `--extended` | Include extended-tier names as well as core                                       |
-| `--force`    | Allow replacing an existing output file                                           |
-| `--dry-run`  | Validate and render without writing (still requires `--force` if the path exists) |
+See [CLI documentation({{ '/docs/reference/cli' | url }}) for all command line
+options.
 
-The file is a `:root { … }` block of empty (or starter) declarations, grouped
-with comments matching the token sections. **Assign values** after emit—usually
-by referencing primitives from a palette or hand-written scales:
+The file is populated with a `:root { … }` block of declarations, grouped with
+comments matching the token sections. **Assign values** after generation.
+
+The Argot [custom property
+structure]({{ '/docs/custom-property-structure/' | url }}) recommends you
+popuplate color values by referencing primitives from a palette:
 
 ```css
 :root {
@@ -55,69 +80,23 @@ by referencing primitives from a palette or hand-written scales:
 }
 ```
 
-Existing files need `--force`. Output directories and final-path symlinks are
-refused.
-
-## Core vs extended
-
-| Tier         | Intent                                               |
-| ------------ | ---------------------------------------------------- |
-| **Core**     | Common UI needs most projects share                  |
-| **Extended** | Optional extras (e.g. chart series, some icon roles) |
-
-Default CLI and library generation emit **core only**. Pass `--extended` or
-`{ extended: true }` for both.
-
-## Groups
-
-Token JSON lives in the package under `tokens/*.json` (and is importable as
-`argot-css/tokens/*`). Groups include:
-
-- Surfaces (`color-bg`)
-- Text (`color-text`)
-- Borders (`color-border`)
-- Icons (`color-icon`, extended-heavy)
-- Charts (`color-chart`, extended)
-- Typography, spacing, borders (radius/width), motion, layout, misc (focus,
-  shadow, …)
-
-## Package entrypoints
-
-| Path                                         | Role                                                |
-| -------------------------------------------- | --------------------------------------------------- |
-| `argot-css/semantics`                        | `generateCss`, `renderCss`, `writeTemplate` (Node)  |
-| `argot-css/templates/semantics-core.css`     | Static core template                                |
-| `argot-css/templates/semantics-extended.css` | Static core + extended                              |
-| `argot-css/tokens/*.json`                    | DTCG-shaped source records (names, metadata, tiers) |
-
-There is no promise of full DTCG interchange compatibility—the JSON is Argot’s
-vocabulary source of truth shaped for tooling.
-
-```js
-import { writeTemplate } from 'argot-css/semantics';
-
-writeTemplate('./styles/vars-semantic.css', { extended: false });
-```
-
-## Pairings and lint
-
-Many color tokens declare **`pairsWith`** partners (e.g. text on surfaces). The
-[color-contrast]({{ '/docs/processor/linting/color-contrast/' | url }}) rule
-uses those relationships when both sides resolve to concrete colors. Pair
-metadata is guidance plus lint fuel—not a guarantee that every theme assignment
-passes WCAG.
+The `argot semantics` command will not overwrite existing files by default. Use
+the `--force` flag to do so.
 
 ## With the scaffold
 
-In a full tree, semantics load in the `theme` layer **after** primitives:
+When you use the [full Argot scaffold]({{ '/docs/scaffold/' | url }}), the
+semantic custom properties sheet is generated as part of the scaffold, and is
+imported from the entrypoint `index.css` after primitives:
 
 ```css
 @import 'vars-primitive.css' layer(theme);
 @import 'vars-semantic.css' layer(theme);
 ```
 
-Components and base styles should prefer semantic names so themes swap under the
-hood. See [Architecture]({{ '/docs/scaffold/architecture/' | url }}).
+Components and base styles should reference semantic names rather than primitive
+colors, so your theme can be modified cohesively. See
+[Architecture]({{ '/docs/scaffold/architecture/' | url }}).
 
 ## Related
 

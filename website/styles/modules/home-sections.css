@@ -3,12 +3,21 @@
   text-align: center;
 
   & h1 {
+    --_prose-flow: var(--space-sm);
     color: var(--text-primary);
     text-wrap: balance;
   }
 
   & .hero__accent {
     color: var(--text-brand);
+  }
+}
+
+.hero__logo {
+  text-align: center;
+
+  & > img {
+    display: inline-block;
   }
 }
 

@@ -36,14 +36,14 @@ A typical layout (names may match `styles/` in the app):
 
 ```text
 styles/
-  index.css           # entry: @layer order + @import into layers
+  index.css           # entrypoint with default layers defined
   vars-primitive.css  # color primitive custom properties
   vars-semantic.css   # semantic tokens custom properties (template)
   reset.css           # unopinionated CSS reset
-  base.css            # document defaults
-  layout.css          # placeholder for layout styles
+  base.css            # empty starter for document defaults
+  layout.css          # empty starter for layout styles
   modules/
-    index.css         # placeholder to @import each module partial
+    index.css         # empty starter to @import each module partial
 ```
 
 This documentation site’s `website/styles/` follows the same pattern and is a

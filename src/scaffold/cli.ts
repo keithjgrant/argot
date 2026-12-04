@@ -6,7 +6,7 @@ import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const USAGE =
-  'Usage: argot scaffold [--directory "./path/to/directory"] [--force] [--dry-run]';
+  'Usage: argot scaffold [--directory "./path/to/directory"] [--force] [--dry-run]\n';
 
 function runScaffold(args: string[], config: ArgotConfig = {}): void {
   const { values } = parseArgs({
