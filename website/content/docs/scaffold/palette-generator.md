@@ -47,48 +47,42 @@ argot palette ./styles/vars-primitive.css --force
 {
   "version": 1,
   "seedColors": [
-    { "name": "gray", "l": 0.6, "c": 0.015, "h": 250 },
-    { "name": "brand", "l": 0.6, "c": 0.2, "h": 250 }
+    { "name": "gray", "color": "oklch(60% 0.015 250)" },
+    { "name": "brand", "color": "#009366" },
+    "oklch(70% 0.12 40)"
   ],
-  "options": {
-    "lightnessCurve": "inclusive",
-    "chromaCurve": "weighted",
-    "format": "oklch",
-    "gamut": "p3"
-  }
+  "lightnessCurve": "inclusive",
+  "chromaCurve": "weighted",
+  "format": "oklch"
 }
 ```
 
 ### Seeds
 
-Each entry in `seedColors`:
+Each entry in `seedColors` is a CSS color string or an object:
 
-| Field  | Rules                                                                                                         |
-| ------ | ------------------------------------------------------------------------------------------------------------- |
-| `name` | Color identifier: `^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$` (e.g. `blue`, `brand-primary`). No leading `--`. |
-| `l`    | Finite lightness **0–1** (not 0–100)                                                                          |
-| `c`    | Finite, nonnegative chroma                                                                                    |
-| `h`    | Finite hue degrees (not wrapped; negatives and values above 360 are kept)                                     |
+| Field   | Rules                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `color` | Required on objects: any Color.js-parseable opaque CSS color                                                                        |
+| `name`  | Optional. Pattern `^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$` (e.g. `blue`, `brand-primary`). Generated if omitted. No leading `--`. |
 
-Names must not collide with another seed’s reserved steps. For example, `blue`
-and `blue-1` cannot both be seed names because `blue` already emits `--blue-1`.
+Bare strings are treated as colors with a generated name. Names must not collide
+with another seed’s reserved steps (e.g. `blue` and `blue-1`).
 
-Unknown fields and unsupported `version` values are **rejected**. Coordinates
-are not coerced from strings, clamped, or rounded at validation time.
+Unknown fields and unsupported `version` values are **rejected**.
 
 ### Options
 
-All optional:
+All optional (top-level on the definition; under `palette` in project config):
 
-| Option           | Values                             | Default                        |
-| ---------------- | ---------------------------------- | ------------------------------ |
-| `lightnessCurve` | `uniform`, `inclusive`, `centered` | `uniform`                      |
-| `chromaCurve`    | `centered`, `weighted`             | `centered`                     |
-| `format`         | `oklch`, `hex`                     | `oklch`                        |
-| `gamut`          | `p3`, `srgb`                       | `p3` for OKLCH; `srgb` for hex |
+| Option           | Values                                                     | Default    |
+| ---------------- | ---------------------------------------------------------- | ---------- |
+| `lightnessCurve` | `uniform`, `inclusive`, `centered`                         | `uniform`  |
+| `chromaCurve`    | `centered`, `weighted`                                     | `centered` |
+| `format`         | `oklch`, `hex`, `rgb`, `hsl`, `hwb`, `oklab`, `lch`, `lab` | `oklch`    |
 
-`format: "hex"` requires `gamut: "srgb"` (or the default that implies sRGB). Hex
-with `p3` throws.
+Wide-gamut formats map toward P3 on output; `hex` / `rgb` / `hsl` / `hwb` map to
+sRGB.
 
 ### Curves (behavior)
 
@@ -137,19 +131,17 @@ one-based, 1–16).
 - `loadPaletteDefinition(path)`
 - `writePalette(outPath, definition, { force?, dryRun? })`
 
-Definitions use **numeric** seeds. If you start from a CSS color, parse first:
+Seeds are **CSS color** strings (or `{ name, color }`). Example:
 
 ```js
-import { parseCssColor, generatePaletteCss } from 'argot-css/palette';
+import { generatePaletteCss } from 'argot-css/palette';
 
 const css = generatePaletteCss({
-  version: 1,
-  seedColors: [{ name: 'brand', ...parseCssColor('#663399') }],
+  seedColors: [{ name: 'brand', color: '#663399' }],
 });
 ```
 
-Full signatures: package
-[`docs/api.md`](https://github.com/keithjgrant/argot/blob/main/docs/api.md).
+Full signatures: [JavaScript API]({{ '/docs/reference/api/' | url }}).
 
 ## Theme Machine
 

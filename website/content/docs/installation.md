@@ -73,15 +73,13 @@ There is **no root** `argot-css` JavaScript entrypoint. Import named subpaths:
 | `argot-css/palette`                          | Browser-safe palette generation      |
 | `argot-css/palette/node`                     | Load/write palette files (Node)      |
 | `argot-css/semantics`                        | Semantic CSS template helpers (Node) |
-| `argot-css/stylelint`                        | Plugin array                         |
+| `argot-css/stylelint`                        | Named Stylelint rule exports         |
 | `argot-css/stylelint/config`                 | Shareable Stylelint config           |
 | `argot-css/tokens/*`                         | Packaged token JSON                  |
-| `argot-css/templates/semantics.css`          | Static core template                 |
+| `argot-css/templates/semantics-core.css`     | Static core template                 |
 | `argot-css/templates/semantics-extended.css` | Static core + extended template      |
 
-Full signatures live in the package’s
-[`docs/api.md`](https://github.com/keithjgrant/argot/blob/main/docs/api.md) and
-will move into site [Reference]({{ '/docs/reference/' | url }}) over time.
+Full signatures: [JavaScript API]({{ '/docs/reference/api/' | url }}).
 
 ## From a source checkout
 

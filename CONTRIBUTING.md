@@ -24,7 +24,7 @@ real-world use is especially helpful.
 | [`src/`](./src/)           | TypeScript library and CLI (+ Stylelint plugin)                                                       |
 | [`examples/`](./examples/) | Variable names from other frameworks for comparison (reference only, not dependencies)                |
 | [`website/`](./website/)   | Eleventy documentation site ([site README](./website/README.md))                                      |
-| [`docs/`](./docs/)         | Packaged [public API](./docs/api.md) and [release process](./docs/RELEASE.md)                         |
+| [`docs/`](./docs/)         | Maintainer [release process](./docs/RELEASE.md)                                                       |
 
 The `examples/` tree (Bootstrap, Bulma, PatternFly, Materialize, and others) is
 **reference material** to see how established systems name similar concepts. Do
@@ -64,7 +64,8 @@ npm run cli -- palette ./out.css
 
 Or use a portable
 [`scripts/fixtures/palette.json`](./scripts/fixtures/palette.json) with
-`loadPaletteDefinition` (see [`docs/api.md`](./docs/api.md)).
+`loadPaletteDefinition` (see the
+[JavaScript API](https://argot-css.dev/docs/reference/api/)).
 
 ### Documentation website
 
