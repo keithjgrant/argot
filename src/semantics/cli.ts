@@ -7,7 +7,8 @@ import { ANSI_YELLOW } from '../cli/ansiColors.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
-const USAGE = 'Usage: argot semantics [output.css] [--extended] [--force]';
+const USAGE =
+  'Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]';
 
 function runSemantics(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
@@ -16,6 +17,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     options: {
       force: { type: 'boolean', default: false },
       extended: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -55,7 +57,11 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     process.exit(1);
   }
 
-  const result = writeTemplate(outPath, { extended }, { force: values.force });
+  const result = writeTemplate(
+    outPath,
+    { extended },
+    { force: values.force, dryRun: values['dry-run'] },
+  );
   print(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
 }
 

@@ -71,11 +71,10 @@ modules).
 ```bash
 argot scaffold
 argot scaffold --directory="./path/to/project"
-argot scaffold --overwrite
+argot scaffold --force
 ```
 
-Refuses overwrite of existing consumer-owned files unless forced with
-`--overwrite` flag. File map:
+Refuses overwrite of existing files unless forced with `--force` flag. File map:
 [Architecture]({{ '/docs/scaffold/architecture/' | url }}).
 
 ---
@@ -86,9 +85,9 @@ Write a semantic custom-property template (`:root` declarations).
 
 ```bash
 argot semantics
-argot semantics ./styles/semantics.css
+argot semantics ./styles/vars-semantic.css
 argot semantics --extended
-argot semantics ./styles/semantics-extended.css --extended
+argot semantics ./styles/vars-semantic.css --extended
 ```
 
 | Argument / flag | Meaning                                           |
