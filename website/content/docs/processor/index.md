@@ -135,8 +135,9 @@ See [Linting]({{ '/docs/processor/linting/' | url }}) for more information.
 
 [cssnano](https://cssnano.github.io/cssnano/) runs with its defaults after lint.
 
-There is not yet a flag to disable minify, choose a browserslist, or emit source
-maps. Those are on the processor roadmap.
+There is not yet a CLI flag to disable minify, but this can be controlled via
+[config file]({{ '/docs/reference/#css-minify' | url }}). Choosing a
+browserslist, or emitting source maps are not yet implemented.
 
 ## What the processor does not do
 
