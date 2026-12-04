@@ -35,6 +35,7 @@ export default function (eleventyConfig) {
       await reloadTokenLoader();
     }
   });
+  eleventyConfig.addPassthroughCopy({ 'website/static': '.' });
   eleventyConfig.addPassthroughCopy({
     'website/assets': 'assets',
   });

@@ -71,3 +71,18 @@
 .page-header__nav a[aria-current] {
   color: var(--text-primary);
 }
+
+.wordmark {
+  color: var(--text-brand);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+
+  & > img {
+    display: inline-block;
+    vertical-align: -0.2em;
+    height: 24px;
+    width: 24px;
+  }
+}

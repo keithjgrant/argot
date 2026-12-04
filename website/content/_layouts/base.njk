@@ -2,11 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    {% if title -%}
+      {%- set pageTitle = title + ' · Argot' -%}
+    {%- else -%}
+      {%- set pageTitle = 'Argot' -%}
+    {%- endif -%}
+    {%- set pageDesc = description or 'An toolset for modern CSS development.' -%}
+    {%- set pageImg = '/images/argot-256.png' %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ description or 'An unobtrusive toolset for modern CSS development.' }}">
+    <meta name="description" content="{{ pageDesc }}">
     <meta name="generator" content="{{ eleventy.generator }}">
-    <title>{% if title %}{{ title }} · {% endif %}Argot</title>
+    <title>{{ pageTitle }}</title>
+    <link rel="canonical" href="https://argot-css.dev{{ page.url | url }}">
     <link rel="stylesheet" href="{{ '/assets/site.css' | url }}">
+    <link rel="icon" href="{{ '/favicon.ico' | url }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ '/images/apple-touch-icon.png' | url }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ '/images/argot-32.png' | url }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ '/images/argot-16.png' | url }}">
+    {# open graph #}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ pageTitle }}">
+    <meta property="og:description" content="{{ pageDesc }}">
+    <meta property="og:url" content="https://argot-css.dev{{ page.url | url }}">
+    <meta property="og:image" content="{{ pageImg }}">
+    {# twitter #}
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ pageTitle }}">
+    <meta name="twitter:description" content="{{ pageDesc }}">
+    <meta name="twitter:image" content="{{ pageImg }}">
+
     <script>
       (function () {
         try {
@@ -25,7 +49,10 @@
         <div class="page-header__inner content-container">
           {% if hasSidebar %}<button class="docs-nav-toggle" type="button">≡<span class="sr-only"> Menu</span></button>{% endif %}
           <div class="page-header__brand">
-            <a class="wordmark" href="{{ '/' | url }}">Argot</a>
+            <a class="wordmark" href="{{ '/' | url }}">
+              <img src="{{ '/images/argot.svg' | url }}" height="24" width="24">
+              Argot
+            </a>
             <p class="page-header__tagline">Modern CSS toolset</p>
           </div>
           <nav class="page-header__nav" aria-label="Primary">
