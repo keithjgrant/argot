@@ -26,6 +26,19 @@ export default defineConfig(
     languageOptions: {
       globals: browserGlobals,
     },
+    rules: {
+      // Allow intentional discards: `_unused`, and omit-via-rest siblings.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
   },
   {
     // Cascades onto the shared rules above; extends is not repeated here.

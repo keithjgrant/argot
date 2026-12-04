@@ -103,7 +103,7 @@ describe('packed package', () => {
     test('should include tokens, templates, and load-tokens', () => {
       assert.ok(files.includes('dist/semantics/load-tokens.js'));
       assert.ok(files.includes('tokens/color-text.json'));
-      assert.ok(files.includes('templates/semantics.css'));
+      assert.ok(files.includes('templates/semantics-core.css'));
     });
 
     test('should include only docs/api.md under docs/', () => {

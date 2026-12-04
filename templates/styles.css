@@ -2,6 +2,6 @@
 
 @import 'reset.css' layer(reset);
 @import 'base.css' layer(base);
-@import 'primitives.css' layer(theme);
-@import 'semantics.css' layer(theme);
+@import 'vars-primitive.css' layer(theme);
+@import 'vars-semantic.css' layer(theme);
 @import 'modules/index.css' layer(modules);

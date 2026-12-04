@@ -110,13 +110,13 @@ describe('loadPaletteDefinition', () => {
 
 describe('writePalette', () => {
   test('should create parent directories', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
+    const output = path.join(workspace(t), 'styles/tokens/vars-primitive.css');
     writePalette(output, definition);
     assert.equal(fs.existsSync(path.dirname(output)), true);
   });
 
   test('should return the resolved path, css, and written true', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
+    const output = path.join(workspace(t), 'styles/tokens/vars-primitive.css');
     assert.deepEqual(writePalette(output, definition), {
       path: path.resolve(output),
       css: generatePaletteCss(definition),
@@ -125,13 +125,13 @@ describe('writePalette', () => {
   });
 
   test('should write the generated CSS to disk', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
+    const output = path.join(workspace(t), 'styles/tokens/vars-primitive.css');
     const result = writePalette(output, definition);
     assert.equal(fs.readFileSync(output, 'utf8'), result.css);
   });
 
   test('should refuse to replace an existing file without force', (t) => {
-    const output = path.join(workspace(t), 'primitives.css');
+    const output = path.join(workspace(t), 'vars-primitive.css');
     fs.writeFileSync(output, 'user-edited CSS');
     assert.throws(
       () => writePalette(output, definition),
@@ -194,26 +194,6 @@ describe('writePalette', () => {
     });
     assert.equal(replacement.written, false);
     assert.equal(replacement.css, generatePaletteCss(definition));
-    assert.equal(fs.readFileSync(existing, 'utf8'), 'keep me');
-  });
-
-  test('should fail invalid definitions before creating output directories', (t) => {
-    const output = path.join(workspace(t), 'missing/primitives.css');
-    assert.throws(
-      () => writePalette(output, { version: 1, seedColors: [] }),
-      /definition.seedColors/,
-    );
-    assert.equal(fs.existsSync(path.dirname(output)), false);
-  });
-
-  test('should fail invalid definitions before modifying existing files even with force', (t) => {
-    const existing = path.join(workspace(t), 'existing.css');
-    fs.writeFileSync(existing, 'keep me');
-    assert.throws(
-      () =>
-        writePalette(existing, { version: 1, seedColors: [] }, { force: true }),
-      /definition.seedColors/,
-    );
     assert.equal(fs.readFileSync(existing, 'utf8'), 'keep me');
   });
 

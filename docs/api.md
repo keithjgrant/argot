@@ -40,7 +40,7 @@ mutate inputs or write files.
 - `argot-css/stylelint`: optional Stylelint plugin array.
 - `argot-css/stylelint/config`: optional shareable Stylelint config.
 - `argot-css/tokens/*`: packaged DTCG-shaped JSON files.
-- `argot-css/templates/semantics.css` and
+- `argot-css/templates/semantics-core.css` and
   `argot-css/templates/semantics-extended.css`: static semantic templates.
 
 There is no root JavaScript entrypoint. Import from the named subpaths rather
@@ -415,12 +415,12 @@ native TypeScript. The installed executable uses compiled JavaScript.
 Same behavior as [`argot-css/semantics`](#semantic-generation-library):
 
 ```sh
-argot generate
-argot generate ./styles/semantics.css --extended
+argot semantics
+argot semantics ./styles/vars-semantic.css --extended
 ```
 
-Default output is `./semantics.css`, with core semantic names and empty values.
-`--extended` includes both tiers. Assign values in the consumer project;
+Default output is `./vars-semantic.css`, with core semantic names and empty
+values. `--extended` includes both tiers. Assign values in the consumer project;
 primitive generation does not automatically populate semantic mappings.
 
 **Unlike the palette command, semantic generation currently overwrites existing

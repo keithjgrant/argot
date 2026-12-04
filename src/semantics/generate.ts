@@ -1,19 +1,29 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { writeOutput } from '../lib/writeOutput.ts';
+import type { WriteOutputOptions } from '../lib/writeOutput.ts';
 import { loadTokens } from './load-tokens.ts';
 import type { TokenOptions, TokenRecord, TokenSection } from './load-tokens.ts';
 
 export type { TokenOptions, TokenRecord, TokenSection } from './load-tokens.ts';
 
+export type WriteTemplateOptions = WriteOutputOptions;
+
+export interface WriteTemplateResult {
+  path: string;
+  css: string;
+  written: boolean;
+}
+
 /**
  * Write the CSS template to disk.
  */
-function writeTemplate(outPath: string, options: TokenOptions = {}): string {
+function writeTemplate(
+  outPath: string,
+  options: TokenOptions = {},
+  writeOptions: WriteTemplateOptions = {},
+): WriteTemplateResult {
   const css = generateCss(options);
-  const resolved = path.resolve(outPath);
-  fs.mkdirSync(path.dirname(resolved), { recursive: true });
-  fs.writeFileSync(resolved, css, 'utf8');
-  return resolved;
+  const { path: resolved, written } = writeOutput(outPath, css, writeOptions);
+  return { path: resolved, css, written };
 }
 
 /**

@@ -42,8 +42,8 @@ The binary name is `argot`. With a local install, prefer npm scripts or
 {
   "scripts": {
     "css": "argot styles/index.css dist/styles.css",
-    "tokens": "argot semantics ./styles/semantics.css",
-    "palette": "argot palette ./palette.json ./styles/primitives.css"
+    "tokens": "argot semantics ./styles/vars-semantic.css",
+    "palette": "argot palette ./palette.json ./styles/vars-primitive.css"
   }
 }
 ```

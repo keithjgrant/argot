@@ -48,17 +48,15 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     output = `${getScaffoldDirectory(config)}/vars-semantic.css`;
   }
 
-  console.log('C');
   const outPath = path.resolve(process.cwd(), output);
 
   if (fs.existsSync(outPath) && fs.statSync(outPath).isDirectory()) {
     printError(`Refusing to overwrite directory: ${outPath}`);
     process.exit(1);
   }
-  console.log({ outPath });
 
-  writeTemplate(outPath, { extended });
-  print(`Wrote ${outPath}`);
+  const result = writeTemplate(outPath, { extended }, { force: values.force });
+  print(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
 }
 
 export { runSemantics };

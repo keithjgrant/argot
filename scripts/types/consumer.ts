@@ -75,7 +75,8 @@ const section: TokenSection = {
 };
 const semanticCss: string = generateCss(tokenOptions);
 const rendered: string = renderCss([section]);
-const filename: string = writeTemplate('semantics.css', tokenOptions);
+const template = writeTemplate('semantics.css', tokenOptions);
+const filename: string = template.path;
 const lintConfig: Config = config;
 const lintPlugins: Plugin[] = [colorContrast];
 

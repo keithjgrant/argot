@@ -28,14 +28,14 @@ Each group includes descriptions, core/extended tier, optional `pairsWith` /
 ## Emit a CSS template
 
 ```bash
-argot semantics                         # ./semantics.css (core)
-argot semantics ./styles/semantics.css
-argot semantics --extended ./styles/semantics-extended.css
+argot semantics                         # ./vars-semantic.css (core)
+argot semantics ./styles/vars-semantic.css
+argot semantics --extended ./styles/vars-semantic.css
 ```
 
 | Option       | Meaning                                     |
 | ------------ | ------------------------------------------- |
-| `[path]`     | Output file (default `./semantics.css`)     |
+| `[path]`     | Output file (default `./vars-semantic.css`) |
 | `--extended` | Include extended-tier names as well as core |
 
 The file is a `:root { … }` block of empty (or starter) declarations, grouped
@@ -83,7 +83,7 @@ Token JSON lives in the package under `tokens/*.json` (and is importable as
 | Path                                         | Role                                                |
 | -------------------------------------------- | --------------------------------------------------- |
 | `argot-css/semantics`                        | `generateCss`, `renderCss`, `writeTemplate` (Node)  |
-| `argot-css/templates/semantics.css`          | Static core template                                |
+| `argot-css/templates/semantics-core.css`     | Static core template                                |
 | `argot-css/templates/semantics-extended.css` | Static core + extended                              |
 | `argot-css/tokens/*.json`                    | DTCG-shaped source records (names, metadata, tiers) |
 
@@ -93,7 +93,7 @@ vocabulary source of truth shaped for tooling.
 ```js
 import { writeTemplate } from 'argot-css/semantics';
 
-writeTemplate('./styles/semantics.css', { extended: false });
+writeTemplate('./styles/vars-semantic.css', { extended: false });
 ```
 
 ## Pairings and lint
@@ -109,8 +109,8 @@ passes WCAG.
 In a full tree, semantics load in the `theme` layer **after** primitives:
 
 ```css
-@import 'primitives.css' layer(theme);
-@import 'semantics.css' layer(theme);
+@import 'vars-primitive.css' layer(theme);
+@import 'vars-semantic.css' layer(theme);
 ```
 
 Components and base styles should prefer semantic names so themes swap under the
