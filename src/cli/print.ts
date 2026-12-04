@@ -1,7 +1,7 @@
 import { ANSI_WHITE, ANSI_RED } from './ansiColors.ts';
 
 export function print(message: string, color: string = ANSI_WHITE): void {
-  console.log(`${color}${message}${ANSI_WHITE}\n`);
+  console.log(`${color}${message}${ANSI_WHITE}`);
 }
 
 export function printError(error: unknown): void {

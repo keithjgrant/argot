@@ -1,6 +1,7 @@
 import { USAGE } from './usage.ts';
 import { runSemantics } from '../semantics/cli.ts';
 import { runPalette } from '../palette/cli.ts';
+import { runScaffold } from '../scaffold/cli.ts';
 import { runProcessor } from '../processor/cli.ts';
 import { printError } from './print.ts';
 import { getConfig } from '../config/getConfig.ts';
@@ -38,6 +39,10 @@ async function routeArgs(args: string[]) {
 
   if (command === 'process') {
     return await runProcessor(rest, config);
+  }
+
+  if (command === 'scaffold') {
+    return await runScaffold(rest, config);
   }
 
   if (!command || command.endsWith('.css')) {

@@ -186,12 +186,12 @@ displaying colors outside this range).
 
 ### Force overwrite
 
-| Config      | CLI                                 | Type      | Default |
-| ----------- | ----------------------------------- | --------- | ------- |
-| <i>none</i> | `--force`<br /> for `argot palette` | `boolean` | `false` |
+| Config      | CLI       | Type      | Default |
+| ----------- | --------- | --------- | ------- |
+| <i>none</i> | `--force` | `boolean` | `false` |
 
-The `argot palette` and `argot scaffold` commands will not overwrite existing
-files unless this flag is set.
+The `argot scaffold`, `argot palette` and `argot semantics` commands will not
+overwrite existing files unless this flag is set.
 
 ### Dry run
 

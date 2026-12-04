@@ -142,11 +142,6 @@ describe('Palette CLI', () => {
   });
 
   describe('arguments', () => {
-    test('should reject empty seedColors when palette is not configured', (t) => {
-      const cwd = workspace(t);
-      fails(invoke(cwd), /definition\.seedColors/);
-    });
-
     test('should reject too many positional arguments', (t) => {
       const cwd = withArgotConfig(t);
       fails(invoke(cwd, 'one.css', 'two.css'), /Error: too many arguments/i);

@@ -33,7 +33,7 @@ Example shape:
   },
   "scaffoldDirectory": "styles",
   "palette": {
-    "output": "styles/primitives.css",
+    "output": "styles/vars-primitive.css",
     "seedColors": [
       {
         "name": "gray",
@@ -49,7 +49,7 @@ Example shape:
     "format": "oklch"
   },
   "semantics": {
-    "output": "styles/semantics.css",
+    "output": "styles/vars-semantic.css",
     "set": "core"
   }
 }

@@ -1,14 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeOutput } from '../lib/writeOutput.ts';
+import type { WriteOutputOptions } from '../lib/writeOutput.ts';
 import { normalizePaletteDefinition } from './validation.ts';
 import { generatePaletteCss } from './render.ts';
 import type { PaletteDefinition } from '../config/types.ts';
 import type { NormalizedPaletteDefinition } from './types.ts';
 
-export interface WritePaletteOptions {
-  force?: boolean;
-  dryRun?: boolean;
-}
+export type WritePaletteOptions = WriteOutputOptions;
 
 export interface WritePaletteResult {
   path: string;
@@ -54,40 +53,11 @@ function loadPaletteDefinition(filename: string): NormalizedPaletteDefinition {
 function writePalette(
   outPath: string,
   definition: PaletteDefinition,
-  { force = false, dryRun = false }: WritePaletteOptions = {},
+  options: WritePaletteOptions = {},
 ): WritePaletteResult {
-  const resolved = path.resolve(outPath);
   const css = generatePaletteCss(definition);
-  let stat;
-  try {
-    stat = fs.lstatSync(resolved);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-  }
-  if (stat && (!stat.isFile() || stat.isSymbolicLink())) {
-    throw new Error(`Refusing to overwrite non-regular file: ${resolved}`);
-  }
-  if (stat && !force) {
-    throw new Error(
-      `Output file already exists: ${resolved}. Use --force to replace it.`,
-    );
-  }
-  if (!dryRun) {
-    fs.mkdirSync(path.dirname(resolved), { recursive: true });
-    const flags = force
-      ? fs.constants.O_WRONLY |
-        fs.constants.O_CREAT |
-        fs.constants.O_TRUNC |
-        fs.constants.O_NOFOLLOW
-      : 'wx';
-    const descriptor = fs.openSync(resolved, flags);
-    try {
-      fs.writeFileSync(descriptor, css, 'utf8');
-    } finally {
-      fs.closeSync(descriptor);
-    }
-  }
-  return { path: resolved, css, written: !dryRun };
+  const { path: resolved, written } = writeOutput(outPath, css, options);
+  return { path: resolved, css, written };
 }
 
 export { loadPaletteDefinition, writePalette };

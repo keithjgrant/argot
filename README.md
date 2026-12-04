@@ -21,8 +21,8 @@ npx argot styles/index.css dist/styles.css
 Other common commands:
 
 ```bash
-npx argot semantics ./styles/semantics.css
-npx argot palette ./palette.json ./styles/primitives.css
+npx argot semantics ./styles/vars-semantic.css
+npx argot palette ./palette.json ./styles/vars-primitive.css
 npx argot scaffold
 ```
 

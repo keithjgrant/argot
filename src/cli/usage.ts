@@ -1,9 +1,12 @@
 const USAGE = `Usage:
-  argot [sourceFile.css] [destFile.css] Process CSS
-  argot semantics [path] [--extended]    Write semantic CSS template (default: ./semantics.css)
-  argot palette <definition.json> [output.css] [--force] [--dry-run]
-                                        Write primitive CSS (default: ./primitives.css)
-  argot help                            Show this help
+  argot [sourceFile.css] [destFile.css]   Process CSS
+  argot scaffold [--directory "./path/to/directory"] [--force] [--dry-run]
+                                          Write new project CSS scaffold
+  argot semantics [path] [--extended] [--force] [--dry-run]
+                                          Write semantic CSS template (default: ./vars-semantic.css)
+  argot palette [output.css] [--force] [--dry-run]
+                                          Write primitive CSS (default: ./vars-primitive.css)
+  argot help                              Show this help
 
 Options:
   --extended   Include extended-tier tokens (default: core only)

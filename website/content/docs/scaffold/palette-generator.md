@@ -12,31 +12,33 @@ Argot turns a small **palette definition** (named OKLCH seeds + options) into
 CSS custom properties: sixteen steps per seed (`--name-1` … `--name-16`) and an
 unnumbered alias (`--name`) pointing at the seed’s step.
 
-Use it alone, or drop the CSS into a scaffold’s `primitives.css`. Palette
+Use it alone, or drop the CSS into a scaffold’s `vars-primitive.css`. Palette
 generation does **not** write semantic mappings and does **not** run the
 processor.
 
 ## CLI
 
+Palette seeds come from project config (`.argot.json` / `argot.config.*`), not a
+positional definition file:
+
 ```bash
-argot palette <definition.json> [output.css] [--force] [--dry-run]
+argot palette [output.css] [--force] [--dry-run]
 ```
 
-| Argument / flag   | Meaning                                                                        |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `definition.json` | Palette definition (required)                                                  |
-| `output.css`      | Destination (default `./primitives.css`)                                       |
-| `--force`         | Allow replacing an existing output file                                        |
-| `--dry-run`       | Validate and render without writing (still needs `--force` if the path exists) |
+| Argument / flag | Meaning                                                                        |
+| --------------- | ------------------------------------------------------------------------------ |
+| `output.css`    | Destination (default `./vars-primitive.css` under the scaffold directory)      |
+| `--force`       | Allow replacing an existing output file                                        |
+| `--dry-run`     | Validate and render without writing (still needs `--force` if the path exists) |
 
-Input and output paths must differ. Parent directories are created on a real
-write. Output directories and unsafe paths are refused.
+Parent directories are created on a real write. Output directories and unsafe
+paths are refused.
 
 ```bash
-argot palette ./palette.json
-argot palette ./palette.json ./styles/primitives.css
-argot palette ./palette.json ./styles/primitives.css --dry-run
-argot palette ./palette.json ./styles/primitives.css --force
+argot palette
+argot palette ./styles/vars-primitive.css
+argot palette ./styles/vars-primitive.css --dry-run
+argot palette ./styles/vars-primitive.css --force
 ```
 
 ## Definition format

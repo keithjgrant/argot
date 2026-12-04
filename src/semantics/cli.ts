@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
 import { print, printError } from '../cli/print.ts';
@@ -7,7 +5,8 @@ import { ANSI_YELLOW } from '../cli/ansiColors.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
-const USAGE = 'Usage: argot semantics [output.css] [--extended] [--force]';
+const USAGE =
+  'Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]\n';
 
 function runSemantics(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
@@ -16,6 +15,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     options: {
       force: { type: 'boolean', default: false },
       extended: { type: 'boolean', default: false },
+      'dry-run': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -40,25 +40,17 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     process.exit(1);
   }
 
-  let output = config.semantics?.output;
-  if (positionals.length === 1) {
-    output = positionals[0];
-  }
-  if (!output) {
-    output = `${getScaffoldDirectory(config)}/vars-semantic.css`;
-  }
+  const output =
+    positionals[0] ??
+    config.semantics?.output ??
+    `${getScaffoldDirectory(config)}/vars-semantic.css`;
 
-  console.log('C');
-  const outPath = path.resolve(process.cwd(), output);
-
-  if (fs.existsSync(outPath) && fs.statSync(outPath).isDirectory()) {
-    printError(`Refusing to overwrite directory: ${outPath}`);
-    process.exit(1);
-  }
-  console.log({ outPath });
-
-  writeTemplate(outPath, { extended });
-  print(`Wrote ${outPath}`);
+  const result = writeTemplate(
+    output,
+    { extended },
+    { force: values.force, dryRun: values['dry-run'] },
+  );
+  print(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
 }
 
 export { runSemantics };

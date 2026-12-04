@@ -14,7 +14,7 @@ const messages = ruleMessages(ruleName, {
 });
 
 const meta = {
-  url: 'https://github.com/keithjgrant/argot/blob/main/docs/product-scope.md',
+  url: 'https://argot-css.dev/docs/scaffold/semantic-tokens/',
 };
 
 /**

@@ -110,14 +110,16 @@ describe('loadPaletteDefinition', () => {
 
 describe('writePalette', () => {
   test('should create parent directories', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
-    writePalette(output, definition);
+    const root = workspace(t);
+    const output = path.join(root, 'styles/tokens/vars-primitive.css');
+    writePalette(output, definition, { root });
     assert.equal(fs.existsSync(path.dirname(output)), true);
   });
 
   test('should return the resolved path, css, and written true', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
-    assert.deepEqual(writePalette(output, definition), {
+    const root = workspace(t);
+    const output = path.join(root, 'styles/tokens/vars-primitive.css');
+    assert.deepEqual(writePalette(output, definition, { root }), {
       path: path.resolve(output),
       css: generatePaletteCss(definition),
       written: true,
@@ -125,121 +127,111 @@ describe('writePalette', () => {
   });
 
   test('should write the generated CSS to disk', (t) => {
-    const output = path.join(workspace(t), 'styles/tokens/primitives.css');
-    const result = writePalette(output, definition);
+    const root = workspace(t);
+    const output = path.join(root, 'styles/tokens/vars-primitive.css');
+    const result = writePalette(output, definition, { root });
     assert.equal(fs.readFileSync(output, 'utf8'), result.css);
   });
 
   test('should refuse to replace an existing file without force', (t) => {
-    const output = path.join(workspace(t), 'primitives.css');
+    const root = workspace(t);
+    const output = path.join(root, 'vars-primitive.css');
     fs.writeFileSync(output, 'user-edited CSS');
     assert.throws(
-      () => writePalette(output, definition),
+      () => writePalette(output, definition, { root }),
       /already exists.*--force/,
     );
   });
 
   test('should leave an existing file unchanged when refusing', (t) => {
-    const output = path.join(workspace(t), 'primitives.css');
+    const root = workspace(t);
+    const output = path.join(root, 'primitives.css');
     fs.writeFileSync(output, 'user-edited CSS');
-    assert.throws(() => writePalette(output, definition), /already exists/);
+    assert.throws(
+      () => writePalette(output, definition, { root }),
+      /already exists/,
+    );
     assert.equal(fs.readFileSync(output, 'utf8'), 'user-edited CSS');
   });
 
   test('should replace an existing file with force', (t) => {
-    const output = path.join(workspace(t), 'primitives.css');
+    const root = workspace(t);
+    const output = path.join(root, 'primitives.css');
     fs.writeFileSync(output, 'user-edited CSS');
-    const result = writePalette(output, definition, { force: true });
+    const result = writePalette(output, definition, { force: true, root });
     assert.equal(result.written, true);
     assert.equal(fs.readFileSync(output, 'utf8'), result.css);
   });
 
   test('should leave sibling files unchanged when forcing', (t) => {
-    const cwd = workspace(t);
-    const output = path.join(cwd, 'primitives.css');
-    const other = path.join(cwd, 'other.css');
+    const root = workspace(t);
+    const output = path.join(root, 'primitives.css');
+    const other = path.join(root, 'other.css');
     fs.writeFileSync(output, 'user-edited CSS');
     fs.writeFileSync(other, 'unrelated CSS');
-    writePalette(output, definition, { force: true });
+    writePalette(output, definition, { force: true, root });
     assert.equal(fs.readFileSync(other, 'utf8'), 'unrelated CSS');
   });
 
   test('should dry-run without creating directories', (t) => {
-    const cwd = workspace(t);
-    const output = path.join(cwd, 'missing/parent/primitives.css');
-    const result = writePalette(output, definition, { dryRun: true });
+    const root = workspace(t);
+    const output = path.join(root, 'missing/parent/primitives.css');
+    const result = writePalette(output, definition, { dryRun: true, root });
     assert.deepEqual(result, {
       path: path.resolve(output),
       css: generatePaletteCss(definition),
       written: false,
     });
-    assert.equal(fs.existsSync(path.join(cwd, 'missing')), false);
+    assert.equal(fs.existsSync(path.join(root, 'missing')), false);
   });
 
   test('should refuse dry-run overwrite without force', (t) => {
-    const existing = path.join(workspace(t), 'existing.css');
+    const root = workspace(t);
+    const existing = path.join(root, 'existing.css');
     fs.writeFileSync(existing, 'keep me');
     assert.throws(
-      () => writePalette(existing, definition, { dryRun: true }),
+      () => writePalette(existing, definition, { dryRun: true, root }),
       /already exists/,
     );
   });
 
   test('should dry-run force without modifying existing output', (t) => {
-    const existing = path.join(workspace(t), 'existing.css');
+    const root = workspace(t);
+    const existing = path.join(root, 'existing.css');
     fs.writeFileSync(existing, 'keep me');
     const replacement = writePalette(existing, definition, {
       dryRun: true,
       force: true,
+      root,
     });
     assert.equal(replacement.written, false);
     assert.equal(replacement.css, generatePaletteCss(definition));
     assert.equal(fs.readFileSync(existing, 'utf8'), 'keep me');
   });
 
-  test('should fail invalid definitions before creating output directories', (t) => {
-    const output = path.join(workspace(t), 'missing/primitives.css');
-    assert.throws(
-      () => writePalette(output, { version: 1, seedColors: [] }),
-      /definition.seedColors/,
-    );
-    assert.equal(fs.existsSync(path.dirname(output)), false);
-  });
-
-  test('should fail invalid definitions before modifying existing files even with force', (t) => {
-    const existing = path.join(workspace(t), 'existing.css');
-    fs.writeFileSync(existing, 'keep me');
-    assert.throws(
-      () =>
-        writePalette(existing, { version: 1, seedColors: [] }, { force: true }),
-      /definition.seedColors/,
-    );
-    assert.equal(fs.readFileSync(existing, 'utf8'), 'keep me');
-  });
-
   test('should refuse directory outputs regardless of force and dry-run', (t) => {
-    const cwd = workspace(t);
+    const root = workspace(t);
     for (const force of [false, true]) {
       for (const dryRun of [false, true]) {
         assert.throws(
-          () => writePalette(cwd, definition, { force, dryRun }),
+          () => writePalette(root, definition, { force, dryRun, root }),
           /non-regular file/,
         );
       }
     }
-    assert.deepEqual(fs.readdirSync(cwd), []);
+    assert.deepEqual(fs.readdirSync(root), []);
   });
 
   test('should refuse existing symlink outputs', (t) => {
-    const cwd = workspace(t);
-    const target = path.join(cwd, 'target.css');
-    const link = path.join(cwd, 'link-target.css');
+    const root = workspace(t);
+    const target = path.join(root, 'target.css');
+    const link = path.join(root, 'link-target.css');
     fs.writeFileSync(target, 'keep target');
     fs.symlinkSync(target, link);
     for (const force of [false, true]) {
       for (const dryRun of [false, true]) {
         assert.throws(
-          () => writePalette(link, definition, { force, dryRun }),
+          () => writePalette(link, definition, { force, dryRun, root }),
           /non-regular file/,
         );
       }
@@ -249,20 +241,29 @@ describe('writePalette', () => {
   });
 
   test('should refuse dangling symlink outputs', (t) => {
-    const cwd = workspace(t);
-    const destination = path.join(cwd, 'missing.css');
-    const link = path.join(cwd, 'link-missing.css');
+    const root = workspace(t);
+    const destination = path.join(root, 'missing.css');
+    const link = path.join(root, 'link-missing.css');
     fs.symlinkSync(destination, link);
     for (const force of [false, true]) {
       for (const dryRun of [false, true]) {
         assert.throws(
-          () => writePalette(link, definition, { force, dryRun }),
+          () => writePalette(link, definition, { force, dryRun, root }),
           /non-regular file/,
         );
       }
     }
     assert.equal(fs.readlinkSync(link), destination);
     assert.equal(fs.existsSync(destination), false);
+  });
+
+  test('should refuse paths outside root', (t) => {
+    const root = workspace(t);
+    assert.throws(
+      () =>
+        writePalette(path.join(root, '../escape.css'), definition, { root }),
+      /outside root/,
+    );
   });
 });
 

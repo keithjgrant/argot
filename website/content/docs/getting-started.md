@@ -72,9 +72,9 @@ Generate an empty template of shared intent-based custom properties, then fill
 in values (usually from your primitives):
 
 ```bash
-argot semantics ./styles/semantics.css
+argot semantics ./styles/vars-semantic.css
 # or include extended-tier names:
-argot semantics --extended ./styles/semantics-extended.css
+argot semantics --extended ./styles/vars-semantic.css
 ```
 
 Assign values:
@@ -119,7 +119,7 @@ Define seed colors as numeric OKLCH, then emit `--name-1` … `--name-16` scales
 ```
 
 ```bash
-argot palette ./palette.json ./styles/primitives.css
+argot palette ./palette.json ./styles/vars-primitive.css
 ```
 
 Existing output needs `--force`. Preview with `--dry-run`. Map those primitives
@@ -144,8 +144,8 @@ modules). Fill values, then process the entry file. See
 {
   "scripts": {
     "css": "argot styles/index.css dist/styles.css",
-    "tokens": "argot semantics ./styles/semantics.css",
-    "palette": "argot palette ./palette.json ./styles/primitives.css --force"
+    "tokens": "argot semantics ./styles/vars-semantic.css",
+    "palette": "argot palette ./palette.json ./styles/vars-primitive.css --force"
   }
 }
 ```

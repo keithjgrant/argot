@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, '..');
 describe('generateCss', () => {
   test('should match checked-in CSS templates to current token definitions', () => {
     for (const extended of [false, true]) {
-      const file = extended ? 'semantics-extended.css' : 'semantics.css';
+      const file = extended ? 'semantics-extended.css' : 'semantics-core.css';
       assert.equal(
         generateCss({ extended }),
         fs.readFileSync(path.join(root, '../templates', file), 'utf8'),

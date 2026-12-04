@@ -24,7 +24,7 @@ mutate inputs or write files.
 
 **Semantic templates**
 
-1. `argot generate` or `writeTemplate()` emits a semantic custom properties
+1. `argot semantics` or `writeTemplate()` emits a semantic custom properties
    template stylesheet.
 2. Use the palette primitives to assign values to semantic properties in the
    stylesheet.
@@ -40,7 +40,7 @@ mutate inputs or write files.
 - `argot-css/stylelint`: optional Stylelint plugin array.
 - `argot-css/stylelint/config`: optional shareable Stylelint config.
 - `argot-css/tokens/*`: packaged DTCG-shaped JSON files.
-- `argot-css/templates/semantics.css` and
+- `argot-css/templates/semantics-core.css` and
   `argot-css/templates/semantics-extended.css`: static semantic templates.
 
 There is no root JavaScript entrypoint. Import from the named subpaths rather
@@ -350,6 +350,7 @@ Parameters are `outPath: string`, `definition: PaletteDefinition`, and optional
 interface WritePaletteOptions {
   force?: boolean; // default false
   dryRun?: boolean; // default false
+  root?: string; // default process.cwd(); output must stay inside this directory
 }
 
 interface WritePaletteResult {
@@ -364,6 +365,8 @@ interface WritePaletteResult {
   checks, so previewing over an existing file still needs `force: true` even
   though nothing is written.
 - Output directories and final-path symlinks are refused even with `force`.
+- Resolved output paths outside `root` (default `process.cwd()`) are refused,
+  including `..` escapes and absolute paths elsewhere.
 - Dry runs validate and render but do not create directories or modify output.
 - Invalid definitions fail before output directories or files are created.
 
@@ -376,13 +379,13 @@ import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
 
 const definition = loadPaletteDefinition('./palette.json');
 
-const preview = writePalette('./styles/primitives.css', definition, {
+const preview = writePalette('./styles/vars-primitive.css', definition, {
   dryRun: true,
 });
-// => { path: '/absolute/path/to/styles/primitives.css', written: false, css: '…' }
+// => { path: '/absolute/path/to/styles/vars-primitive.css', written: false, css: '…' }
 
-const result = writePalette('./styles/primitives.css', definition);
-// => { path: '/absolute/path/to/styles/primitives.css', written: true, css: '…' }
+const result = writePalette('./styles/vars-primitive.css', definition);
+// => { path: '/absolute/path/to/styles/vars-primitive.css', written: true, css: '…' }
 ```
 
 `WritePaletteOptions` and `WritePaletteResult` are exported types from this Node
@@ -394,18 +397,18 @@ Install the package and use `argot` in npm scripts, or invoke it with
 `npm exec --package=argot-css -- argot ...`.
 
 ```sh
-argot palette ./palette.json
-argot palette ./palette.json ./styles/primitives.css
-argot palette ./palette.json ./styles/primitives.css --dry-run
-argot palette ./palette.json ./styles/primitives.css --force
+argot palette
+argot palette ./styles/vars-primitive.css
+argot palette ./styles/vars-primitive.css --dry-run
+argot palette ./styles/vars-primitive.css --force
 argot palette --help
 ```
 
-The default palette output is `./primitives.css`. The CLI uses
+Seeds come from project config. The default palette output is
+`./vars-primitive.css` under the scaffold directory. The CLI uses
 [`writePalette()`](#writepaletteoutpath-definition-options-writepaletteresult)'s
-overwrite and dry-run rules, rejects identical resolved input/output paths, and
-reports failures on stderr with a nonzero exit status. It never runs Stylelint
-or semantic generation as a side effect.
+overwrite and dry-run rules and reports failures on stderr with a nonzero exit
+status. It never runs Stylelint or semantic generation as a side effect.
 
 From a source checkout, `npm run dev -- palette ...` runs the same command using
 native TypeScript. The installed executable uses compiled JavaScript.
@@ -415,35 +418,56 @@ native TypeScript. The installed executable uses compiled JavaScript.
 Same behavior as [`argot-css/semantics`](#semantic-generation-library):
 
 ```sh
-argot generate
-argot generate ./styles/semantics.css --extended
+argot semantics
+argot semantics ./styles/vars-semantic.css --extended
+argot semantics ./styles/vars-semantic.css --dry-run
+argot semantics ./styles/vars-semantic.css --force
 ```
 
-Default output is `./semantics.css`, with core semantic names and empty values.
-`--extended` includes both tiers. Assign values in the consumer project;
+Default output is `./vars-semantic.css`, with core semantic names and empty
+values. `--extended` includes both tiers. Assign values in the consumer project;
 primitive generation does not automatically populate semantic mappings.
 
-**Unlike the palette command, semantic generation currently overwrites existing
-files without `--force`.** Its CLI refuses output directories.
+The CLI uses [`writeTemplate()`](#writetemplateoutpath-options-writeoptions)'s
+overwrite and dry-run rules (existing files need `--force`; directories and
+symlinks are refused).
 
 ## Semantic generation library
 
 Import from `argot-css/semantics` (CLI:
-[`argot generate`](#semantic-templates)):
+[`argot semantics`](#semantic-templates)).
 
 - `generateCss(options?: TokenOptions): string`: load packaged semantic tokens
   and render their CSS template. `extended` defaults to `false`.
 - `renderCss(sections: readonly TokenSection[]): string`: render already-loaded
   token sections in order.
-- `writeTemplate(outPath: string, options?: TokenOptions): string`: create
-  parent directories, write the template, and return its absolute path. Existing
-  files are overwritten; filesystem errors throw.
 
-This entrypoint exports `TokenOptions`, `TokenRecord`, and `TokenSection`.
-`TokenOptions` has optional boolean `extended`. A section has `file`, `label`,
-and `tokens`; token records carry `name`, `value`, `description`, `tier`,
-`type`, `usage`, `pairsWith`, and `related`. Empty/null values render as empty
-declarations. Loading and indexing internals are not public package exports.
+### `writeTemplate(outPath, options?, writeOptions?)`
+
+Generate CSS and write it with the same path rules as
+[`writePalette()`](#writepaletteoutpath-definition-options-writepaletteresult)
+(`force`, `dryRun`, `root`). Returns `{ path, css, written }`.
+
+```ts
+interface WriteTemplateOptions {
+  force?: boolean; // default false
+  dryRun?: boolean; // default false
+  root?: string; // default process.cwd(); output must stay inside this directory
+}
+
+interface WriteTemplateResult {
+  path: string; // absolute output path
+  css: string; // generated CSS, including for a dry run
+  written: boolean;
+}
+```
+
+This entrypoint exports `TokenOptions`, `TokenRecord`, `TokenSection`,
+`WriteTemplateOptions`, and `WriteTemplateResult`. `TokenOptions` has optional
+boolean `extended`. A section has `file`, `label`, and `tokens`; token records
+carry `name`, `value`, `description`, `tier`, `type`, `usage`, `pairsWith`, and
+`related`. Empty/null values render as empty declarations. Loading and indexing
+internals are not public package exports.
 
 ## Optional Stylelint integration
 

@@ -17,8 +17,8 @@ This site’s entrypoint is the working model:
 
 @import 'reset.css' layer(reset);
 @import 'base.css' layer(base);
-@import 'primitives.css' layer(theme);
-@import 'semantics.css' layer(theme);
+@import 'vars-primitive.css' layer(theme);
+@import 'vars-semantic.css' layer(theme);
 @import 'layout.css' layer(layout);
 @import 'modules/index.css' layer(modules);
 ```
@@ -69,13 +69,13 @@ Element defaults wired to **semantic** tokens (`--bg-body`, `--text-primary`,
 `--font-body`, …). This is where `color-scheme`, focus rings, and heading rhythm
 usually live.
 
-### `primitives.css`
+### `vars-primitive.css`
 
 Raw materials: palette steps (`--gray-1` … `--gray-16`, `--brand`, …), and any
 other non-semantic scales you choose to hand-author. Often produced by the
 [palette generator]({{ '/docs/scaffold/palette-generator/' | url }}).
 
-### `semantics.css`
+### `vars-semantic.css`
 
 Intent names from Argot’s vocabulary (`--text-primary`, `--bg-raised`,
 `--space-md`, …) mapped to primitives or literals. Start from `argot semantics`
