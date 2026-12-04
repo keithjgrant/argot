@@ -8,7 +8,7 @@ import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const USAGE =
-  'Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]';
+  'Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]\n';
 
 function runSemantics(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({

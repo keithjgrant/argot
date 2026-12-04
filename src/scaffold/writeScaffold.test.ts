@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { generatePaletteCss } from '../palette/render.ts';
 import { generateCss } from '../semantics/generate.ts';
-import { buildScaffold } from './writeScaffold.ts';
+import { writeScaffold } from './writeScaffold.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const paletteDefinition = {
@@ -22,7 +22,7 @@ function workspace(t: TestContext): string {
 describe('writeScaffold', () => {
   test('should write scaffold templates, primitives, and semantics', (t) => {
     const cwd = workspace(t);
-    const result = buildScaffold(cwd);
+    const result = writeScaffold(cwd);
     assert.deepEqual(
       result.files.map((file) => file.path),
       [
@@ -56,7 +56,7 @@ describe('writeScaffold', () => {
       palette: paletteDefinition,
       semantics: { set: 'extended' },
     };
-    buildScaffold(cwd, config);
+    writeScaffold(cwd, config);
     assert.equal(
       fs.readFileSync(path.join(cwd, 'vars-primitive.css'), 'utf8'),
       generatePaletteCss(paletteDefinition),
@@ -70,13 +70,13 @@ describe('writeScaffold', () => {
   test('should refuse to overwrite without force', (t) => {
     const cwd = workspace(t);
     fs.writeFileSync(path.join(cwd, 'index.css'), 'keep');
-    assert.throws(() => buildScaffold(cwd), /already exists/);
+    assert.throws(() => writeScaffold(cwd), /already exists/);
     assert.equal(fs.readFileSync(path.join(cwd, 'index.css'), 'utf8'), 'keep');
   });
 
   test('should dry-run without creating files', (t) => {
     const cwd = workspace(t);
-    const result = buildScaffold(cwd, {}, { dryRun: true });
+    const result = writeScaffold(cwd, {}, { dryRun: true });
     assert.ok(result.files.every((file) => file.written === false));
     assert.equal(fs.readdirSync(cwd).length, 0);
   });
@@ -85,7 +85,7 @@ describe('writeScaffold', () => {
     const cwd = workspace(t);
     fs.writeFileSync(path.join(cwd, 'layout.css'), 'keep');
     assert.throws(
-      () => buildScaffold(cwd, {}, { dryRun: true }),
+      () => writeScaffold(cwd, {}, { dryRun: true }),
       /already exists/,
     );
   });

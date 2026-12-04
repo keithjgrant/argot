@@ -222,19 +222,19 @@ assert.equal(config.plugins[0].ruleName, 'argot/color-contrast');
       );
     });
 
-    test('should generate semantics.css', () => {
+    test('should generate vars-semantic.css', () => {
       execFileSync(
         process.execPath,
         [
           '--no-experimental-strip-types',
           path.join(installed, 'bin/argot.js'),
           'semantics',
-          'semantics.css',
+          'vars-semantic.css',
         ],
         { cwd, stdio: 'pipe' },
       );
       assert.match(
-        fs.readFileSync(path.join(cwd, 'semantics.css'), 'utf8'),
+        fs.readFileSync(path.join(cwd, 'vars-semantic.css'), 'utf8'),
         /--text-primary:/,
       );
     });

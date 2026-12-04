@@ -4,4 +4,5 @@
 @import 'base.css' layer(base);
 @import 'vars-primitive.css' layer(theme);
 @import 'vars-semantic.css' layer(theme);
+@import 'layout.css' layer(layout);
 @import 'modules/index.css' layer(modules);

@@ -9,7 +9,7 @@ import type {
   PaletteDefinition,
 } from '../config/types.ts';
 
-const USAGE = 'Usage: argot palette [output.css] [--force] [--dry-run]';
+const USAGE = 'Usage: argot palette [output.css] [--force] [--dry-run]\n';
 
 function runPalette(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
@@ -27,14 +27,13 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
     return;
   }
 
-  if (!config.palette) {
-    config.palette = {
-      seedColors: [],
-    };
-  }
+  const normalizedConfig = {
+    palette: { seedColors: [] },
+    ...config,
+  };
 
   if (positionals.length === 1) {
-    config.palette.output = positionals[0];
+    normalizedConfig.palette.output = positionals[0];
   }
 
   if (positionals.length > 1) {
@@ -43,7 +42,7 @@ function runPalette(args: string[], config: ArgotConfig = {}): void {
     process.exit(1);
   }
 
-  const split = splitPaletteConfig(config.palette);
+  const split = splitPaletteConfig(normalizedConfig.palette);
   let output = split.output;
   if (positionals.length === 1) {
     output = positionals[0];

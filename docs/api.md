@@ -379,13 +379,13 @@ import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
 
 const definition = loadPaletteDefinition('./palette.json');
 
-const preview = writePalette('./styles/primitives.css', definition, {
+const preview = writePalette('./styles/vars-primitive.css', definition, {
   dryRun: true,
 });
-// => { path: '/absolute/path/to/styles/primitives.css', written: false, css: '…' }
+// => { path: '/absolute/path/to/styles/vars-primitive.css', written: false, css: '…' }
 
-const result = writePalette('./styles/primitives.css', definition);
-// => { path: '/absolute/path/to/styles/primitives.css', written: true, css: '…' }
+const result = writePalette('./styles/vars-primitive.css', definition);
+// => { path: '/absolute/path/to/styles/vars-primitive.css', written: true, css: '…' }
 ```
 
 `WritePaletteOptions` and `WritePaletteResult` are exported types from this Node
@@ -398,13 +398,13 @@ Install the package and use `argot` in npm scripts, or invoke it with
 
 ```sh
 argot palette ./palette.json
-argot palette ./palette.json ./styles/primitives.css
-argot palette ./palette.json ./styles/primitives.css --dry-run
-argot palette ./palette.json ./styles/primitives.css --force
+argot palette ./palette.json ./styles/vars-primitive.css
+argot palette ./palette.json ./styles/vars-primitive.css --dry-run
+argot palette ./palette.json ./styles/vars-primitive.css --force
 argot palette --help
 ```
 
-The default palette output is `./primitives.css`. The CLI uses
+The default palette output is `./vars-primitive.css`. The CLI uses
 [`writePalette()`](#writepaletteoutpath-definition-options-writepaletteresult)'s
 overwrite and dry-run rules, rejects identical resolved input/output paths, and
 reports failures on stderr with a nonzero exit status. It never runs Stylelint

@@ -39,15 +39,13 @@ function normalizePaletteDefinition(
     throw new Error('definition.version: expected supported version 1');
   }
 
-  if (!definition.seedColors) {
-    definition.seedColors = [];
-  }
+  const seedColors = definition.seedColors || [];
 
-  if (!Array.isArray(definition.seedColors)) {
+  if (!Array.isArray(seedColors)) {
     throw new Error('definition.seedColors: expected a nonempty array');
   }
 
-  const entries: unknown[] = definition.seedColors as unknown[];
+  const entries: unknown[] = seedColors as unknown[];
   const colors = Array.from(entries, normalizeSeedColor);
 
   return {

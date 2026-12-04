@@ -7,7 +7,7 @@ import { type ArgotConfig } from '../config/types.ts';
 import { ANSI_YELLOW } from '../cli/ansiColors.ts';
 
 const USAGE =
-  'Usage: argot <input.css> <output.css> [--lint-config="path/to/config.js"]';
+  'Usage: argot <input.css> <output.css> [--lint-config="path/to/config.js"]\n';
 
 export async function runProcessor(args: string[], config: ArgotConfig = {}) {
   // TODO: helper for parseArgs. catches TypeError and prints help string

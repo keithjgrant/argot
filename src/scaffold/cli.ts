@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { buildScaffold as writeScaffold } from './writeScaffold.ts';
+import { writeScaffold } from './writeScaffold.ts';
 import { print } from '../cli/print.ts';
 import { ANSI_BLUE, ANSI_YELLOW } from '../cli/ansiColors.ts';
 import { getScaffoldDirectory } from '../config/util.ts';

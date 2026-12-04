@@ -81,4 +81,4 @@ function semanticsExtended(config: ArgotConfig): boolean {
   return config.semantics?.set === 'extended';
 }
 
-export { writeScaffold as buildScaffold };
+export { writeScaffold };

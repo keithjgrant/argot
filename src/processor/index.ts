@@ -93,10 +93,10 @@ function minifiedDestination(destFile: string): string {
 async function writeProcessedCss(destFile: string, css: string) {
   try {
     await fs.writeFile(destFile, css);
-    print(`Wrote output CSS: ${destFile}`, ANSI_GREEN);
+    print(`Wrote output CSS: ${destFile}\n`, ANSI_GREEN);
   } catch (error) {
     throw new Error(
-      `Cannot write stylesheet ${destFile}: ${(error as NodeJS.ErrnoException).code}`,
+      `Cannot write stylesheet ${destFile}: ${(error as NodeJS.ErrnoException).code}\n`,
       { cause: error },
     );
   }
