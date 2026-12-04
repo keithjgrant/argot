@@ -30,8 +30,8 @@ See [Getting started](https://argot-css.dev/docs/getting-started/) on the site.
 
 ## Programmatic API
 
-Library entrypoints, options, and return types: [`docs/api.md`](./docs/api.md)
-(also shipped in the npm package).
+Library entrypoints, options, and return types:
+[JavaScript API](https://argot-css.dev/docs/reference/api/).
 
 ## Contributing
 

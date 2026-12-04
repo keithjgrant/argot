@@ -9,8 +9,8 @@ permalink: /docs/reference/technical/
 # Technical details
 
 Consumer-facing packaging and architecture notes. For command syntax see
-[CLI]({{ '/docs/reference/' | url }}); for APIs see the package’s
-[`docs/api.md`](https://github.com/keithjgrant/argot/blob/main/docs/api.md).
+[CLI]({{ '/docs/reference/cli/' | url }}); for APIs see [JavaScript
+API]({{ '/docs/reference/api/' | url }}).
 
 ## Runtime
 
@@ -33,9 +33,9 @@ Included in the tarball (high level):
 | `dist/`        | Compiled ESM + declarations for library entrypoints            |
 | `tokens/`      | Semantic vocabulary JSON (source of truth for names/metadata)  |
 | `templates/`   | Static CSS starters (semantics templates; scaffold tree files) |
-| `docs/api.md`  | Public API reference                                           |
 
-The documentation **website** is not part of the published library package.
+The documentation **website** (including the JavaScript API reference) is not
+part of the published library package.
 
 ## Package exports
 
@@ -50,7 +50,7 @@ There is **no root** `import 'argot-css'` JavaScript entry. Use subpaths:
 | `argot-css/stylelint/config`                 | Node                  | Shareable Stylelint config                           |
 | `argot-css/stylelint-default`                | Node                  | Processor’s default Stylelint config object          |
 | `argot-css/tokens/*`                         | Any (JSON)            | Packaged token files                                 |
-| `argot-css/templates/semantics.css`          | CSS                   | Static core template                                 |
+| `argot-css/templates/semantics-core.css`     | CSS                   | Static core template                                 |
 | `argot-css/templates/semantics-extended.css` | CSS                   | Static core + extended                               |
 
 **Browser-safe** means the palette entrypoint does not require Node built-ins or
@@ -128,5 +128,6 @@ Website icons created by
 ## Related
 
 - [Configuration]({{ '/docs/reference/configuration/' | url }})
+- [JavaScript API]({{ '/docs/reference/api/' | url }})
 - [Installation]({{ '/docs/installation/' | url }})
-- [CLI]({{ '/docs/reference/' | url }})
+- [CLI]({{ '/docs/reference/cli/' | url }})

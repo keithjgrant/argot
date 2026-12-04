@@ -106,18 +106,13 @@ describe('packed package', () => {
       assert.ok(files.includes('templates/semantics-core.css'));
     });
 
-    test('should include only docs/api.md under docs/', () => {
-      assert.ok(files.includes('docs/api.md'));
-      assert.deepEqual(
-        files.filter((file) => file.startsWith('docs/')),
-        ['docs/api.md'],
-      );
-    });
-
-    test('should omit src and website', () => {
+    test('should omit docs, src, and website', () => {
       assert.ok(
         files.every(
-          (file) => !file.startsWith('src/') && !file.startsWith('website/'),
+          (file) =>
+            !file.startsWith('docs/') &&
+            !file.startsWith('src/') &&
+            !file.startsWith('website/'),
         ),
       );
     });
@@ -126,27 +121,6 @@ describe('packed package', () => {
       assert.ok(
         files.every((file) => !file.endsWith('.ts') || file.endsWith('.d.ts')),
       );
-    });
-  });
-
-  describe('API reference', () => {
-    test('should document public entrypoints', () => {
-      const apiReference = fs.readFileSync(
-        path.join(installed, 'docs/api.md'),
-        'utf8',
-      );
-      for (const entrypoint of [
-        'argot-css/palette',
-        'argot-css/palette/node',
-        'argot-css/semantics',
-        'argot-css/stylelint',
-        'argot-css/stylelint/config',
-      ]) {
-        assert.ok(
-          apiReference.includes(entrypoint),
-          `Missing API reference: ${entrypoint}`,
-        );
-      }
     });
   });
 

@@ -30,7 +30,6 @@
   "files": [
     "bin",
     "dist",
-    "docs/api.md",
     "tokens",
     "templates"
   ],

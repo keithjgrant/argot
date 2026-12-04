@@ -47,6 +47,6 @@ Optional: create a GitHub Release from the tag with the same notes.
 ## Notes
 
 - Skip a release PR for docs/website-only work that does not change the npm
-  package (`bin/`, `dist/` sources, `tokens/`, `templates/`, `docs/api.md`).
+  package (`bin/`, `dist/` sources, `tokens/`, `templates/`).
 - Do not bump version with a direct push to `main`.
 - Do not publish untagged commits from a dirty or non-`main` tree.

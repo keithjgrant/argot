@@ -159,5 +159,4 @@ Most generation and palette logic is also available as package subpath imports
 [Technical details]({{ '/docs/reference/technical/' | url }}). There is **no**
 root `argot-css` JS entrypoint—import named subpaths only.
 
-Full typed API notes ship in the package as
-[`docs/api.md`](https://github.com/keithjgrant/argot/blob/main/docs/api.md).
+Library details: [JavaScript API]({{ '/docs/reference/api/' | url }}).
