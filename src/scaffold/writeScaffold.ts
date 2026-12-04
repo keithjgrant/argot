@@ -17,20 +17,6 @@ export interface WriteScaffoldResult {
   files: WriteScaffoldFileResult[];
 }
 
-function scaffoldExistsMessage(resolved: string): string {
-  return `Scaffold file already exists: ${resolved}. Use --force to replace scaffold files.`;
-}
-
-function paletteDefinition(config: ArgotConfig): PaletteDefinition {
-  if (!config.palette) return {};
-  const { output, ...definition } = config.palette;
-  return definition;
-}
-
-function semanticsExtended(config: ArgotConfig): boolean {
-  return config.semantics?.set === 'extended';
-}
-
 function writeScaffold(
   directory: string,
   config: ArgotConfig = {},
@@ -39,12 +25,13 @@ function writeScaffold(
   const root = path.resolve(directory);
   const palettePath = path.join(root, 'vars-primitive.css');
   const semanticsPath = path.join(root, 'vars-semantic.css');
+
   const templateTargets = templates.map((template) => ({
     ...template,
     resolved: path.resolve(root, template.file),
   }));
 
-  const assertOptions = { force, existsMessage: scaffoldExistsMessage };
+  const assertOptions = { force, getExistsMessage: getScaffoldExistsMessage };
   for (const { resolved } of templateTargets) {
     assertWritableOutputFile(resolved, assertOptions);
   }
@@ -74,6 +61,20 @@ function writeScaffold(
   files.push({ path: semanticsResult.path, written: semanticsResult.written });
 
   return { files };
+}
+
+function getScaffoldExistsMessage(resolved: string): string {
+  return `Scaffold file already exists: ${resolved}. Use --force to replace scaffold files.`;
+}
+
+function paletteDefinition(config: ArgotConfig): PaletteDefinition {
+  if (!config.palette) return {};
+  const { output, ...definition } = config.palette;
+  return definition;
+}
+
+function semanticsExtended(config: ArgotConfig): boolean {
+  return config.semantics?.set === 'extended';
 }
 
 export { writeScaffold as buildScaffold };

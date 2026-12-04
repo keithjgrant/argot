@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { buildScaffold as writeScaffold } from './writeScaffold.ts';
 import { print } from '../cli/print.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { ANSI_BLUE, ANSI_YELLOW } from '../cli/ansiColors.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
@@ -31,8 +31,9 @@ function runScaffold(args: string[], config: ArgotConfig = {}): void {
     dryRun: values['dry-run'],
   });
   for (const { path: filePath, written } of result.files) {
-    console.log(`${written ? 'Wrote' : 'Would write'} ${filePath}`);
+    print(`${written ? 'Wrote' : 'Would write'} ${filePath}`, ANSI_BLUE);
   }
+  print('');
 }
 
 export { runScaffold };

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export type ExistsMessage = (resolved: string) => string;
+export type ExistsMessageGetter = (resolved: string) => string;
 
 export interface WriteOutputOptions {
   force?: boolean;
@@ -17,7 +17,7 @@ export interface WriteOutputResult {
 
 export interface AssertWritableOptions {
   force?: boolean;
-  existsMessage?: ExistsMessage;
+  getExistsMessage?: ExistsMessageGetter;
 }
 
 function writeOutput(
@@ -27,12 +27,13 @@ function writeOutput(
     force = false,
     dryRun = false,
     skipAssert = false,
-    existsMessage = defaultExistsMessage,
-  }: WriteOutputOptions & { existsMessage?: ExistsMessage } = {},
+    getExistsMessage = getDefaultExistsMessage,
+  }: WriteOutputOptions & { getExistsMessage?: ExistsMessageGetter } = {},
 ): WriteOutputResult {
   const resolved = path.resolve(outPath);
+
   if (!skipAssert) {
-    assertWritableOutputFile(resolved, { force, existsMessage });
+    assertWritableOutputFile(resolved, { force, getExistsMessage });
   }
   if (!dryRun) {
     writeOutputFile(resolved, contents, { force });
@@ -40,45 +41,45 @@ function writeOutput(
   return { path: resolved, written: !dryRun };
 }
 
-function defaultExistsMessage(resolved: string): string {
+function getDefaultExistsMessage(resolved: string): string {
   return `Output file already exists: ${resolved}. Use --force to replace it.`;
 }
 
 function assertWritableOutputFile(
-  resolved: string,
+  resolvedPath: string,
   {
     force = false,
-    existsMessage = defaultExistsMessage,
+    getExistsMessage = getDefaultExistsMessage,
   }: AssertWritableOptions = {},
 ): void {
   let stat;
   try {
-    stat = fs.lstatSync(resolved);
+    stat = fs.lstatSync(resolvedPath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     return;
   }
   if (!stat.isFile() || stat.isSymbolicLink()) {
-    throw new Error(`Refusing to overwrite non-regular file: ${resolved}`);
+    throw new Error(`Refusing to overwrite non-regular file: ${resolvedPath}`);
   }
   if (!force) {
-    throw new Error(existsMessage(resolved));
+    throw new Error(getExistsMessage(resolvedPath));
   }
 }
 
 function writeOutputFile(
-  resolved: string,
+  resolvedPath: string,
   contents: string,
   { force = false }: { force?: boolean } = {},
 ): void {
-  fs.mkdirSync(path.dirname(resolved), { recursive: true });
+  fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
   const flags = force
     ? fs.constants.O_WRONLY |
       fs.constants.O_CREAT |
       fs.constants.O_TRUNC |
       fs.constants.O_NOFOLLOW
     : 'wx';
-  const descriptor = fs.openSync(resolved, flags);
+  const descriptor = fs.openSync(resolvedPath, flags);
   try {
     fs.writeFileSync(descriptor, contents, 'utf8');
   } finally {
@@ -88,7 +89,7 @@ function writeOutputFile(
 
 export {
   writeOutput,
-  defaultExistsMessage,
+  getDefaultExistsMessage as defaultExistsMessage,
   assertWritableOutputFile,
   writeOutputFile,
 };
