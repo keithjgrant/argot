@@ -34,6 +34,10 @@
     "templates"
   ],
   "exports": {
+    "./processor": {
+      "types": "./dist/processor/index.d.ts",
+      "import": "./dist/processor/index.js"
+    },
     "./tokens/*": "./tokens/*",
     "./templates/semantics-core.css": "./templates/semantics-core.css",
     "./templates/semantics-extended.css": "./templates/semantics-extended.css",

@@ -107,10 +107,8 @@ Import paths that do not appear to be local imports are ignored:
 | `https:` / `http:` / protocol-relative `//…` | Left unchanged       |
 | `data:`                                      | Left unchanged       |
 
-Missing local files fail the build with an error. Circular import chains fail. A
-file imported more than once is **deduplicated**: the first is imported as
-specified and later `@import`s of the same resolved path are dropped (including
-any different `layer(...)` wrapper on the later import).
+Missing local files fail the build with a warning. Circular import chains or
+invalid `@import` syntaxes also report warnings and continue processing.
 
 ### Spec vs browser
 

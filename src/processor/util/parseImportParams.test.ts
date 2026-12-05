@@ -193,4 +193,71 @@ describe('parseImportParams', () => {
       null,
     );
   });
+
+  test('should reject scope() before path', () => {
+    assert.deepEqual(parseImportParams('scope(.card) "./base.css"'), null);
+  });
+
+  describe('forwards-compat', () => {
+    test('should reject unknown modifier functions', () => {
+      assert.equal(parseImportParams('url(red.css) does-not-exist(foo)'), null);
+    });
+
+    test('should reject junk inside url() after a quoted path', () => {
+      assert.equal(parseImportParams("url('red.css' url-mod)"), null);
+    });
+
+    test('should keep valid media queries and drop invalid ones', () => {
+      assert.deepEqual(
+        parseImportParams('url(green.css) screen, print totally-invalid(yup)'),
+        { uri: 'green.css', media: 'screen' },
+      );
+      assert.deepEqual(
+        parseImportParams('url(green.css) print totally-invalid(yup), screen'),
+        { uri: 'green.css', media: 'screen' },
+      );
+    });
+
+    test('should reject a single fully invalid media query', () => {
+      assert.equal(
+        parseImportParams('url(red.css) totally-invalid(yup) screen'),
+        null,
+      );
+      assert.equal(
+        parseImportParams('url(red.css) screen totally-invalid(yup)'),
+        null,
+      );
+    });
+  });
+
+  describe('escape sequences', () => {
+    test('should decode hex escape in url function name', () => {
+      // \75 → u, trailing space ends the escape → url("…")
+      assert.deepEqual(parseImportParams(String.raw`\75 rl("local.css")`), {
+        uri: 'local.css',
+      });
+    });
+
+    test('should decode hex escape inside a path', () => {
+      // \65 + whitespace → e
+      assert.deepEqual(parseImportParams(String.raw`url("./gr\65 en.css")`), {
+        uri: './green.css',
+      });
+    });
+
+    test('should treat backslash-newline as line continuation in paths', () => {
+      assert.deepEqual(
+        parseImportParams(String.raw`url("./\
+green\
+.css")`),
+        { uri: './green.css' },
+      );
+    });
+
+    test('should decode escaped characters in quoted paths', () => {
+      assert.deepEqual(parseImportParams(String.raw`'./gr\65 en.css'`), {
+        uri: './green.css',
+      });
+    });
+  });
 });

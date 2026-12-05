@@ -25,6 +25,7 @@ import {
 } from 'argot-css/palette/node';
 import { colorContrast } from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
+import { processStylesheet } from 'argot-css/processor';
 import type { Config, Plugin } from 'stylelint';
 
 const lightness = 'centered' as const;
@@ -79,6 +80,7 @@ const template = writeTemplate('semantics.css', tokenOptions);
 const filename: string = template.path;
 const lintConfig: Config = config;
 const lintPlugins: Plugin[] = [colorContrast];
+const runProcessor: typeof processStylesheet = processStylesheet;
 
 // @ts-expect-error Curve options must be one of the supported named values.
 const invalidOptions: PaletteOptions = { lightnessCurve: 'custom' };
@@ -119,6 +121,7 @@ void [
   filename,
   lintConfig,
   lintPlugins,
+  runProcessor,
   invalidOptions,
   invalidSeed,
   invalidVersion,

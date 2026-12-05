@@ -1,3 +1,6 @@
+import { decodeCssEscapes } from './decodeCssEscapes.ts';
+import { matchUrlFunction, normalizeMediaQueryList } from './parseUtils.ts';
+
 export type ParsedImport = {
   uri: string;
   /** Present when `layer` or `layer(name)` appears; empty string is anonymous. */
@@ -13,31 +16,32 @@ export type ParsedImport = {
 };
 
 const STRING_PATH_PATTERN = /^(['"])([\s\S]*?)\1\s*([\s\S]*)$/;
-const URL_PATH_PATTERN = /^url\(\s*(['"]?)([\s\S]*?)\1\s*\)\s*([\s\S]*)$/i;
-const FUNCTION_PATTERN = /[A-Za-z0-9]+\(/i;
 
 /**
  * Parse `@import` params per CSS Cascade Level 6:
  *   uri/path, then layer / scope / supports in any order, then media.
- * Returns null when the prelude is empty or not a string/url form.
+ * Returns null when the prelude is empty, malformed, or fully invalid.
+ *
+ * Media query lists are partially valid: invalid queries are dropped; if none
+ * remain, the whole import is invalid (null).
  */
 export function parseImportParams(params: string): ParsedImport | null {
-  const trimmed = params.trim();
+  // Decode escapes first so `\75 rl("…")` and paths with `\65 ` match normally.
+  const trimmed = decodeCssEscapes(params).trim();
   if (!trimmed) return null;
 
   let uri: string | undefined;
   let rest: string;
 
-  // find uri path
   const stringMatch = STRING_PATH_PATTERN.exec(trimmed);
   if (stringMatch) {
     uri = stringMatch[2];
     rest = stringMatch[3] ?? '';
   } else {
-    const urlMatch = URL_PATH_PATTERN.exec(trimmed);
+    const urlMatch = matchUrlFunction(trimmed);
     if (!urlMatch) return null;
-    uri = urlMatch[2];
-    rest = urlMatch[3] ?? '';
+    uri = urlMatch.uri;
+    rest = urlMatch.rest;
   }
 
   if (!uri) return null;
@@ -86,9 +90,11 @@ export function parseImportParams(params: string): ParsedImport | null {
     break;
   }
 
-  // Reject remaining function-like syntax (unknown modifiers before media).
-  if (FUNCTION_PATTERN.exec(rest)) {
-    return null;
+  let media: string | undefined;
+  if (rest) {
+    const mediaList = normalizeMediaQueryList(rest);
+    if (mediaList === null) return null;
+    if (mediaList !== '') media = mediaList;
   }
 
   return {
@@ -96,7 +102,7 @@ export function parseImportParams(params: string): ParsedImport | null {
     ...(layer !== null && { layer }),
     ...(scope !== null && { scope }),
     ...(supports !== null && { supports }),
-    ...(rest && { media: rest }),
+    ...(media !== undefined && { media }),
   };
 }
 

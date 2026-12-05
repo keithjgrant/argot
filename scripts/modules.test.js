@@ -17,6 +17,7 @@ import { generateCss, renderCss, writeTemplate } from 'argot-css/semantics';
 import { generatePalette } from 'argot-css/palette';
 import { colorContrast } from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
+import { processStylesheet } from 'argot-css/processor';
 
 const root = path.resolve(import.meta.dirname, '..');
 const devCli = path.join(root, 'scripts/devCli.js');
@@ -39,6 +40,10 @@ describe('public package entrypoints', () => {
 
   test('should enable color-contrast in the published config', () => {
     assert.equal(config.rules['argot/color-contrast'], true);
+  });
+
+  test('should expose processStylesheet', () => {
+    assert.equal(typeof processStylesheet, 'function');
   });
 });
 

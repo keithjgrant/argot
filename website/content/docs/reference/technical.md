@@ -46,6 +46,7 @@ There is **no root** `import 'argot-css'` JavaScript entry. Use subpaths:
 | `argot-css/palette`                          | Browser-safe          | Palette normalize, generate, render, `parseCssColor` |
 | `argot-css/palette/node`                     | Node                  | `loadPaletteDefinition`, `writePalette`              |
 | `argot-css/semantics`                        | Node                  | `generateCss`, `renderCss`, `writeTemplate`          |
+| `argot-css/processor`                        | Node                  | `processStylesheet` (PostCSS pipeline)               |
 | `argot-css/stylelint`                        | Node (Stylelint host) | Plugin exports                                       |
 | `argot-css/stylelint/config`                 | Node                  | Shareable Stylelint config                           |
 | `argot-css/stylelint-default`                | Node                  | Processor’s default Stylelint config object          |
