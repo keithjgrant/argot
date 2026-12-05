@@ -12,6 +12,7 @@ import {
 } from './util/parseImportParams.ts';
 import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
 import { parseStylesheet } from './parseStylesheet.ts';
+import { updateRelativePaths } from './util/updateRelativePaths.ts';
 
 export type ImportOptions = Record<string, never>;
 
@@ -120,6 +121,11 @@ async function processImport(
     stack.pop();
   }
 
+  updateRelativePaths(
+    childRoot,
+    path.dirname(importFile),
+    path.dirname(fromFile),
+  );
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
 }
 

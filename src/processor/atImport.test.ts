@@ -336,6 +336,43 @@ describe('at-import', () => {
     assert.doesNotMatch(css, /@import\b/);
   });
 
+  test('should update relative paths to match root', async () => {
+    const css = await processEntry({
+      'entry.css': `@import './modules/tile.css';
+`,
+      'modules/tile.css': `.tile { background-image: url('./images/bg.png'); }
+`,
+    });
+
+    assert.match(
+      css,
+      /background-image:\s*url\('\.\/modules\/images\/bg\.png'\)/,
+    );
+    assert.doesNotMatch(css, /@import\b/);
+
+    const css2 = await processEntry({
+      'entry.css': `@import './modules/tile.css';
+`,
+      'modules/tile.css': `.tile { background-image: url('../bg.png'); }
+`,
+    });
+
+    assert.match(css2, /background-image:\s*url\('bg\.png'\)/);
+    assert.doesNotMatch(css2, /@import\b/);
+
+    const css3 = await processEntry({
+      'entry.css': `@import 'modules/a.css';
+`,
+      'modules/a.css': `@import '../b.css';
+`,
+      'b.css': `.tile { background-image: url('bg.png'); }
+`,
+    });
+
+    assert.match(css3, /background-image:\s*url\('bg\.png'\)/);
+    assert.doesNotMatch(css3, /@import\b/);
+  });
+
   describe('escape sequences', () => {
     test('should inline when @import name uses a single-char escape', async () => {
       // PostCSS splits `@i\mport` into name `i` + params `\mport…`; we rejoin.
