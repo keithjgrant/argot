@@ -237,7 +237,7 @@ describe('at-import', () => {
     assert.doesNotMatch(css, /@import\b/);
   });
 
-  test('should skip a duplicate resolved path', async () => {
+  test('should process duplicate resolved path', async () => {
     const css = await processEntry({
       'entry.css': `@import './shared.css';
 @import './other.css';
@@ -250,7 +250,7 @@ describe('at-import', () => {
     });
 
     const matches = css.match(/\.shared/g) ?? [];
-    assert.equal(matches.length, 1);
+    assert.equal(matches.length, 2);
     assert.match(css, /\.other\s*\{\s*color:\s*green/);
   });
 

@@ -41,6 +41,15 @@ Import-chain stack only — not the same as path dedupe.
 
 **Theme:** At-rule / path casing.
 
+### Duplicates (`001-core-features/duplicates`, 2)
+
+**Theme:** Same resource imported more than once.
+
+Browsers re-apply; Argot **dedupes** by resolved path. Was initially a product
+choice, but worth reconsidering: keep dedupe (document + suite may stay red) or
+match browsers. Also revisit layer interaction (first import wins; later
+`layer(…)` drop).
+
 ## Intentional / deprioritize
 
 | Category                        | Count | Notes                                                   |
@@ -58,57 +67,48 @@ Do not expand product contract for these unless that contract changes.
 Order is a suggestion (parser / cascade semantics first, then URL rewriting and
 condition edge cases).
 
-### 1. Duplicates (`001-core-features/duplicates`, 2)
-
-**Theme:** Same resource imported more than once.
-
-Browsers re-apply; Argot **dedupes** by resolved path. Was initially a product
-choice, but worth reconsidering: keep dedupe (document + suite may stay red) or
-match browsers. Also revisit layer interaction (first import wins; later
-`layer(…)` drop).
-
-### 2. Input preprocessing (`001-core-features/input-preprocessing`, 2)
+### Input preprocessing (`001-core-features/input-preprocessing`, 2)
 
 **Theme:** BOM / charset-ish preprocessing before parse.
 
-### 3. Invalid URL (`001-core-features/invalid-url`, 2)
+### Invalid URL (`001-core-features/invalid-url`, 2)
 
 **Theme:** Bad URLs ignored rather than fatal (overlaps missing-file warn/drop).
 
-### 4. URL fragments (`001-core-features/url-fragments`, 6)
+### URL fragments (`001-core-features/url-fragments`, 6)
 
 **Theme:** `#fragment` on import URLs (resolve / strip / identity for dedupe).
 
 Related: `002-sub-features/003-at-layer/url-fragments`.
 
-### 5. Subresource (`001-core-features/subresource`, 5)
+### Subresource (`001-core-features/subresource`, 5)
 
 **Theme:** Rewrite `url(…)` inside inlined sheets relative to the importing file
 (and similar).
 
 Largest practical win for real stylesheets after core prelude fixes.
 
-### 6. Mixed importables (`001-core-features/mixed-importables`, 1)
+### Mixed importables (`001-core-features/mixed-importables`, 1)
 
 **Theme:** Mix of loadable and non-loadable imports in one sheet.
 
-### 7. Namespace (`001-core-features/namespace`, 1)
+### Namespace (`001-core-features/namespace`, 1)
 
 **Theme:** Interaction with `@namespace` (plus any leftover unimplementable
 namespace cases stay out of scope).
 
-### 8. At-media leftovers (`002-sub-features/002-at-media`, ~9)
+### At-media leftovers (`002-sub-features/002-at-media`, ~9)
 
 **Theme:** Condition stacking, nesting, and cycle cases not covered by core
 media wrapping tests.
 
-### 9. At-layer leftovers (`002-sub-features/003-at-layer`, ~14)
+### At-layer leftovers (`002-sub-features/003-at-layer`, ~14)
 
 **Theme:** Layer order, anonymous layers, cycles, fragments under `layer()`.
 
-### 10. At-supports leftovers (`002-sub-features/004-at-supports`, 3)
+### At-supports leftovers (`002-sub-features/004-at-supports`, 3)
 
-### 11. At-scope leftovers (`002-sub-features/005-at-scope`, 3)
+### At-scope leftovers (`002-sub-features/005-at-scope`, 3)
 
 ## Local test map
 

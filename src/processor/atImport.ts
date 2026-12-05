@@ -29,14 +29,7 @@ const atImport: PluginCreator<ImportOptions | void> = () => ({
     }
 
     const resolvedFrom = path.resolve(fromFile);
-    const importedFiles = new Set<string>([resolvedFrom]);
-    await processRoot(
-      root,
-      resolvedFrom,
-      [resolvedFrom],
-      importedFiles,
-      result,
-    );
+    await processRoot(root, resolvedFrom, [resolvedFrom], result);
   },
 });
 atImport.postcss = true;
@@ -45,7 +38,6 @@ async function processRoot(
   root: Root,
   fromFile: string,
   stack: string[],
-  importedFiles: Set<string>,
   result: Result,
 ): Promise<void> {
   const imports: AtRule[] = [];
@@ -61,7 +53,7 @@ async function processRoot(
       // Skip if already detached from the tree
       continue;
     }
-    await processImport(atRule, fromFile, stack, importedFiles, result);
+    await processImport(atRule, fromFile, stack, result);
   }
 }
 
@@ -69,7 +61,6 @@ async function processImport(
   atRule: AtRule,
   fromFile: string,
   stack: string[],
-  importedFiles: Set<string>,
   result: Result,
 ): Promise<void> {
   // Block form (`@import "x" {}`) is invalid — ignore
@@ -105,11 +96,6 @@ async function processImport(
     return;
   }
 
-  if (importedFiles.has(importFile)) {
-    atRule.remove();
-    return;
-  }
-
   let css: string;
   try {
     css = await fs.readFile(importFile, 'utf8');
@@ -124,13 +110,12 @@ async function processImport(
     return;
   }
 
-  importedFiles.add(importFile);
   stack.push(importFile);
 
   let childRoot: Root;
   try {
     childRoot = parseStylesheet(css, { from: importFile });
-    await processRoot(childRoot, importFile, stack, importedFiles, result);
+    await processRoot(childRoot, importFile, stack, result);
   } finally {
     stack.pop();
   }
