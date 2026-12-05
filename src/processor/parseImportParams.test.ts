@@ -196,10 +196,7 @@ describe('parseImportParams', () => {
 
   describe('forwards-compat', () => {
     test('should reject unknown modifier functions', () => {
-      assert.equal(
-        parseImportParams('url(red.css) does-not-exist(foo)'),
-        null,
-      );
+      assert.equal(parseImportParams('url(red.css) does-not-exist(foo)'), null);
     });
 
     test('should reject junk inside url() after a quoted path', () => {
@@ -208,15 +205,11 @@ describe('parseImportParams', () => {
 
     test('should keep valid media queries and drop invalid ones', () => {
       assert.deepEqual(
-        parseImportParams(
-          'url(green.css) screen, print totally-invalid(yup)',
-        ),
+        parseImportParams('url(green.css) screen, print totally-invalid(yup)'),
         { uri: 'green.css', media: 'screen' },
       );
       assert.deepEqual(
-        parseImportParams(
-          'url(green.css) print totally-invalid(yup), screen',
-        ),
+        parseImportParams('url(green.css) print totally-invalid(yup), screen'),
         { uri: 'green.css', media: 'screen' },
       );
     });

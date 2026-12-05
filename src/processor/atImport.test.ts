@@ -197,7 +197,9 @@ describe('at-import', () => {
     assert.match(result.css, /color:\s*green/);
     assert.doesNotMatch(result.css, /@import\b/);
     assert.ok(
-      result.warnings().some((w) => /Failed to find CSS file to import/.test(w.text)),
+      result
+        .warnings()
+        .some((w) => /Failed to find CSS file to import/.test(w.text)),
     );
   });
 
@@ -467,6 +469,26 @@ describe('at-import', () => {
       });
       assert.match(css, /color:\s*green/);
       assert.doesNotMatch(css, /color:\s*red/);
+    });
+
+    test('should warn when dropping unknown import', async () => {
+      // Browsers ignore failed loads so later imports still apply.
+      const { entry } = await writeTree({
+        'entry.css': `@import './missing.css';
+@import './local.css';
+`,
+        'local.css': `.local { color: green; }
+`,
+      });
+
+      const result = await postcss([atImport()]).process(
+        `@import url('./local.css' url-mod);`,
+        { from: entry, parser: argotCssParser },
+      );
+      assert.equal(result.css, '');
+      assert.ok(
+        result.warnings().some(() => /Dropping unknown\/unsupported import/),
+      );
     });
   });
 });

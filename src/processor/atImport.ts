@@ -7,7 +7,7 @@ import postcss, {
   type Root,
 } from 'postcss';
 import { parseImportParams, type ParsedImport } from './parseImportParams.ts';
-import { decodeCssEscapes } from './decodeCssEscapes.ts';
+import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
 import { parseStylesheet } from './parseStylesheet.ts';
 
 export type ImportOptions = Record<string, never>;
@@ -27,7 +27,13 @@ const atImport: PluginCreator<ImportOptions | void> = () => ({
 
     const resolvedFrom = path.resolve(fromFile);
     const importedFiles = new Set<string>([resolvedFrom]);
-    await processRoot(root, resolvedFrom, [resolvedFrom], importedFiles, result);
+    await processRoot(
+      root,
+      resolvedFrom,
+      [resolvedFrom],
+      importedFiles,
+      result,
+    );
   },
 });
 atImport.postcss = true;
@@ -72,6 +78,10 @@ async function processImport(
   const importParams = resolveImportParams(atRule);
   // Unknown / invalid prelude: ignore the statement (forwards-compat).
   if (!importParams) {
+    atRule.warn(
+      result,
+      `Dropping unknown/unsupported import: ${atRule.params}`,
+    );
     atRule.remove();
     return;
   }
