@@ -1,3 +1,12 @@
+const REMOTE_URI = /^(?:[a-z]+:)?\/\//i;
+const DATA_URI = /^data:/i;
+
+export type MatchedUrlFunction = {
+  uri: string;
+  rest: string;
+  quote: '"' | "'" | null;
+};
+
 /**
  * Match a well-formed `url(…)`:
  * - quoted: `url("x")` / `url('x')` — nothing but whitespace between close quote and `)`
@@ -5,7 +14,7 @@
  */
 export function matchUrlFunction(
   input: string,
-): { uri: string; rest: string } | null {
+): MatchedUrlFunction | null {
   if (!input.toLowerCase().startsWith('url(')) return null;
 
   let i = 4; // after `url(`
@@ -13,9 +22,10 @@ export function matchUrlFunction(
   if (i >= input.length) return null;
 
   let uri: string;
+  let quote: '"' | "'" | null = null;
   const ch = input[i]!;
   if (ch === '"' || ch === "'") {
-    const quote = ch;
+    quote = ch;
     i++;
     const start = i;
     while (i < input.length && input[i] !== quote) {
@@ -38,7 +48,68 @@ export function matchUrlFunction(
     i++; // `)`
   }
 
-  return { uri, rest: input.slice(i).trimStart() };
+  return { uri, rest: input.slice(i).trimStart(), quote };
+}
+
+/** Serialize `url(…)` using the same quoting as a prior `matchUrlFunction` result. */
+export function formatUrlFunction(
+  uri: string,
+  quote: MatchedUrlFunction['quote'],
+): string {
+  if (quote) {
+    return `url(${quote}${uri}${quote})`;
+  }
+  return `url(${uri})`;
+}
+
+/**
+ * Find each well-formed `url(…)` in `value` (including mid-string) and replace it
+ * with `formatUrlFunction(replacer(match), match.quote)`.
+ */
+export function replaceUrlFunctions(
+  value: string,
+  replacer: (match: MatchedUrlFunction) => string,
+): string {
+  let result = '';
+  let i = 0;
+  const lower = value.toLowerCase();
+  while (i < value.length) {
+    const urlIdx = lower.indexOf('url(', i);
+    if (urlIdx === -1) {
+      result += value.slice(i);
+      break;
+    }
+    result += value.slice(i, urlIdx);
+    const slice = value.slice(urlIdx);
+    const matched = matchUrlFunction(slice);
+    if (!matched) {
+      result += value[urlIdx]!;
+      i = urlIdx + 1;
+      continue;
+    }
+    const consumed = slice.length - matched.rest.length;
+    result += formatUrlFunction(replacer(matched), matched.quote);
+    i = urlIdx + consumed;
+  }
+  return result;
+}
+
+export function isRemoteResourceUri(uri: string): boolean {
+  return REMOTE_URI.test(uri) || DATA_URI.test(uri);
+}
+
+/** Whether a `url()` URI denotes a filesystem-relative path that can be rewritten. */
+export function isRelativeFileUri(uri: string): boolean {
+  if (!uri || uri.startsWith('#')) {
+    return false;
+  }
+  if (isRemoteResourceUri(uri)) {
+    return false;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(uri)) {
+    return false;
+  }
+  return true;
 }
 
 /**

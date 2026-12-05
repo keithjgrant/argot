@@ -13,11 +13,9 @@ import {
 import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
 import { parseStylesheet } from './parseStylesheet.ts';
 import { updateRelativePaths } from './util/updateRelativePaths.ts';
+import { isRemoteResourceUri } from './util/parseUtils.ts';
 
 export type ImportOptions = Record<string, never>;
-
-const REMOTE_URI = /^(?:[a-z]+:)?\/\//i;
-const DATA_URI = /^data:/i;
 
 const atImport: PluginCreator<ImportOptions | void> = () => ({
   postcssPlugin: 'argot-import',
@@ -81,7 +79,7 @@ async function processImport(
     atRule.remove();
     return;
   }
-  if (isRemote(importParams.uri)) {
+  if (isRemoteResourceUri(importParams.uri)) {
     return;
   }
 
@@ -209,10 +207,6 @@ function replaceImportWithContents(
   // keep pretty formatting to lint rule isn't triggered by output
   appendNewline(atRule);
   atRule.replaceWith(contents);
-}
-
-function isRemote(uri: string): boolean {
-  return REMOTE_URI.test(uri) || DATA_URI.test(uri);
 }
 
 function prependNewline(nodes: Root['nodes'] | AtRule[]): void {

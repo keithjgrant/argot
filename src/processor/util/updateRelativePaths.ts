@@ -1,9 +1,9 @@
 import path from 'node:path';
 import type { Root } from 'postcss';
-import { matchUrlFunction } from './parseUtils.ts';
-
-const REMOTE_URI = /^(?:[a-z]+:)?\/\//i;
-const DATA_URI = /^data:/i;
+import {
+  isRelativeFileUri,
+  replaceUrlFunctions,
+} from './parseUtils.ts';
 
 /**
  * Rewrite relative `url(…)` values in `root` so they resolve from `toDir` instead
@@ -22,40 +22,10 @@ export function updateRelativePaths(
     if (!decl.value.includes('url(') && !decl.value.includes('URL(')) {
       return;
     }
-    decl.value = rewriteValueUrls(decl.value, fromDir, toDir);
+    decl.value = replaceUrlFunctions(decl.value, (match) =>
+      rewriteRelativeUri(match.uri, fromDir, toDir),
+    );
   });
-}
-
-function rewriteValueUrls(
-  value: string,
-  fromDir: string,
-  toDir: string,
-): string {
-  let result = '';
-  let i = 0;
-  const lower = value.toLowerCase();
-  while (i < value.length) {
-    const urlIdx = lower.indexOf('url(', i);
-    if (urlIdx === -1) {
-      result += value.slice(i);
-      break;
-    }
-    result += value.slice(i, urlIdx);
-    const slice = value.slice(urlIdx);
-    const matched = matchUrlFunction(slice);
-    if (!matched) {
-      result += value[urlIdx]!;
-      i = urlIdx + 1;
-      continue;
-    }
-
-    const { uri, rest } = matched;
-    const urlPart = slice.slice(0, slice.length - rest.length);
-    const newUri = rewriteRelativeUri(uri, fromDir, toDir);
-    result += formatUrlFunction(newUri, urlPart);
-    i = urlIdx + urlPart.length;
-  }
-  return result;
 }
 
 function rewriteRelativeUri(
@@ -63,7 +33,7 @@ function rewriteRelativeUri(
   fromDir: string,
   toDir: string,
 ): string {
-  if (!isRewritableUri(uri)) {
+  if (!isRelativeFileUri(uri)) {
     return uri;
   }
 
@@ -79,26 +49,4 @@ function rewriteRelativeUri(
     relative = `./${relative}`;
   }
   return relative + fragment;
-}
-
-function isRewritableUri(uri: string): boolean {
-  if (!uri || uri.startsWith('#')) {
-    return false;
-  }
-  if (REMOTE_URI.test(uri) || DATA_URI.test(uri)) {
-    return false;
-  }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(uri)) {
-    return false;
-  }
-  return true;
-}
-
-function formatUrlFunction(uri: string, original: string): string {
-  const afterOpen = original.slice(4).replace(/^\s+/, '');
-  const quote = afterOpen[0];
-  if (quote === '"' || quote === "'") {
-    return `url(${quote}${uri}${quote})`;
-  }
-  return `url(${uri})`;
 }

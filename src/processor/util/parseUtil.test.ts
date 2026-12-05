@@ -1,6 +1,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchUrlFunction, normalizeMediaQueryList } from './parseUtils.ts';
+import {
+  formatUrlFunction,
+  matchUrlFunction,
+  normalizeMediaQueryList,
+  replaceUrlFunctions,
+} from './parseUtils.ts';
 
 describe('parseUtils', () => {
   describe('matchUrlFunction', () => {
@@ -9,12 +14,14 @@ describe('parseUtils', () => {
       assert.deepEqual(match, {
         uri: 'tile.css',
         rest: '',
+        quote: '"',
       });
 
       const match2 = matchUrlFunction("url('tile.css')");
       assert.deepEqual(match2, {
         uri: 'tile.css',
         rest: '',
+        quote: "'",
       });
     });
 
@@ -23,6 +30,7 @@ describe('parseUtils', () => {
       assert.deepEqual(match, {
         uri: 'tile.css',
         rest: '',
+        quote: null,
       });
     });
 
@@ -31,6 +39,7 @@ describe('parseUtils', () => {
       assert.deepEqual(match, {
         uri: 'tile.css',
         rest: '',
+        quote: '"',
       });
     });
 
@@ -39,12 +48,35 @@ describe('parseUtils', () => {
       assert.deepEqual(match, {
         uri: 'tile.css',
         rest: 'layer(module)',
+        quote: '"',
       });
     });
 
     test('should not match unknown syntax', () => {
       const match = matchUrlFunction('url("tile.css" url-mod)');
       assert.equal(match, null);
+    });
+  });
+
+  describe('formatUrlFunction', () => {
+    test('should preserve quote style', () => {
+      assert.equal(formatUrlFunction('a.png', "'"), "url('a.png')");
+      assert.equal(formatUrlFunction('a.png', '"'), 'url("a.png")');
+      assert.equal(formatUrlFunction('a.png', null), 'url(a.png)');
+    });
+  });
+
+  describe('replaceUrlFunctions', () => {
+    test('should rewrite url() embedded in a declaration value', () => {
+      const value = 'cross-fade(url(a.png), url("b.png"))';
+      const out = replaceUrlFunctions(value, (match) => `${match.uri}!`);
+      assert.equal(out, 'cross-fade(url(a.png!), url("b.png!"))');
+    });
+
+    test('should skip invalid url() sequences', () => {
+      const value = "url('bad' mod) url('ok.png')";
+      const out = replaceUrlFunctions(value, () => 'x');
+      assert.equal(out, "url('bad' mod) url('x')");
     });
   });
 
