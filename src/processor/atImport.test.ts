@@ -178,24 +178,26 @@ describe('at-import', () => {
     assert.doesNotMatch(css, /@import\b/);
   });
 
-  test('should reject a missing file with a useful PostCSS error', async () => {
+  test('should warn and drop a missing file then continue', async () => {
+    // Browsers ignore failed loads so later imports still apply.
     const { entry } = await writeTree({
       'entry.css': `@import './missing.css';
+@import './local.css';
+`,
+      'local.css': `.local { color: green; }
 `,
     });
 
-    await assert.rejects(
-      () =>
-        postcss([atImport()]).process(`@import './missing.css';\n`, {
-          from: entry,
-          parser: argotCssParser,
-        }),
-      (error: unknown) => {
-        assert.ok(error instanceof Error);
-        assert.match(error.message, /Failed to find CSS file to import/);
-        assert.match(error.message, /missing\.css/);
-        return true;
-      },
+    const result = await postcss([atImport()]).process(
+      `@import './missing.css';
+@import './local.css';
+`,
+      { from: entry, parser: argotCssParser },
+    );
+    assert.match(result.css, /color:\s*green/);
+    assert.doesNotMatch(result.css, /@import\b/);
+    assert.ok(
+      result.warnings().some((w) => /Failed to find CSS file to import/.test(w.text)),
     );
   });
 
@@ -376,6 +378,92 @@ describe('at-import', () => {
           '\n',
         'green.css': `.local { color: green; }\n`,
         'red.css': `.local { color: red; }\n`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
+  });
+
+  describe('forwards-compat', () => {
+    test('should ignore @import with unknown modifier functions', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url(red.css) does-not-exist(foo);
+@import url(green.css);
+`,
+        'red.css': `.box { color: red; }
+`,
+        'green.css': `.box { color: green; }
+`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+      assert.doesNotMatch(css, /@import\b/);
+    });
+
+    test('should ignore invalid imports between valid ones', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url(missing.css);
+@import url(red.css) does-not-exist(foo);
+@import url(green.css);
+`,
+        'red.css': `.box { color: red; }
+`,
+        'green.css': `.box { color: green; }
+`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
+
+    test('should apply import when media list is only partially invalid', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url(green.css) screen, print totally-invalid(yup);
+`,
+        'green.css': `.box { color: green; }
+`,
+      });
+      assert.match(css, /@media\s+screen/);
+      assert.match(css, /color:\s*green/);
+    });
+
+    test('should ignore import when its only media query is invalid', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url(green.css);
+@import url(red.css) screen totally-invalid(yup);
+`,
+        'green.css': `.box { color: green; }
+`,
+        'red.css': `.box { color: red; }
+`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
+
+    test('should ignore block-form @import', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url("green.css");
+@import url("red.css") {}
+`,
+        'green.css': `.box { color: green; }
+`,
+        'red.css': `.box { color: red; }
+`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
+
+    test('should ignore duplicate layer or supports on @import', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url("green.css");
+@import url("red.css") layer(a) layer(b);
+@import url("red.css") supports(display: block) supports(display: block);
+`,
+        'green.css': `.box { color: green; }
+`,
+        'red.css': `.box { color: red; }
+`,
       });
       assert.match(css, /color:\s*green/);
       assert.doesNotMatch(css, /color:\s*red/);

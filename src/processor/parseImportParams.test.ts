@@ -194,6 +194,45 @@ describe('parseImportParams', () => {
     );
   });
 
+  describe('forwards-compat', () => {
+    test('should reject unknown modifier functions', () => {
+      assert.equal(
+        parseImportParams('url(red.css) does-not-exist(foo)'),
+        null,
+      );
+    });
+
+    test('should reject junk inside url() after a quoted path', () => {
+      assert.equal(parseImportParams("url('red.css' url-mod)"), null);
+    });
+
+    test('should keep valid media queries and drop invalid ones', () => {
+      assert.deepEqual(
+        parseImportParams(
+          'url(green.css) screen, print totally-invalid(yup)',
+        ),
+        { uri: 'green.css', media: 'screen' },
+      );
+      assert.deepEqual(
+        parseImportParams(
+          'url(green.css) print totally-invalid(yup), screen',
+        ),
+        { uri: 'green.css', media: 'screen' },
+      );
+    });
+
+    test('should reject a single fully invalid media query', () => {
+      assert.equal(
+        parseImportParams('url(red.css) totally-invalid(yup) screen'),
+        null,
+      );
+      assert.equal(
+        parseImportParams('url(red.css) screen totally-invalid(yup)'),
+        null,
+      );
+    });
+  });
+
   describe('escape sequences', () => {
     test('should decode hex escape in url function name', () => {
       // \75 → u, trailing space ends the escape → url("…")

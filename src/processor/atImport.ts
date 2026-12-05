@@ -1,6 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import postcss, { type AtRule, type PluginCreator, type Root } from 'postcss';
+import postcss, {
+  type AtRule,
+  type PluginCreator,
+  type Result,
+  type Root,
+} from 'postcss';
 import { parseImportParams, type ParsedImport } from './parseImportParams.ts';
 import { decodeCssEscapes } from './decodeCssEscapes.ts';
 import { parseStylesheet } from './parseStylesheet.ts';
@@ -22,7 +27,7 @@ const atImport: PluginCreator<ImportOptions | void> = () => ({
 
     const resolvedFrom = path.resolve(fromFile);
     const importedFiles = new Set<string>([resolvedFrom]);
-    await processRoot(root, resolvedFrom, [resolvedFrom], importedFiles);
+    await processRoot(root, resolvedFrom, [resolvedFrom], importedFiles, result);
   },
 });
 atImport.postcss = true;
@@ -32,11 +37,12 @@ async function processRoot(
   fromFile: string,
   stack: string[],
   importedFiles: Set<string>,
+  result: Result,
 ): Promise<void> {
   const imports: AtRule[] = [];
   // Walk all at-rules: PostCSS may split escaped names (`@i\mport` → name `i`).
   root.walkAtRules((atRule) => {
-    if (resolveImportParams(atRule) !== null) {
+    if (isImportAtRule(atRule)) {
       imports.push(atRule);
     }
   });
@@ -46,7 +52,7 @@ async function processRoot(
       // Skip if already detached from the tree
       continue;
     }
-    await processImport(atRule, fromFile, stack, importedFiles);
+    await processImport(atRule, fromFile, stack, importedFiles, result);
   }
 }
 
@@ -55,13 +61,19 @@ async function processImport(
   fromFile: string,
   stack: string[],
   importedFiles: Set<string>,
+  result: Result,
 ): Promise<void> {
+  // Block form (`@import "x" {}`) is invalid — drop like browsers.
+  if (atRule.nodes) {
+    atRule.remove();
+    return;
+  }
+
   const importParams = resolveImportParams(atRule);
+  // Unknown / invalid prelude: ignore the statement (forwards-compat).
   if (!importParams) {
-    throw atRule.error(
-      `Invalid @import parameters '${atRule.params}'. ` +
-        `Expected a local path or url(), optionally followed by layer, scope, supports, and media conditions.`,
-    );
+    atRule.remove();
+    return;
   }
   if (isRemote(importParams.uri)) {
     return;
@@ -85,12 +97,14 @@ async function processImport(
   try {
     css = await fs.readFile(importFile, 'utf8');
   } catch {
-    throw atRule.error(
+    // Browsers ignore failed loads and continue with later imports.
+    atRule.warn(
+      result,
       `Failed to find CSS file to import: ${importParams.uri}`,
-      {
-        word: importParams.uri,
-      },
+      { word: importParams.uri },
     );
+    atRule.remove();
+    return;
   }
 
   importedFiles.add(importFile);
@@ -99,12 +113,18 @@ async function processImport(
   let childRoot: Root;
   try {
     childRoot = parseStylesheet(css, { from: importFile });
-    await processRoot(childRoot, importFile, stack, importedFiles);
+    await processRoot(childRoot, importFile, stack, importedFiles, result);
   } finally {
     stack.pop();
   }
 
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
+}
+
+function isImportAtRule(atRule: AtRule): boolean {
+  if (atRule.name.toLowerCase() === 'import') return true;
+  const decoded = decodeCssEscapes(`${atRule.name}${atRule.params}`);
+  return /^import(?=$|[\s("'])/i.test(decoded);
 }
 
 /**
