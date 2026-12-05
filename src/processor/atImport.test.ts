@@ -203,28 +203,38 @@ describe('at-import', () => {
     );
   });
 
-  test('should reject a cyclic import', async () => {
+  test('should warn and drop a cyclic import then keep the rest', async () => {
     const { entry } = await writeTree({
       'entry.css': `@import './a.css';
 `,
       'a.css': `@import './b.css';
+.a { color: green; }
 `,
       'b.css': `@import './a.css';
+.b { color: blue; }
 `,
     });
 
-    await assert.rejects(
-      () =>
-        postcss([atImport()]).process(`@import './a.css';\n`, {
-          from: entry,
-          parser: argotCssParser,
-        }),
-      (error: unknown) => {
-        assert.ok(error instanceof Error);
-        assert.match(error.message, /Circular @import/);
-        return true;
-      },
+    const result = await postcss([atImport()]).process(`@import './a.css';\n`, {
+      from: entry,
+      parser: argotCssParser,
+    });
+    assert.match(result.css, /\.b\s*\{\s*color:\s*blue/);
+    assert.match(result.css, /\.a\s*\{\s*color:\s*green/);
+    assert.doesNotMatch(result.css, /@import\b/);
+    assert.ok(
+      result.warnings().some((w) => /Circular @import dropped/.test(w.text)),
     );
+  });
+
+  test('should drop a self-import and keep following rules', async () => {
+    const css = await processEntry({
+      'entry.css': `@import url("entry.css");
+.box { color: green; }
+`,
+    });
+    assert.match(css, /\.box\s*\{\s*color:\s*green/);
+    assert.doesNotMatch(css, /@import\b/);
   });
 
   test('should skip a duplicate resolved path', async () => {
@@ -487,7 +497,9 @@ describe('at-import', () => {
       );
       assert.equal(result.css, '');
       assert.ok(
-        result.warnings().some(() => /Dropping unknown\/unsupported import/),
+        result
+          .warnings()
+          .some((w) => /Dropping unknown\/unsupported import/.test(w.text)),
       );
     });
   });

@@ -31,6 +31,12 @@ that are only partly invalid.
 - Invalid / missing imports: drop (warn on missing file) and continue
 - Media lists: keep valid queries; drop the import if none remain
 
+### Cycles (`001-core-features/cycles`, 6)
+
+Circular import edges (including self-import) are **dropped** with a PostCSS
+warning (`Circular @import dropped: …`); the rest of the sheet still inlines.
+Import-chain stack only — not the same as path dedupe.
+
 ## Intentional / deprioritize
 
 | Category                        | Count | Notes                                                   |
@@ -48,18 +54,7 @@ Do not expand product contract for these unless that contract changes.
 Order is a suggestion (parser / cascade semantics first, then URL rewriting and
 condition edge cases).
 
-### 1. Cycles (`001-core-features/cycles`, 6)
-
-**Theme:** Circular graphs vs browser behavior.
-
-Today Argot **throws** on cycles. Browsers typically break the cycle and keep
-applying what they can. Decide throw vs empty/skip, lock it in tests, align with
-suite where we want browser parity.
-
-Related: `002-sub-features/002-at-media/cycles`,
-`002-sub-features/003-at-layer/cycles`.
-
-### 2. Duplicates (`001-core-features/duplicates`, 2)
+### 1. Duplicates (`001-core-features/duplicates`, 2)
 
 **Theme:** Same resource imported more than once.
 
@@ -68,52 +63,52 @@ choice, but worth reconsidering: keep dedupe (document + suite may stay red) or
 match browsers. Also revisit layer interaction (first import wins; later
 `layer(…)` drop).
 
-### 3. Case sensitivity (`001-core-features/case-sensitivity`, 2)
+### 2. Case sensitivity (`001-core-features/case-sensitivity`, 2)
 
 **Theme:** At-rule / path casing.
 
-### 4. Input preprocessing (`001-core-features/input-preprocessing`, 2)
+### 3. Input preprocessing (`001-core-features/input-preprocessing`, 2)
 
 **Theme:** BOM / charset-ish preprocessing before parse.
 
-### 5. Invalid URL (`001-core-features/invalid-url`, 2)
+### 4. Invalid URL (`001-core-features/invalid-url`, 2)
 
 **Theme:** Bad URLs ignored rather than fatal (overlaps missing-file warn/drop).
 
-### 6. URL fragments (`001-core-features/url-fragments`, 6)
+### 5. URL fragments (`001-core-features/url-fragments`, 6)
 
 **Theme:** `#fragment` on import URLs (resolve / strip / identity for dedupe).
 
 Related: `002-sub-features/003-at-layer/url-fragments`.
 
-### 7. Subresource (`001-core-features/subresource`, 5)
+### 6. Subresource (`001-core-features/subresource`, 5)
 
 **Theme:** Rewrite `url(…)` inside inlined sheets relative to the importing file
 (and similar).
 
 Largest practical win for real stylesheets after core prelude fixes.
 
-### 8. Mixed importables (`001-core-features/mixed-importables`, 1)
+### 7. Mixed importables (`001-core-features/mixed-importables`, 1)
 
 **Theme:** Mix of loadable and non-loadable imports in one sheet.
 
-### 9. Namespace (`001-core-features/namespace`, 1)
+### 8. Namespace (`001-core-features/namespace`, 1)
 
 **Theme:** Interaction with `@namespace` (plus any leftover unimplementable
 namespace cases stay out of scope).
 
-### 10. At-media leftovers (`002-sub-features/002-at-media`, ~9)
+### 9. At-media leftovers (`002-sub-features/002-at-media`, ~9)
 
 **Theme:** Condition stacking, nesting, and cycle cases not covered by core
 media wrapping tests.
 
-### 11. At-layer leftovers (`002-sub-features/003-at-layer`, ~14)
+### 10. At-layer leftovers (`002-sub-features/003-at-layer`, ~14)
 
 **Theme:** Layer order, anonymous layers, cycles, fragments under `layer()`.
 
-### 12. At-supports leftovers (`002-sub-features/004-at-supports`, 3)
+### 11. At-supports leftovers (`002-sub-features/004-at-supports`, 3)
 
-### 13. At-scope leftovers (`002-sub-features/005-at-scope`, 3)
+### 12. At-scope leftovers (`002-sub-features/005-at-scope`, 3)
 
 ## Local test map
 
@@ -121,7 +116,8 @@ media wrapping tests.
 | ---------------- | --------------------------------------------------------------------------------------------- |
 | Escape sequences | `atImport.test.ts` → `escape sequences`; `parseImportParams` / `parseStylesheet` escape cases |
 | Forwards-compat  | `atImport.test.ts` → `forwards-compat`; `parseImportParams` → `forwards-compat`               |
-| Existing core    | layer / supports / scope / media wrapping, cycles **throw**, dedupe, remote leave-alone       |
+| Cycles           | `atImport.test.ts` — warn + drop cycle / self-import                                          |
+| Existing core    | layer / supports / scope / media wrapping, dedupe, remote leave-alone                         |
 
 ## How to work a batch
 

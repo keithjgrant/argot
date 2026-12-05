@@ -92,10 +92,13 @@ async function processImport(
   const importFile = path.resolve(path.dirname(fromFile), importParams.uri);
 
   if (stack.includes(importFile)) {
+    // break import cycle and keep applying the rest of the sheet.
     const chain = [...stack, importFile]
       .map((file) => path.relative(process.cwd(), file) || file)
       .join(' -> ');
-    throw atRule.error(`Circular @import: ${chain}`);
+    atRule.warn(result, `Circular @import dropped: ${chain}`);
+    atRule.remove();
+    return;
   }
 
   if (importedFiles.has(importFile)) {
