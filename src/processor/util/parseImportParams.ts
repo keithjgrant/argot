@@ -1,8 +1,5 @@
-import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
-import {
-  matchUrlFunction,
-  normalizeMediaQueryList,
-} from './util/parseUtils.ts';
+import { decodeCssEscapes } from './decodeCssEscapes.ts';
+import { matchUrlFunction, normalizeMediaQueryList } from './parseUtils.ts';
 
 export type ParsedImport = {
   uri: string;

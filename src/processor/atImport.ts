@@ -6,7 +6,10 @@ import postcss, {
   type Result,
   type Root,
 } from 'postcss';
-import { parseImportParams, type ParsedImport } from './parseImportParams.ts';
+import {
+  parseImportParams,
+  type ParsedImport,
+} from './util/parseImportParams.ts';
 import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
 import { parseStylesheet } from './parseStylesheet.ts';
 
