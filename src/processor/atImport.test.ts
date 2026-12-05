@@ -314,6 +314,28 @@ describe('at-import', () => {
     assert.equal(result, `.box {.local {\n display: block;\n}\n }`);
   });
 
+  test('should handle mixed case import', async () => {
+    const css = await processEntry({
+      'entry.css': `@IMPORT './base.css';
+`,
+      'base.css': `body { margin: 0; }
+`,
+    });
+
+    assert.match(css, /body\s*\{\s*margin:\s*0/);
+    assert.doesNotMatch(css, /@import\b/);
+
+    const css2 = await processEntry({
+      'entry.css': `@ImPoRt './base.css';
+`,
+      'base.css': `body { margin: 0; }
+`,
+    });
+
+    assert.match(css2, /body\s*\{\s*margin:\s*0/);
+    assert.doesNotMatch(css, /@import\b/);
+  });
+
   describe('escape sequences', () => {
     test('should inline when @import name uses a single-char escape', async () => {
       // PostCSS splits `@i\mport` into name `i` + params `\mport…`; we rejoin.
