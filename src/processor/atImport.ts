@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import postcss, { type AtRule, type PluginCreator, type Root } from 'postcss';
 import { parseImportParams, type ParsedImport } from './parseImportParams.ts';
+import { decodeCssEscapes } from './decodeCssEscapes.ts';
+import { parseStylesheet } from './parseStylesheet.ts';
 
 export type ImportOptions = Record<string, never>;
 
@@ -32,8 +34,11 @@ async function processRoot(
   importedFiles: Set<string>,
 ): Promise<void> {
   const imports: AtRule[] = [];
-  root.walkAtRules('import', (atRule) => {
-    imports.push(atRule);
+  // Walk all at-rules: PostCSS may split escaped names (`@i\mport` → name `i`).
+  root.walkAtRules((atRule) => {
+    if (resolveImportParams(atRule) !== null) {
+      imports.push(atRule);
+    }
   });
 
   for (const atRule of imports) {
@@ -51,7 +56,7 @@ async function processImport(
   stack: string[],
   importedFiles: Set<string>,
 ): Promise<void> {
-  const importParams = parseImportParams(atRule.params);
+  const importParams = resolveImportParams(atRule);
   if (!importParams) {
     throw atRule.error(
       `Invalid @import parameters '${atRule.params}'. ` +
@@ -93,13 +98,29 @@ async function processImport(
 
   let childRoot: Root;
   try {
-    childRoot = postcss.parse(css, { from: importFile });
+    childRoot = parseStylesheet(css, { from: importFile });
     await processRoot(childRoot, importFile, stack, importedFiles);
   } finally {
     stack.pop();
   }
 
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
+}
+
+/**
+ * Resolve `@import` params, including when PostCSS splits an escaped at-keyword
+ * across `name` and `params` (e.g. `@i\mport url(…)` → name `i`, params `\mport…`).
+ */
+function resolveImportParams(atRule: AtRule): ParsedImport | null {
+  if (atRule.name.toLowerCase() === 'import') {
+    return parseImportParams(atRule.params);
+  }
+
+  // Reconstruct the at-keyword + prelude and decode escapes.
+  const decoded = decodeCssEscapes(`${atRule.name}${atRule.params}`);
+  const match = /^import(?=$|[\s("'])/i.exec(decoded);
+  if (!match) return null;
+  return parseImportParams(decoded.slice(match[0].length));
 }
 
 function replaceImportWithContents(

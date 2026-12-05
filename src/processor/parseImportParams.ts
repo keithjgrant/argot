@@ -1,3 +1,5 @@
+import { decodeCssEscapes } from './decodeCssEscapes.ts';
+
 export type ParsedImport = {
   uri: string;
   /** Present when `layer` or `layer(name)` appears; empty string is anonymous. */
@@ -22,7 +24,8 @@ const FUNCTION_PATTERN = /[A-Za-z0-9]+\(/i;
  * Returns null when the prelude is empty or not a string/url form.
  */
 export function parseImportParams(params: string): ParsedImport | null {
-  const trimmed = params.trim();
+  // Decode escapes first so `\75 rl("…")` and paths with `\65 ` match normally.
+  const trimmed = decodeCssEscapes(params).trim();
   if (!trimmed) return null;
 
   let uri: string | undefined;

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import postcss from 'postcss';
 import atImport from './atImport.ts';
+import { argotCssParser } from './parseStylesheet.ts';
 
 async function writeTree(
   files: Record<string, string>,
@@ -26,7 +27,10 @@ async function writeTree(
 async function processEntry(files: Record<string, string>): Promise<string> {
   const { entry } = await writeTree(files);
   const css = files['entry.css'];
-  const result = await postcss([atImport()]).process(css, { from: entry });
+  const result = await postcss([atImport()]).process(css, {
+    from: entry,
+    parser: argotCssParser,
+  });
   return result.css;
 }
 
@@ -184,6 +188,7 @@ describe('at-import', () => {
       () =>
         postcss([atImport()]).process(`@import './missing.css';\n`, {
           from: entry,
+          parser: argotCssParser,
         }),
       (error: unknown) => {
         assert.ok(error instanceof Error);
@@ -206,7 +211,10 @@ describe('at-import', () => {
 
     await assert.rejects(
       () =>
-        postcss([atImport()]).process(`@import './a.css';\n`, { from: entry }),
+        postcss([atImport()]).process(`@import './a.css';\n`, {
+          from: entry,
+          parser: argotCssParser,
+        }),
       (error: unknown) => {
         assert.ok(error instanceof Error);
         assert.match(error.message, /Circular @import/);
@@ -281,5 +289,96 @@ describe('at-import', () => {
       scopeCss,
       `@scope (.base) {\n.local {\n  display: block;\n}\n}\n\n`,
     );
+  });
+
+  // deliberate deviation from CSS spec
+  test('should process @import in ruleset as nested CSS', async () => {
+    const result = await processEntry({
+      'entry.css': `.box { @import url("local.css"); }`,
+      'local.css': `.local {\n display: block;\n}\n`,
+    });
+    assert.equal(result, `.box {.local {\n display: block;\n}\n }`);
+  });
+
+  describe('escape sequences', () => {
+    test('should inline when @import name uses a single-char escape', async () => {
+      // PostCSS splits `@i\mport` into name `i` + params `\mport…`; we rejoin.
+      const css = await processEntry({
+        'entry.css': String.raw`@i\mport url("local.css");` + '\n',
+        'local.css': `.local { color: green; }\n`,
+      });
+      assert.match(css, /\.local\s*\{\s*color:\s*green/);
+      assert.doesNotMatch(css, /@import\b/);
+    });
+
+    test('should inline when @import name uses a hex escape', async () => {
+      // `\6d ` → m (hex escape + terminating space)
+      const css = await processEntry({
+        'entry.css': String.raw`@i\6d port url("local.css");` + '\n',
+        'local.css': `.local { color: green; }\n`,
+      });
+      assert.match(css, /\.local\s*\{\s*color:\s*green/);
+      assert.doesNotMatch(css, /@import\b/);
+    });
+
+    test('should inline when url() name uses a hex escape', async () => {
+      // `\75 ` → u
+      const css = await processEntry({
+        'entry.css': String.raw`@import \75 rl("local.css");` + '\n',
+        'local.css': `.local { color: green; }\n`,
+      });
+      assert.match(css, /\.local\s*\{\s*color:\s*green/);
+      assert.doesNotMatch(css, /@import\b/);
+    });
+
+    test('should resolve paths with backslash-newline line continuations', async () => {
+      // CSS `\` + newline is a line continuation inside the url string.
+      const entry = '@import url("./\\\nlocal\\\n.css");\n';
+      const css = await processEntry({
+        'entry.css': entry,
+        'local.css': `.local { color: green; }\n`,
+      });
+      assert.match(css, /\.local\s*\{\s*color:\s*green/);
+    });
+
+    test('should resolve paths with hex escapes and terminating newlines', async () => {
+      // `./gr\65` + CRLF + `en.css` → `./green.css`
+      const entry = '@import url("./gr\\65\r\nen.css");';
+      const css = await processEntry({
+        'entry.css': entry,
+        'green.css': `.local { color: green; }\n`,
+      });
+      assert.match(css, /\.local\s*\{\s*color:\s*green/);
+    });
+
+    test('should drop invalid escaped-@ statements and keep real imports', async () => {
+      // `\40 import` is not an at-rule; browsers ignore it. PostCSS would throw
+      // without argotCssParser recovery.
+      const css = await processEntry({
+        'entry.css':
+          String.raw`@import url("green.css");` +
+          '\n' +
+          String.raw`\40 import url("red.css");` +
+          '\n',
+        'green.css': `.local { color: green; }\n`,
+        'red.css': `.local { color: red; }\n`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
+
+    test('should drop six-digit escaped-@ statements', async () => {
+      const css = await processEntry({
+        'entry.css':
+          String.raw`@import url("green.css");` +
+          '\n' +
+          String.raw`\000040import url("red.css");` +
+          '\n',
+        'green.css': `.local { color: green; }\n`,
+        'red.css': `.local { color: red; }\n`,
+      });
+      assert.match(css, /color:\s*green/);
+      assert.doesNotMatch(css, /color:\s*red/);
+    });
   });
 });

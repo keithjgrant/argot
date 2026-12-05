@@ -4,6 +4,7 @@ import reporter from 'postcss-reporter';
 import cssnano from 'cssnano';
 import stylelint from 'stylelint';
 import atImport from './atImport.ts';
+import { argotCssParser } from './parseStylesheet.ts';
 import { print } from '../cli/print.ts';
 import { ANSI_GREEN } from '../cli/ansiColors.ts';
 import defaultLintConfig from './stylelintDefault.ts';
@@ -69,7 +70,7 @@ async function runPipeline(
 ) {
   return postcss(
     buildPipelinePlugins(config.processor?.lintConfig, minify),
-  ).process(css, { from, to });
+  ).process(css, { from, to, parser: argotCssParser });
 }
 
 function buildPipelinePlugins(

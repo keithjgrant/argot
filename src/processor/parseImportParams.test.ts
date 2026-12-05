@@ -193,4 +193,35 @@ describe('parseImportParams', () => {
       null,
     );
   });
+
+  describe('escape sequences', () => {
+    test('should decode hex escape in url function name', () => {
+      // \75 → u, trailing space ends the escape → url("…")
+      assert.deepEqual(parseImportParams(String.raw`\75 rl("local.css")`), {
+        uri: 'local.css',
+      });
+    });
+
+    test('should decode hex escape inside a path', () => {
+      // \65 + whitespace → e
+      assert.deepEqual(parseImportParams(String.raw`url("./gr\65 en.css")`), {
+        uri: './green.css',
+      });
+    });
+
+    test('should treat backslash-newline as line continuation in paths', () => {
+      assert.deepEqual(
+        parseImportParams(String.raw`url("./\
+green\
+.css")`),
+        { uri: './green.css' },
+      );
+    });
+
+    test('should decode escaped characters in quoted paths', () => {
+      assert.deepEqual(parseImportParams(String.raw`'./gr\65 en.css'`), {
+        uri: './green.css',
+      });
+    });
+  });
 });
