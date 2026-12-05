@@ -39,16 +39,18 @@ Import-chain stack only — not the same as path dedupe.
 
 ### Case sensitivity (`001-core-features/case-sensitivity`, 2)
 
-**Theme:** At-rule / path casing.
+At-rule / path casing.
 
 ### Duplicates (`001-core-features/duplicates`, 2)
 
-**Theme:** Same resource imported more than once.
+Same resource imported more than once.
 
 Browsers re-apply; Argot **dedupes** by resolved path. Was initially a product
 choice, but worth reconsidering: keep dedupe (document + suite may stay red) or
 match browsers. Also revisit layer interaction (first import wins; later
 `layer(…)` drop).
+
+### At-scope leftovers (`002-sub-features/005-at-scope`, 3)
 
 ## Intentional / deprioritize
 
@@ -107,8 +109,6 @@ media wrapping tests.
 **Theme:** Layer order, anonymous layers, cycles, fragments under `layer()`.
 
 ### At-supports leftovers (`002-sub-features/004-at-supports`, 3)
-
-### At-scope leftovers (`002-sub-features/005-at-scope`, 3)
 
 ## Local test map
 

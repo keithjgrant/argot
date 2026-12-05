@@ -194,6 +194,10 @@ describe('parseImportParams', () => {
     );
   });
 
+  test('should reject scope() before path', () => {
+    assert.deepEqual(parseImportParams('scope(.card) "./base.css"'), null);
+  });
+
   describe('forwards-compat', () => {
     test('should reject unknown modifier functions', () => {
       assert.equal(parseImportParams('url(red.css) does-not-exist(foo)'), null);
