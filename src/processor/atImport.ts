@@ -72,8 +72,9 @@ async function processImport(
   importedFiles: Set<string>,
   result: Result,
 ): Promise<void> {
-  // Block form (`@import "x" {}`) is invalid — drop like browsers.
+  // Block form (`@import "x" {}`) is invalid — ignore
   if (atRule.nodes) {
+    atRule.warn(result, `Dropping invalid block form import: ${atRule.params}`);
     atRule.remove();
     return;
   }

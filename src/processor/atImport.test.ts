@@ -504,10 +504,8 @@ describe('at-import', () => {
     });
 
     test('should warn when dropping unknown import', async () => {
-      // Browsers ignore failed loads so later imports still apply.
       const { entry } = await writeTree({
-        'entry.css': `@import './missing.css';
-@import './local.css';
+        'entry.css': `@import './local.css';
 `,
         'local.css': `.local { color: green; }
 `,
@@ -522,6 +520,26 @@ describe('at-import', () => {
         result
           .warnings()
           .some((w) => /Dropping unknown\/unsupported import/.test(w.text)),
+      );
+    });
+
+    test('should warn when dropping block-form import', async () => {
+      const { entry } = await writeTree({
+        'entry.css': `@import './local.css';
+`,
+        'local.css': `.local { color: green; }
+`,
+      });
+
+      const result = await postcss([atImport()]).process(
+        `@import url('./local.css') { color: blue }`,
+        { from: entry, parser: argotCssParser },
+      );
+      assert.equal(result.css, '');
+      assert.ok(
+        result
+          .warnings()
+          .some((w) => /Dropping invalid block form import/.test(w.text)),
       );
     });
   });
