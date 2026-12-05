@@ -100,6 +100,11 @@ describe('packed package', () => {
       assert.ok(files.includes('dist/palette/index.d.ts'));
     });
 
+    test('should include compiled processor entrypoint', () => {
+      assert.ok(files.includes('dist/processor/index.js'));
+      assert.ok(files.includes('dist/processor/index.d.ts'));
+    });
+
     test('should include tokens, templates, and load-tokens', () => {
       assert.ok(files.includes('dist/semantics/load-tokens.js'));
       assert.ok(files.includes('tokens/color-text.json'));
@@ -138,6 +143,8 @@ import {
 import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
 import { colorContrast } from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
+import { processStylesheet } from 'argot-css/processor';
+import path from 'node:path';
 const definition = {
   version: 1,
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
@@ -164,6 +171,11 @@ assert.equal(
   \`stylelint reported errors: \${JSON.stringify(lint.results[0]?.warnings ?? [], null, 2)}\`,
 );
 assert.equal(config.plugins[0].ruleName, 'argot/color-contrast');
+const input = path.join(process.cwd(), 'processor-input.css');
+const output = path.join(process.cwd(), 'processor-output.css');
+fs.writeFileSync(input, 'a { color: red; }\\n');
+await processStylesheet(input, output, { processor: { minify: false } });
+assert.match(fs.readFileSync(output, 'utf8'), /color:\\s*red/);
 `,
       );
       execFileSync(

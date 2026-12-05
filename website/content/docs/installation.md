@@ -73,6 +73,7 @@ There is **no root** `argot-css` JavaScript entrypoint. Import named subpaths:
 | `argot-css/palette`                          | Browser-safe palette generation      |
 | `argot-css/palette/node`                     | Load/write palette files (Node)      |
 | `argot-css/semantics`                        | Semantic CSS template helpers (Node) |
+| `argot-css/processor`                        | Programmatic CSS processor (Node)    |
 | `argot-css/stylelint`                        | Named Stylelint rule exports         |
 | `argot-css/stylelint/config`                 | Shareable Stylelint config           |
 | `argot-css/tokens/*`                         | Packaged token JSON                  |
