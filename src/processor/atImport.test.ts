@@ -336,41 +336,18 @@ describe('at-import', () => {
     assert.doesNotMatch(css, /@import\b/);
   });
 
-  test('should update relative paths to match root', async () => {
+  test.skip('should handle mixed importables', async () => {
     const css = await processEntry({
-      'entry.css': `@import './modules/tile.css';
+      'entry.css': `@import url("./red.css");
+@import url(http://localhost:8080/green.css);
 `,
-      'modules/tile.css': `.tile { background-image: url('./images/bg.png'); }
-`,
-    });
-
-    assert.match(
-      css,
-      /background-image:\s*url\('\.\/modules\/images\/bg\.png'\)/,
-    );
-    assert.doesNotMatch(css, /@import\b/);
-
-    const css2 = await processEntry({
-      'entry.css': `@import './modules/tile.css';
-`,
-      'modules/tile.css': `.tile { background-image: url('../bg.png'); }
+      'red.css': `.box { background-color: red; }
 `,
     });
 
-    assert.match(css2, /background-image:\s*url\('bg\.png'\)/);
-    assert.doesNotMatch(css2, /@import\b/);
-
-    const css3 = await processEntry({
-      'entry.css': `@import 'modules/a.css';
-`,
-      'modules/a.css': `@import '../b.css';
-`,
-      'b.css': `.tile { background-image: url('bg.png'); }
-`,
-    });
-
-    assert.match(css3, /background-image:\s*url\('bg\.png'\)/);
-    assert.doesNotMatch(css3, /@import\b/);
+    console.log(css);
+    assert.match(css, /@import\s+'https:\/\/example\.com\/styles\.css'/);
+    assert.match(css, /\.local\s*\{\s*display:\s*block/);
   });
 
   describe('escape sequences', () => {
@@ -578,6 +555,67 @@ describe('at-import', () => {
           .warnings()
           .some((w) => /Dropping invalid block form import/.test(w.text)),
       );
+    });
+  });
+
+  describe('relative paths', () => {
+    test('should update to match root', async () => {
+      const css = await processEntry({
+        'entry.css': `@import './modules/tile.css';
+`,
+        'modules/tile.css': `.tile { background-image: url('./images/bg.png'); }
+`,
+      });
+
+      assert.match(
+        css,
+        /background-image:\s*url\('\.\/modules\/images\/bg\.png'\)/,
+      );
+      assert.doesNotMatch(css, /@import\b/);
+
+      const css2 = await processEntry({
+        'entry.css': `@import './modules/tile.css';
+`,
+        'modules/tile.css': `.tile { background-image: url('../bg.png'); }
+`,
+      });
+
+      assert.match(css2, /background-image:\s*url\('bg\.png'\)/);
+      assert.doesNotMatch(css2, /@import\b/);
+
+      const css3 = await processEntry({
+        'entry.css': `@import 'modules/a.css';
+`,
+        'modules/a.css': `@import '../b.css';
+`,
+        'b.css': `.tile { background-image: url('bg.png'); }
+`,
+      });
+
+      assert.match(css3, /background-image:\s*url\('bg\.png'\)/);
+      assert.doesNotMatch(css3, /@import\b/);
+    });
+
+    test('should keep entry-relative url in @property initial-value', async () => {
+      const css = await processEntry({
+        'entry.css': `@import url("./styles/green.css");
+
+.box {
+	background-image: var(--background-image);
+}
+`,
+        'styles/green.css': `@property --background-image {
+	syntax: '<url>';
+	inherits: true;
+	initial-value: url(./styles/green.png);
+}
+`,
+        'styles/green.png': '',
+      });
+
+      assert.match(css, /initial-value:\s*url\(\.\/styles\/green\.png\)/);
+      assert.doesNotMatch(css, /styles\/styles/);
+      assert.doesNotMatch(css, /@import\b/);
     });
   });
 });

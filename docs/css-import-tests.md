@@ -52,6 +52,13 @@ match browsers. Also revisit layer interaction (first import wins; later
 
 ### At-scope leftovers (`002-sub-features/005-at-scope`, 3)
 
+### Subresource (`001-core-features/subresource`, 5)
+
+**Theme:** Rewrite `url(…)` inside inlined sheets relative to the importing file
+(and similar).
+
+Largest practical win for real stylesheets after core prelude fixes.
+
 ## Intentional / deprioritize
 
 | Category                        | Count | Notes                                                   |
@@ -82,13 +89,6 @@ condition edge cases).
 **Theme:** `#fragment` on import URLs (resolve / strip / identity for dedupe).
 
 Related: `002-sub-features/003-at-layer/url-fragments`.
-
-### Subresource (`001-core-features/subresource`, 5)
-
-**Theme:** Rewrite `url(…)` inside inlined sheets relative to the importing file
-(and similar).
-
-Largest practical win for real stylesheets after core prelude fixes.
 
 ### Mixed importables (`001-core-features/mixed-importables`, 1)
 

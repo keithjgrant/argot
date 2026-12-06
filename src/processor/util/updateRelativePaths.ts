@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import type { Root } from 'postcss';
 import {
@@ -22,10 +23,44 @@ export function updateRelativePaths(
     if (!decl.value.includes('url(') && !decl.value.includes('URL(')) {
       return;
     }
+    const inPropertyInitialValue =
+      decl.parent?.type === 'atrule' &&
+      decl.parent.name.toLowerCase() === 'property' &&
+      decl.prop === 'initial-value';
     decl.value = replaceUrlFunctions(decl.value, (match) =>
-      rewriteRelativeUri(match.uri, fromDir, toDir),
+      inPropertyInitialValue
+        ? rewritePropertyInitialValueUri(match.uri, fromDir, toDir)
+        : rewriteRelativeUri(match.uri, fromDir, toDir),
     );
   });
+}
+
+/**
+ * Typed `@property` `initial-value` URLs are not resolved at import time; when
+ * inlined they may already be written relative to the importing stylesheet.
+ */
+function rewritePropertyInitialValueUri(
+  uri: string,
+  fromDir: string,
+  toDir: string,
+): string {
+  if (!isRelativeFileUri(uri)) {
+    return uri;
+  }
+
+  const hashIdx = uri.indexOf('#');
+  const pathPart = hashIdx === -1 ? uri : uri.slice(0, hashIdx);
+  const fromResolved = path.resolve(fromDir, pathPart);
+  const entryResolved = path.resolve(toDir, pathPart);
+
+  if (
+    entryResolved !== fromResolved &&
+    fs.existsSync(entryResolved)
+  ) {
+    return uri;
+  }
+
+  return rewriteRelativeUri(uri, fromDir, toDir);
 }
 
 function rewriteRelativeUri(
