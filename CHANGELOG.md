@@ -1,4 +1,13 @@
+# 0.1.1
+
+Dec 6, 2026
+
+- add `processor` to JS exports
+- fix multiple edge-case bugs in @import
+
 # 0.1.0
+
+Dec 3, 2026
 
 - add support for project .argot.json config file
 - `argot scaffold` command
@@ -6,6 +15,8 @@
 - build website and flush out documentation
 
 # 0.0.1
+
+Nov 21, 2026
 
 - CSS processor with `@import` plugin
 - semantic token definitions
