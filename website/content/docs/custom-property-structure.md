@@ -80,8 +80,8 @@ tokens.
   --_card-padding: var(--space-md);
   --_card-radius: var(--border-radius-md);
 
-  padding: var(--card-padding);
-  border-radius: var(--card-radius);
+  padding: var(--_card-padding);
+  border-radius: var(--_card-radius);
   background: var(--bg-raised);
   color: var(--text-primary);
 }
