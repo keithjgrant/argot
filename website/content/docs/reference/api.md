@@ -46,6 +46,7 @@ declarations in the install for exact types.
 | `argot-css/palette`                          | Browser-safe | Validate definitions, generate scales, render CSS, parse CSS colors |
 | `argot-css/palette/node`                     | Node         | Load definition JSON; write palette CSS                             |
 | `argot-css/semantics`                        | Node         | Generate / write semantic templates                                 |
+| `argot-css/processor`                        | Node         | PostCSS pipeline: `@import`, Stylelint, minify, write output        |
 | `argot-css/stylelint`                        | Node         | Named Stylelint rule exports (e.g. `colorContrast`)                 |
 | `argot-css/stylelint/config`                 | Node         | Shareable Stylelint config                                          |
 | `argot-css/stylelint-default`                | Node         | Processor’s built-in Stylelint config object                        |
@@ -282,6 +283,32 @@ package exports.
 
 Vocabulary overview: [Semantic
 tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
+
+## `argot-css/processor`
+
+Node only. Same pipeline as the CLI when the first argument is a `.css` file:
+inline local `@import`s, run Stylelint, optionally minify, write the destination
+file. Paths must be absolute or resolved the same way your host would resolve
+them before calling.
+
+| Function                                                          | Role                                                                                                                                                  |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `processStylesheet(sourceFile, destFile, config?): Promise<void>` | Read `sourceFile`, run the pipeline, write `destFile`. Options live under `config.processor` (see [Configuration]({{ '/docs/reference/configuration/' | url }})). |
+
+```js
+import path from 'node:path';
+import { processStylesheet } from 'argot-css/processor';
+
+const root = process.cwd();
+await processStylesheet(
+  path.join(root, 'styles/main.css'),
+  path.join(root, 'dist/styles.css'),
+  { processor: { minify: true } },
+);
+```
+
+Processor behavior and import rules:
+[Processor]({{ '/docs/processor/' | url }}).
 
 ## Stylelint
 

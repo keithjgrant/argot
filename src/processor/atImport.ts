@@ -1,12 +1,21 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import postcss, { type AtRule, type PluginCreator, type Root } from 'postcss';
-import { parseImportParams, type ParsedImport } from './parseImportParams.ts';
+import postcss, {
+  type AtRule,
+  type PluginCreator,
+  type Result,
+  type Root,
+} from 'postcss';
+import {
+  parseImportParams,
+  type ParsedImport,
+} from './util/parseImportParams.ts';
+import { decodeCssEscapes } from './util/decodeCssEscapes.ts';
+import { parseStylesheet } from './parseStylesheet.ts';
+import { updateRelativePaths } from './util/updateRelativePaths.ts';
+import { isRemoteResourceUri } from './util/parseUtils.ts';
 
 export type ImportOptions = Record<string, never>;
-
-const REMOTE_URI = /^(?:[a-z]+:)?\/\//i;
-const DATA_URI = /^data:/i;
 
 const atImport: PluginCreator<ImportOptions | void> = () => ({
   postcssPlugin: 'argot-import',
@@ -19,8 +28,7 @@ const atImport: PluginCreator<ImportOptions | void> = () => ({
     }
 
     const resolvedFrom = path.resolve(fromFile);
-    const importedFiles = new Set<string>([resolvedFrom]);
-    await processRoot(root, resolvedFrom, [resolvedFrom], importedFiles);
+    await processRoot(root, resolvedFrom, [resolvedFrom], result);
   },
 });
 atImport.postcss = true;
@@ -29,11 +37,14 @@ async function processRoot(
   root: Root,
   fromFile: string,
   stack: string[],
-  importedFiles: Set<string>,
+  result: Result,
 ): Promise<void> {
   const imports: AtRule[] = [];
-  root.walkAtRules('import', (atRule) => {
-    imports.push(atRule);
+  // Walk all at-rules: PostCSS may split escaped names (`@i\mport` → name `i`).
+  root.walkAtRules((atRule) => {
+    if (isImportAtRule(atRule)) {
+      imports.push(atRule);
+    }
   });
 
   for (const atRule of imports) {
@@ -41,7 +52,7 @@ async function processRoot(
       // Skip if already detached from the tree
       continue;
     }
-    await processImport(atRule, fromFile, stack, importedFiles);
+    await processImport(atRule, fromFile, stack, result);
   }
 }
 
@@ -49,57 +60,118 @@ async function processImport(
   atRule: AtRule,
   fromFile: string,
   stack: string[],
-  importedFiles: Set<string>,
+  result: Result,
 ): Promise<void> {
-  const importParams = parseImportParams(atRule.params);
-  if (!importParams) {
-    throw atRule.error(
-      `Invalid @import parameters '${atRule.params}'. ` +
-        `Expected a local path or url(), optionally followed by layer, scope, supports, and media conditions.`,
-    );
-  }
-  if (isRemote(importParams.uri)) {
+  // Block form (`@import "x" {}`) is invalid — ignore
+  if (atRule.nodes) {
+    atRule.warn(result, `Dropping invalid block form import: ${atRule.params}`);
+    atRule.remove();
     return;
   }
 
-  const importFile = path.resolve(path.dirname(fromFile), importParams.uri);
+  const importParams = resolveImportParams(atRule);
+  // Unknown / invalid prelude: ignore the statement (forwards-compat).
+  if (!importParams) {
+    atRule.warn(
+      result,
+      `Dropping unknown/unsupported import: ${atRule.params}`,
+    );
+    atRule.remove();
+    return;
+  }
+  if (isRemoteResourceUri(importParams.uri)) {
+    // TODO: Warn if styles have been parsed/written that aren't permitted above
+    //       a native @import
+    return;
+  }
+
+  let importFile;
+  if (importParams.uri.startsWith('/')) {
+    importFile = path.resolve(
+      path.dirname(stack[0]),
+      importParams.uri.slice(1),
+    );
+  } else {
+    importFile = path.resolve(path.dirname(fromFile), importParams.uri);
+  }
 
   if (stack.includes(importFile)) {
+    // break import cycle and keep applying the rest of the sheet.
     const chain = [...stack, importFile]
       .map((file) => path.relative(process.cwd(), file) || file)
       .join(' -> ');
-    throw atRule.error(`Circular @import: ${chain}`);
-  }
-
-  if (importedFiles.has(importFile)) {
+    atRule.warn(result, `Circular @import dropped: ${chain}`);
     atRule.remove();
     return;
   }
 
   let css: string;
   try {
-    css = await fs.readFile(importFile, 'utf8');
+    css = await fs.readFile(sanitizeFilePath(importFile), 'utf8');
   } catch {
-    throw atRule.error(
+    // Browsers ignore failed loads and continue with later imports.
+    atRule.warn(
+      result,
       `Failed to find CSS file to import: ${importParams.uri}`,
-      {
-        word: importParams.uri,
-      },
+      { word: importParams.uri },
     );
+    atRule.remove();
+    return;
   }
 
-  importedFiles.add(importFile);
   stack.push(importFile);
 
   let childRoot: Root;
   try {
-    childRoot = postcss.parse(css, { from: importFile });
-    await processRoot(childRoot, importFile, stack, importedFiles);
+    childRoot = parseStylesheet(css, { from: importFile });
+    await processRoot(childRoot, importFile, stack, result);
   } finally {
     stack.pop();
   }
 
+  updateRelativePaths(
+    childRoot,
+    path.dirname(importFile),
+    path.dirname(fromFile),
+  );
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
+}
+
+/* trim hashes and query strings; resolve absolute paths to root dir
+ */
+function sanitizeFilePath(filepath: string) {
+  const trimmed = trimAfter(filepath, '#');
+  return trimAfter(trimmed, '?');
+}
+
+function trimAfter(path: string, delimiter: string) {
+  const i = path.indexOf(`.css${delimiter}`);
+  if (i === -1) {
+    return path;
+  }
+  return path.slice(0, i + 4);
+}
+
+function isImportAtRule(atRule: AtRule): boolean {
+  if (atRule.name.toLowerCase() === 'import') return true;
+  const decoded = decodeCssEscapes(`${atRule.name}${atRule.params}`);
+  return /^import(?=$|[\s("'])/i.test(decoded);
+}
+
+/**
+ * Resolve `@import` params, including when PostCSS splits an escaped at-keyword
+ * across `name` and `params` (e.g. `@i\mport url(…)` → name `i`, params `\mport…`).
+ */
+function resolveImportParams(atRule: AtRule): ParsedImport | null {
+  if (atRule.name.toLowerCase() === 'import') {
+    return parseImportParams(atRule.params);
+  }
+
+  // Reconstruct the at-keyword + prelude and decode escapes.
+  const decoded = decodeCssEscapes(`${atRule.name}${atRule.params}`);
+  const match = /^import(?=$|[\s("'])/i.exec(decoded);
+  if (!match) return null;
+  return parseImportParams(decoded.slice(match[0].length));
 }
 
 function replaceImportWithContents(
@@ -160,10 +232,6 @@ function replaceImportWithContents(
   // keep pretty formatting to lint rule isn't triggered by output
   appendNewline(atRule);
   atRule.replaceWith(contents);
-}
-
-function isRemote(uri: string): boolean {
-  return REMOTE_URI.test(uri) || DATA_URI.test(uri);
 }
 
 function prependNewline(nodes: Root['nodes'] | AtRule[]): void {
