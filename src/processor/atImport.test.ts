@@ -358,6 +358,29 @@ describe('at-import', () => {
     assert.match(css, /.box {\s*background-color: green; }/);
   });
 
+  // TODO
+  test.skip('should warn when native import appears after styles', async () => {
+    const { entry } = await writeTree({
+      'entry.css': `body { color: black; }
+@import './a.css';`,
+      'a.css': `@import url(http://example.com/styles.css)`,
+    });
+
+    const result = await postcss([atImport()]).process(
+      `body { color: black; }
+@import './a.css';`,
+      {
+        from: entry,
+        parser: argotCssParser,
+      },
+    );
+    assert.ok(
+      result
+        .warnings()
+        .some((w) => /Dropping unknown\/unsupported import/.test(w.text)),
+    );
+  });
+
   describe('escape sequences', () => {
     test('should inline when @import name uses a single-char escape', async () => {
       // PostCSS splits `@i\mport` into name `i` + params `\mport…`; we rejoin.
@@ -623,6 +646,17 @@ describe('at-import', () => {
 
       assert.match(css, /initial-value:\s*url\(\.\/styles\/green\.png\)/);
       assert.doesNotMatch(css, /styles\/styles/);
+      assert.doesNotMatch(css, /@import\b/);
+    });
+
+    test('should interpret leading slash as project root', async () => {
+      const css = await processEntry({
+        'entry.css': `@import './modules/a.css';`,
+        'modules/a.css': `@import url('/b.css');`,
+        'b.css': `.foo { color: green; }`,
+      });
+
+      assert.match(css, /color: green/);
       assert.doesNotMatch(css, /@import\b/);
     });
   });

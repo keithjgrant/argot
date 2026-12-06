@@ -80,10 +80,20 @@ async function processImport(
     return;
   }
   if (isRemoteResourceUri(importParams.uri)) {
+    // TODO: Warn if styles have been parsed/written that aren't permitted above
+    //       a native @import
     return;
   }
 
-  const importFile = path.resolve(path.dirname(fromFile), importParams.uri);
+  let importFile;
+  if (importParams.uri.startsWith('/')) {
+    importFile = path.resolve(
+      path.dirname(stack[0]),
+      importParams.uri.slice(1),
+    );
+  } else {
+    importFile = path.resolve(path.dirname(fromFile), importParams.uri);
+  }
 
   if (stack.includes(importFile)) {
     // break import cycle and keep applying the rest of the sheet.
@@ -97,7 +107,7 @@ async function processImport(
 
   let css: string;
   try {
-    css = await fs.readFile(trimHash(importFile), 'utf8');
+    css = await fs.readFile(sanitizeFilePath(importFile), 'utf8');
   } catch {
     // Browsers ignore failed loads and continue with later imports.
     atRule.warn(
@@ -127,12 +137,19 @@ async function processImport(
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
 }
 
-function trimHash(filepath: string) {
-  const i = filepath.indexOf('.css#');
+/* trim hashes and query strings; resolve absolute paths to root dir
+ */
+function sanitizeFilePath(filepath: string) {
+  const trimmed = trimAfter(filepath, '#');
+  return trimAfter(trimmed, '?');
+}
+
+function trimAfter(path: string, delimiter: string) {
+  const i = path.indexOf(`.css${delimiter}`);
   if (i === -1) {
-    return filepath;
+    return path;
   }
-  return filepath.slice(0, i + 4);
+  return path.slice(0, i + 4);
 }
 
 function isImportAtRule(atRule: AtRule): boolean {
