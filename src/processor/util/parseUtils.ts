@@ -12,9 +12,7 @@ export type MatchedUrlFunction = {
  * - quoted: `url("x")` / `url('x')` — nothing but whitespace between close quote and `)`
  * - unquoted: `url(x)` — path until `)`
  */
-export function matchUrlFunction(
-  input: string,
-): MatchedUrlFunction | null {
+export function matchUrlFunction(input: string): MatchedUrlFunction | null {
   if (!input.toLowerCase().startsWith('url(')) return null;
 
   let i = 4; // after `url(`
