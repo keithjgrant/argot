@@ -97,7 +97,7 @@ async function processImport(
 
   let css: string;
   try {
-    css = await fs.readFile(importFile, 'utf8');
+    css = await fs.readFile(trimHash(importFile), 'utf8');
   } catch {
     // Browsers ignore failed loads and continue with later imports.
     atRule.warn(
@@ -125,6 +125,14 @@ async function processImport(
     path.dirname(fromFile),
   );
   replaceImportWithContents(atRule, childRoot.nodes, importParams);
+}
+
+function trimHash(filepath: string) {
+  const i = filepath.indexOf('.css#');
+  if (i === -1) {
+    return filepath;
+  }
+  return filepath.slice(0, i + 4);
 }
 
 function isImportAtRule(atRule: AtRule): boolean {

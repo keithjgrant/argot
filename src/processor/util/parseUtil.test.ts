@@ -56,6 +56,22 @@ describe('parseUtils', () => {
       const match = matchUrlFunction('url("tile.css" url-mod)');
       assert.equal(match, null);
     });
+
+    test('should match url with hash', () => {
+      const match = matchUrlFunction('url("tile.css#foo")');
+      assert.deepEqual(match, {
+        uri: 'tile.css#foo',
+        rest: '',
+        quote: '"',
+      });
+
+      const match2 = matchUrlFunction("url('tile.css#foo')");
+      assert.deepEqual(match2, {
+        uri: 'tile.css#foo',
+        rest: '',
+        quote: "'",
+      });
+    });
   });
 
   describe('formatUrlFunction', () => {

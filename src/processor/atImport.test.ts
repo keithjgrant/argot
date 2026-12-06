@@ -336,18 +336,26 @@ describe('at-import', () => {
     assert.doesNotMatch(css, /@import\b/);
   });
 
-  test.skip('should handle mixed importables', async () => {
+  test('should handle url fragments', async () => {
     const css = await processEntry({
-      'entry.css': `@import url("./red.css");
-@import url(http://localhost:8080/green.css);
-`,
-      'red.css': `.box { background-color: red; }
-`,
+      'entry.css': `@import url("./a.css#foo");`,
+      'a.css': `.box { background-color: green; }`,
     });
 
-    console.log(css);
-    assert.match(css, /@import\s+'https:\/\/example\.com\/styles\.css'/);
-    assert.match(css, /\.local\s*\{\s*display:\s*block/);
+    assert.equal(css, `.box { background-color: green; }\n`);
+  });
+
+  test('should handle mixed url fragments', async () => {
+    const css = await processEntry({
+      'entry.css': `@import url("./b.css");
+@import url("./a.css#1");
+`,
+      'a.css': `.box { background-color: green; }`,
+      'b.css': `.box { background-color: red; }`,
+    });
+
+    assert.match(css, /.box {\s*background-color: red; }/);
+    assert.match(css, /.box {\s*background-color: green; }/);
   });
 
   describe('escape sequences', () => {

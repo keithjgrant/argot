@@ -1,10 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Root } from 'postcss';
-import {
-  isRelativeFileUri,
-  replaceUrlFunctions,
-} from './parseUtils.ts';
+import { isRelativeFileUri, replaceUrlFunctions } from './parseUtils.ts';
 
 /**
  * Rewrite relative `url(…)` values in `root` so they resolve from `toDir` instead
@@ -53,10 +50,7 @@ function rewritePropertyInitialValueUri(
   const fromResolved = path.resolve(fromDir, pathPart);
   const entryResolved = path.resolve(toDir, pathPart);
 
-  if (
-    entryResolved !== fromResolved &&
-    fs.existsSync(entryResolved)
-  ) {
+  if (entryResolved !== fromResolved && fs.existsSync(entryResolved)) {
     return uri;
   }
 
