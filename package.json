@@ -93,7 +93,7 @@
   },
   "dependencies": {
     "colorjs.io": "0.7.1",
-    "cssnano": "^9.9.0",
+    "cssnano": "^10.0.1",
     "postcss": "^8.5.33",
     "postcss-reporter": "^7.1.0",
     "search-closest": "^3.1.0",
