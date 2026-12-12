@@ -1,0 +1,18 @@
+.palette-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+
+  & > div {
+    height: 25px;
+    width: 25px;
+    background-color: var(--_c);
+    font-size: var(--font-size-sm);
+    color: #222;
+    text-align: center;
+
+    &:nth-child(n + 9) {
+      color: #eee;
+    }
+  }
+}

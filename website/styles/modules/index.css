@@ -13,6 +13,7 @@
 @import 'token-nav.css';
 @import 'theme-switcher.css';
 @import 'alert.css';
+@import 'demos.css';
 
 .ai-gen {
   font-size: var(--font-size-xs);
