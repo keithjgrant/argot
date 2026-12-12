@@ -90,7 +90,7 @@ tokens.
 ## How the tiers relate
 
 Values from primitive properties are used to build out semantic properties.
-Values from either may be used to build out model properties.
+Values from either may be used to build out module properties.
 
 ```text
 primitives  →  semantics  →  modules
@@ -117,8 +117,8 @@ values add support for charts, icon colors, and other design needs.
 
 You can process any CSS with Argot and ignore this model. You can adopt the
 semantic names without the palette engine. You can generate a palette without
-using the semantic template. The tiers are a shared language when you want one,
-not a requirement to use the toolset.
+using the semantic template. The tiers are a recommendation, but not a
+requirement to use the toolset.
 
 Argot's Stylelint rules are the only place where this approach is expected. They
 are primarily designed to help apply this consistently.
