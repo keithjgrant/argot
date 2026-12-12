@@ -4,11 +4,12 @@ title: Installation
 description:
   Requirements, install options, package scripts, and library entrypoints.
 permalink: /docs/installation/
+humanReviewed: true
 ---
 
 # Installation
 
-For a first-hour walkthrough (process CSS, tokens, optional palette), start at
+For a quick walkthrough (process CSS, tokens, optional palette), start at
 [Getting started]({{ '/docs/getting-started/' | url }}). This page covers how
 Argot is installed and imported.
 
@@ -27,46 +28,44 @@ Project dependency:
 npm install argot-css
 ```
 
-One-off without adding a dependency:
+Using one-off commands without installing the dependency:
 
 ```bash
 npx argot-css <command>
 ```
 
-The binary name is `argot`. With a local install, prefer npm scripts or
-`npx argot` so the project’s binary is used.
+Once installed, the binary name is `argot`. Even after installation, you may
+prefer to use `npx` to run one-time commands (e.g. `npx argot scaffold`).
 
 ## npm scripts
+
+Add the Argot generator to your `package.json`.
 
 ```json
 {
   "scripts": {
-    "css": "argot styles/index.css dist/styles.css",
-    "tokens": "argot semantics ./styles/vars-semantic.css",
-    "palette": "argot palette ./palette.json ./styles/vars-primitive.css"
+    "argot": "argot styles/index.css dist/styles.css"
   }
 }
 ```
 
-Command details: [Getting started]({{ '/docs/getting-started/' | url }}), [CLI
-reference]({{ '/docs/reference/' | url }}).
+Then run `npm run argot` any time you need to run the processor.
+
+[CLI reference]({{ '/docs/reference/' | url }}).
 
 ## Optional Stylelint config
 
-```js
-// stylelint.config.js
-export default {
-  extends: ['argot-css/stylelint/config'],
-};
-```
+The processor runs with a minimal default config when you omit `--lint-config`.
+You may instead provide your own via `--lint-config` CLI parameter or by setting
+the `processor.lintConfig` key in your [Argot config
+file]({{ '/docs/reference/configuration' | url}}).
 
-Requires Stylelint as a peer when you lint outside the processor. The processor
-ships a default config (recommended rules plus `argot/color-contrast`) when you
-omit `--lint-config`. See [Linting]({{ '/docs/processor/linting/' | url }}).
+See [Linting]({{ '/docs/processor/linting/' | url }}).
 
 ## Library imports
 
-There is **no root** `argot-css` JavaScript entrypoint. Import named subpaths:
+There is **no root** `argot-css` JavaScript entrypoint. If you wish to use the
+Argot API programatticaly, import from these named subpaths:
 
 | Subpath                                      | Role                                 |
 | -------------------------------------------- | ------------------------------------ |
@@ -81,15 +80,3 @@ There is **no root** `argot-css` JavaScript entrypoint. Import named subpaths:
 | `argot-css/templates/semantics-extended.css` | Static core + extended template      |
 
 Full signatures: [JavaScript API]({{ '/docs/reference/api/' | url }}).
-
-## From a source checkout
-
-```bash
-npm run cli -- help
-npm run cli -- semantics ./out.css
-cp scripts/fixtures/argot.json .argot.json
-npm run cli -- palette ./out.css
-```
-
-`npm run cli` runs the TypeScript CLI without a prior `dist/` build. The
-published `bin/argot.js` expects a built `dist/`.

@@ -5,18 +5,19 @@ description:
   Starter CSS tree—layers, reset, base, primitives, semantics, and modules you
   own.
 permalink: /docs/scaffold/
+humanReviewed: true
 ---
 
 # Scaffold
 
-The scaffold drops a **small, layered CSS project** into your repo: an entry
-stylesheet, reset, base styles, hooks for primitives and semantics, and a place
-for modules. After write, those files are ordinary project source—edit them,
-commit them, and build them with the [processor]({{ '/docs/processor/' | url }})
-(or any other tool you prefer).
+The scaffold produces a small CSS project template: an entry stylesheet, CSS
+reset, hooks for primitives and semantics, and placeholders for base styles and
+modules. After scaffolding, those files are ordinary project source: do with
+them as you see fit. Modify them in any way you wish, and build them with the
+[processor]({{ '/docs/processor/' | url }}) (or any other tool you prefer).
 
 Scaffold is independent of the processor. You can adopt the tree without Argot’s
-build step, or process CSS that never came from a scaffold.
+processor, or process CSS that did not come from a scaffold.
 
 ## Command
 
@@ -25,14 +26,17 @@ argot scaffold [--directory=path/to/directory]
 ```
 
 Default target `./styles` (or a path you pass). The command refuses to overwrite
-existing project files unless you pass an explicit force flag; prefer a dry-run
-first when unsure. See [CLI reference]({{ '/docs/reference/' | url }}) for
-flags, and [Architecture]({{ '/docs/scaffold/architecture/' | url }}) for the
-file map (aligned with packaged `templates/` and this site’s `website/styles/`).
+existing project files unless you pass an explicit `--force` flag. You can also
+run with `--dry-run` to see a list of files it would produce and verify no files
+already exist there.
+
+You can specify the
+[target scaffold directory](http://localhost:8080/docs/reference/#scaffold-directory)
+either via CLI flag or Argot configuration file.
 
 ## What you get
 
-A typical layout (names may match `styles/` in the app):
+A typical layout (shown here in the default `styles/` target directory):
 
 ```text
 styles/
@@ -46,39 +50,12 @@ styles/
     index.css         # empty starter to @import each module partial
 ```
 
-This documentation site’s `website/styles/` follows the same pattern and is a
-live example of the architecture.
-
-## Ownership
-
-| Kind of file                             | Who owns it after scaffold                                                                                |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Entrypoint, reset, base, layout, modules | **You** — edit freely; scaffold does not reclaim them                                                     |
-| Semantic mappings (`vars-semantic.css`)  | **You** — fill and maintain values; regenerate only when you choose a fresh template                      |
-| Primitive palette CSS                    | **Generator-owned** when produced by `argot palette` — regenerate from the JSON definition with `--force` |
-| Build output (`dist/…`)                  | **Processor** — never confuses source with output                                                         |
-
-Rules of thumb:
-
-- **Generation is never an implicit build step.** Processing CSS does not run
-  scaffold, palette, or semantics generation.
-- **Regeneration is explicit.** Palette and semantic rewrites need `--force`
-  (and support `--dry-run`). Prefer filling semantic values by hand after the
-  first template write.
-- **Destructive replacement of consumer-owned source is refused by default** on
-  scaffold init.
-
-## Compose the pieces
-
-You do not have to take the whole tree:
-
-1. **Scaffold only** — get layers and file habits; assign token values yourself.
-2. **Semantics only** — `argot semantics` without a full scaffold (see [Semantic
-   tokens]({{ '/docs/scaffold/semantic-tokens/' | url }})).
-3. **Palette only** — `argot palette` into any primitives file (see [Palette
-   generator]({{ '/docs/scaffold/palette-generator/' | url }})).
-4. **Full path** — scaffold → palette → fill semantics →
-   `argot styles/styles.css dist/styles.css`.
+`vars-primitive.css` is written using Argot's [Palette
+generator]({{ '/docs/scaffold/palette-generator/' | url}}) and
+`vars-semantic.css` is generated using Argot's [semantic
+tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}). `base.css`,
+`layout.css`, and `modules/index.css` are empty placeholder files for you to
+start building your project.
 
 ## Next
 
