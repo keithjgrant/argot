@@ -18,12 +18,15 @@ workflow context and phasing live in
   - optionally fill in key bg & text colors from one of palette colors — light
     mode, dark mode, or both using `light-dark()`
 - write full scaffold
-- write a static palette-demo.html page?
+- upon `init` completion, write a static demo.html page showcasing color
+  palettes & semantic color combinations
 
 ## Possible commands
 
 - `argot init` — full initialization (items above); primary interactive entry
 - `argot palette --add` — add a single palette seed color, update config + regen
+- `argot palette --remove` — remove a single palette seed color, update config +
+  regen
 - keep existing non-interactive `scaffold` / `palette` / `semantics` for CI and
   power users
 
@@ -34,10 +37,11 @@ workflow context and phasing live in
 Worth deciding (or confirming) before coding prompts. Several already lean one
 way in [scaffold-workflow.md](./scaffold-workflow.md).
 
-1. **One orchestrator** — Prefer `argot init` as the interactive path; do not
-   also ship a second long-lived “interactive scaffold” command. Subcommands
-   stay flag-driven and non-interactive.
-2. **TTY gate** — Interactive prompts only when stdin is a TTY
+1. **One orchestrator (decided)** — Prefer `argot init` as the interactive path;
+   do not also ship a second long-lived “interactive scaffold” command.
+   Subcommands stay flag-driven and non-interactive; they may be sunset
+   following this feature (TBD after this feature is complete).
+2. **TTY gate (decided)** — Interactive prompts only when stdin is a TTY
    (`process.stdin.isTTY`). A TTY (“teletype”) means a real interactive terminal
    session — someone typed the command in a shell. **Not** a TTY: CI pipelines,
    `argot init < answers.txt`, piped stdin, some IDE task runners, or scripts
@@ -45,41 +49,51 @@ way in [scaffold-workflow.md](./scaffold-workflow.md).
    flags and never hang waiting for a keypress. Normal local use of
    `npx argot init` in Terminal / iTerm / VS Code integrated terminal **is** a
    TTY — you do not need users to think about this.
-3. **Resume by inference** — Re-running `init` should detect existing config /
-   files and only offer gaps. Do **not** store wizard `currentStep` in committed
-   config (decided in scaffold-workflow).
+3. **Resume by inference (decided)** — Re-running `init` should detect existing
+   config / files and offer to fill in gaps. Do **not** store wizard
+   `currentStep` in committed config (decided in scaffold-workflow).
 4. **Config write target (decided)** — Prefer `package.json#argot` when that
    config already exists. If neither `package.json#argot` nor `.argot.json`
    exists, create `.argot.json`. If both exist, mutate `package.json`.
-5. **Defaults must be one Enter away** — Mirror `npm init`: every prompt has a
-   default; “Use recommended setup?” skips path/curve/token-set questions but
-   **still prompts for palette seeds** (skip with one choice if colors can
-   wait).
-6. **Overwrite rules** — Match today’s refuse-without-`--force` for user-owned
-   files; generator-owned `vars-primitive.css` may auto-overwrite on palette
-   mutate (open question in scaffold-workflow).
+5. **Defaults must be one Enter away (decided)** — Mirror `npm init`: every
+   prompt has a default; “Use recommended setup?” skips path/curve/token-set
+   questions but **still prompts for palette seeds** (skip with one choice if
+   colors can wait).
+6. **Overwrite rules (decided)** — Match today’s refuse-without-`--force` for
+   user-owned files; generator-owned `vars-primitive.css` may auto-overwrite on
+   palette mutate. Existing CLI commands will remain unchanged.
 7. **No default gray (decided)** — Do not invent a stock `gray` seed. Config may
-   ship with empty `seedColors`. After the user adds their first 1–2 seeds,
-   optionally offer to **derive a neutral** (near-zero but not exactly-zero
-   chroma, hue informed by those seeds) as an extra seed (e.g. `gray` /
-   `neutral`). That offer is never shown before a real seed exists.
+   ship with empty `seedColors`. After the user adds their first seed (and it
+   has a chroma >= 0.03), optionally offer to **derive a neutral** (hue informed
+   by the seed, chroma of 0.007) as an extra seed (e.g. `gray`). If chosen, list
+   the gray _first_ in the seed list. That offer is never shown before a real
+   seed exists or if a seed already exists with chroma below 0.03.
 8. **Semantics populate (decided)** — Filling `--bg-*` / `--text-*` from a scale
    is new. Only **offer** writing semantic color values when at least one seed
    color is defined; skip the prompt entirely otherwise. Guarded when offered
    (empty slots only; `--force` to replace). Prefill scale choices are the
-   user’s seeds (including a derived neutral if they accepted one).
-9. **Processor paths** — Offer to set `processor.source` / `destination` (and
-   optionally print a suggested `package.json` script). Do not auto-edit
-   `package.json` scripts unless the user opts in.
-10. **Advanced palette options** — Curves / format belong behind “Customize
-    palette generation?” (skip by default). Keep the happy path seed-focused.
-11. **Browser picker** — Defer. For v1, link Theme Machine + paste hex/oklch;
-    local browser round-trip can come later.
-12. **Dependency** — `@inquirer/prompts` fits (select, confirm, input,
-    checkbox). Keep the dep optional or only loaded on the interactive path so
-    the processor/CI path stays lean if that matters.
+   user’s seeds (including a derived neutral if they accepted one). Values to
+   fill:
+   - bg-main, bg-inset, bg-raised, bg-inverse
+   - text-primary, text-secondary, text-subtle, text-inverse
+   - border-color, border-color-subtle
+9. **Processor paths (decided)** — Offer to set `processor.source` /
+   `destination` (and optionally print a suggested `package.json` script). Do
+   not auto-edit `package.json` scripts.
+10. **Advanced palette options (decided)** — Curves / format belong behind
+    “Customize palette generation?” (skip by default). Keep the happy path
+    seed-focused.
+11. **Browser picker (decided)** — Defer. For v1, link Theme Machine + paste
+    hex/oklch; local browser round-trip can come later.
+12. **Dependencies (decided)** — `@inquirer/prompts` fits (select, confirm,
+    input, checkbox). Keep the dep optional or only loaded on the interactive
+    path so the processor/CI path stays lean if that matters. Use `chalk` for
+    terminal colors.
 13. **Bare `argot` command (decided)** — runs processor, not `init` interactive
     command.
+14. **Color names (decided)** — user-provided names for seed colors are always
+    optional. Use `generateName()` (src/palette/generateName.ts) to derive names
+    when needed.
 
 ---
 
@@ -136,12 +150,17 @@ Flow: entry → §2 → §3 prefill only if seeds →
 ? Styles directory: (styles)
 ```
 
-Config write target (no prompt unless both exist and we want to warn):
+Config write target priority (no prompt unless multiple exist and we want to
+warn):
 
-- `package.json#argot` present → write there
-- else `.argot.json` present → write there
-- else neither → create `.argot.json`
-- both present → prefer `package.json` (optional confirm/warn)
+- `package.json#argot`
+- `.argot.json` (default if none are present)
+- `argot.json`
+- `.argotrc.json`
+- `argot.config.json`
+
+- else none exist → create `.argot.json`
+- multiple present → prefer highest priority
 
 Optional advanced (confirm to expand):
 
@@ -161,25 +180,25 @@ Optional advanced (confirm to expand):
       Skip for now (empty seedColors; regenerate later)
 ```
 
-If **Add seeds now** — loop (npm-init “add another?” pattern):
+If **Add seeds now** — loop (npm-init “add another?” pattern) — default color
+name derived from `generateName()`:
 
 ```text
-? Seed name: (brand)
 ? Seed color (hex, oklch, …): (#009366)
-  ✓ Will add brand → #009366
+? Seed name: ({name})
+  ✓ Will add {name} → #009366
 
 ? Add another seed? (y/N)
 ```
 
-After the **first** seed (and again after a second, if useful):
+After the **first** seed:
 
 ```text
-? Generate a neutral scale from your seed(s)?
-  (near-zero chroma, hue tipped by brand — not a stock gray) (Y/n)
+? Generate a neutral scale from your seed?
+  (0.007 chroma, hue derived from first seed) (Y/n)
   ? Name for neutral seed: (gray)
 ```
 
-Exact derivation (blend of 1 vs 2 seeds, chroma floor) TBD at implement time.
 Skip this prompt entirely when `seedColors` is still empty.
 
 List current seeds after each change; allow:
@@ -254,7 +273,7 @@ On proceed:
 4. Write semantics template (+ populate if chosen)
 5. Print [Exit](#exit)
 
-If any path would overwrite without force:
+If any path (other than config) would overwrite without force:
 
 ```text
 ? styles/vars-semantic.css already exists
@@ -293,7 +312,7 @@ operations so behavior stays testable without prompts.
 For the iteration loop outside `init`:
 
 ```text
-$ npx argot palette add
+$ npx argot palette --add
 ? Seed name: (brand)
 ? Seed color: (#009366)
 Wrote .argot.json (seedColors)
@@ -320,7 +339,7 @@ Next:
   1. Add a build script, e.g.
        "build:css": "argot styles/index.css dist/styles.css"
   2. Tweak seeds anytime:
-       npx argot palette add <name> <color>
+       npx argot palette --add <name> <color>
   3. Hand-tune styles/vars-semantic.css
        (docs: /docs/tokens/)
 ```
@@ -345,7 +364,8 @@ Do not suggest `package.json` scripts for scaffold / palette / semantics.
 
 ## Suggested build order (for this surface)
 
-1. Config path resolve + write; `palette add` / `remove` (unblocks iteration)
+1. Config path resolve + write; `palette --add` / `--remove` (unblocks
+   iteration)
 2. `argot init` happy path (recommended defaults → write)
 3. Customize branch + gap menu
 4. Semantics prefill (guarded)

@@ -35,7 +35,7 @@
       },
       "md": {
         "$type": "dimension",
-        "$value": "",
+        "$value": "1rem",
         "$description": "Default body text size.",
         "tier": "core"
       },

@@ -1,5 +1,6 @@
 const USAGE = `Usage:
   argot [sourceFile.css] [destFile.css]   Process CSS
+  argot init                              Interactive project setup (TTY only)
   argot scaffold [--directory "./path/to/directory"] [--force] [--dry-run]
                                           Write new project CSS scaffold
   argot semantics [path] [--extended] [--force] [--dry-run]

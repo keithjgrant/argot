@@ -92,6 +92,8 @@
     "website:format:check": "prettier --check website --ignore-unknown"
   },
   "dependencies": {
+    "@inquirer/prompts": "^10.0.0",
+    "chalk": "^6.0.1",
     "colorjs.io": "0.7.1",
     "cssnano": "^9.9.0",
     "postcss": "^8.5.33",

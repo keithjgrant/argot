@@ -28,6 +28,8 @@ const LINKED_DEPENDENCIES = [
   'postcss-reporter',
   'cssnano',
   'search-closest',
+  '@inquirer/prompts',
+  'chalk',
 ];
 
 // link a dependency into node_modules so imports resolve while running from dist
