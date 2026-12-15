@@ -180,6 +180,83 @@ describe('Palette CLI', () => {
     });
   });
 
+  describe('--add', () => {
+    test('should generate a seed name when only a color is provided', (t) => {
+      const cwd = withArgotConfig(t);
+      const created = invoke(cwd, '--add', '#339966');
+      assert.equal(created.status, 0, created.stderr);
+      const config = JSON.parse(
+        fs.readFileSync(path.join(cwd, '.argot.json'), 'utf8'),
+      );
+      assert.equal(config.palette.seedColors.length, 2);
+      assert.equal(config.palette.seedColors[1].color, '#339966');
+      assert.match(
+        fs.readFileSync(defaultOutput(cwd), 'utf8'),
+        new RegExp(`--${config.palette.seedColors[1].name}-16:`),
+      );
+    });
+
+    test('should update config and regenerate primitives', (t) => {
+      const cwd = withArgotConfig(t);
+      const created = invoke(cwd, '--add', 'accent', 'oklch(55% 0.15 200)');
+      assert.equal(created.status, 0, created.stderr);
+      assert.match(created.stdout, /Wrote \.argot\.json \(seedColors\)/);
+      assert.match(created.stdout, /Wrote .*vars-primitive\.css/);
+      const config = JSON.parse(
+        fs.readFileSync(path.join(cwd, '.argot.json'), 'utf8'),
+      );
+      assert.equal(config.palette.seedColors.length, 2);
+      assert.match(
+        fs.readFileSync(defaultOutput(cwd), 'utf8'),
+        /--accent-16:/,
+      );
+    });
+
+    test('should refuse interactive use when stdin is not a TTY', (t) => {
+      const cwd = withArgotConfig(t);
+      const result = spawnSync(
+        process.execPath,
+        [entrypoint, 'palette', '--add'],
+        { cwd, encoding: 'utf8', input: '' },
+      );
+      assert.equal(result.status, 1);
+      assert.match(result.stdout, /argot palette --add and --remove require/);
+    });
+
+    test('should not write files with --dry-run', (t) => {
+      const cwd = withArgotConfig(t);
+      const preview = invoke(cwd, '--add', 'accent', '#112233', '--dry-run');
+      assert.equal(preview.status, 0, preview.stderr);
+      assert.match(preview.stdout, /Would write/);
+      const config = JSON.parse(
+        fs.readFileSync(path.join(cwd, '.argot.json'), 'utf8'),
+      );
+      assert.equal(config.palette.seedColors.length, 1);
+      assert.equal(fs.existsSync(defaultOutput(cwd)), false);
+    });
+  });
+
+  describe('--remove', () => {
+    test('should remove a seed from config and regenerate primitives', (t) => {
+      const cwd = withArgotConfig(t);
+      const removed = invoke(cwd, '--remove', 'brand');
+      assert.equal(removed.status, 0, removed.stderr);
+      const config = JSON.parse(
+        fs.readFileSync(path.join(cwd, '.argot.json'), 'utf8'),
+      );
+      assert.equal(config.palette.seedColors.length, 0);
+      assert.doesNotMatch(
+        fs.readFileSync(defaultOutput(cwd), 'utf8'),
+        /--brand-16:/,
+      );
+    });
+
+    test('should report unknown seed names', (t) => {
+      const cwd = withArgotConfig(t);
+      fails(invoke(cwd, '--remove', 'missing'), /Seed not found: missing/);
+    });
+  });
+
   describe('non-regular output', () => {
     test('should refuse directory output even with --force', (t) => {
       const cwd = withArgotConfig(t);

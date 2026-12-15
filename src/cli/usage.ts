@@ -7,6 +7,10 @@ const USAGE = `Usage:
                                           Write semantic CSS template (default: ./vars-semantic.css)
   argot palette [output.css] [--force] [--dry-run]
                                           Write primitive CSS (default: ./vars-primitive.css)
+  argot palette --add [<color> | <name> <color>] [--dry-run]
+                                          Add a seed color to config and regenerate CSS
+  argot palette --remove [<name>] [--dry-run]
+                                          Remove a seed color from config and regenerate CSS
   argot help                              Show this help
 
 Options:

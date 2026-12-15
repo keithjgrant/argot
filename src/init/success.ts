@@ -10,7 +10,9 @@ function printInitSuccess(config: ArgotConfig): void {
   console.log('  1. Add a build script, e.g.');
   console.log(chalk.cyan(`       "build:css": "argot"`));
   console.log('  2. Tweak seeds any time:');
-  console.log(chalk.cyan('       npx argot palette --add <name> <color>'));
+  console.log(
+    chalk.cyan('       npx argot palette --add <color>  (or <name> <color>)'),
+  );
   console.log('  3. Hand-tune ' + semanticPath);
   console.log(chalk.dim('       (docs: /docs/tokens/)'));
   console.log('');

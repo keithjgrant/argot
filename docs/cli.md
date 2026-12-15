@@ -313,8 +313,8 @@ For the iteration loop outside `init`:
 
 ```text
 $ npx argot palette --add
-? Seed name: (brand)
-? Seed color: (#009366)
+? Seed color (hex, oklch, …):
+? Seed name: (jungle)
 Wrote .argot.json (seedColors)
 Wrote styles/vars-primitive.css
 ```
@@ -322,6 +322,7 @@ Wrote styles/vars-primitive.css
 Non-interactive form (scripts/CI):
 
 ```bash
+npx argot palette --add "#009366"
 npx argot palette --add brand "#009366"
 npx argot palette --remove dust
 ```
