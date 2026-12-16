@@ -1,7 +1,5 @@
 import { select } from '@inquirer/prompts';
-import chalk from 'chalk';
-import { print } from '../cli/print.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { logUsage } from '../cli/print.ts';
 import { INIT_NON_TTY_MESSAGE } from './messages.ts';
 import { runRecommendedInit } from './recommended.ts';
 import { runGapMenu } from './gapMenu.ts';
@@ -11,12 +9,12 @@ type EntryChoice = 'recommended' | 'customize' | 'cancel';
 
 async function runInit(config: ArgotConfig | undefined): Promise<void> {
   if (!process.stdin.isTTY) {
-    print(INIT_NON_TTY_MESSAGE, ANSI_YELLOW);
+    logUsage(INIT_NON_TTY_MESSAGE);
     process.exit(1);
   }
 
   if (config !== undefined) {
-    await runGapMenu();
+    await runGapMenu(config);
     return;
   }
 
@@ -44,7 +42,7 @@ async function runEntry(): Promise<void> {
   }
 
   if (choice === 'customize') {
-    print(chalk.yellow('Customize setup — not implemented yet.'), ANSI_YELLOW);
+    logUsage('Customize setup — not implemented yet.');
     return;
   }
 

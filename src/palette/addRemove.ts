@@ -1,6 +1,5 @@
 import { select } from '@inquirer/prompts';
-import { print, printError } from '../cli/print.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { PALETTE_MUTATE_NON_TTY_MESSAGE } from './messages.ts';
 import { promptSeedNameAndColor } from './promptSeed.ts';
 import { resolveAddSeedFromPositionals } from './resolveAddSeed.ts';
@@ -26,7 +25,7 @@ async function runPaletteAdd(
 
   if (positionals.length === 0) {
     if (!process.stdin.isTTY) {
-      print(PALETTE_MUTATE_NON_TTY_MESSAGE, ANSI_YELLOW);
+      logUsage(PALETTE_MUTATE_NON_TTY_MESSAGE);
       process.exit(1);
     }
     ({ name, color } = await promptSeedNameAndColor());
@@ -39,7 +38,7 @@ async function runPaletteAdd(
           ? `Error: ${error.message}`
           : 'Error: invalid --add arguments',
       );
-      print(ADD_USAGE, ANSI_YELLOW);
+      logUsage(ADD_USAGE);
       process.exit(1);
     }
   }
@@ -60,7 +59,7 @@ async function runPaletteRemove(
     name = positionals[0];
   } else if (positionals.length === 0) {
     if (!process.stdin.isTTY) {
-      print(PALETTE_MUTATE_NON_TTY_MESSAGE, ANSI_YELLOW);
+      logUsage(PALETTE_MUTATE_NON_TTY_MESSAGE);
       process.exit(1);
     }
     const names = resolvedSeedNames(config);
@@ -77,7 +76,7 @@ async function runPaletteRemove(
     });
   } else {
     printError('Error: expected a single <name> for --remove');
-    print(REMOVE_USAGE, ANSI_YELLOW);
+    logUsage(REMOVE_USAGE);
     process.exit(1);
   }
 
@@ -90,9 +89,15 @@ function printPersistResult(
   result: ReturnType<typeof persistPaletteConfig>,
   dryRun: boolean,
 ): void {
-  const verb = dryRun ? 'Would write' : 'Wrote';
-  console.log(`${verb} ${result.configPath} (seedColors)`);
-  console.log(`${verb} ${result.palettePath}`);
+  logWritten(`${result.configPath} (seedColors)`, { dryRun });
+  logWritten(result.palettePath, { dryRun });
+  console.log('');
 }
 
-export { runPaletteAdd, runPaletteRemove, ADD_USAGE, REMOVE_USAGE };
+export {
+  runPaletteAdd,
+  runPaletteRemove,
+  printPersistResult,
+  ADD_USAGE,
+  REMOVE_USAGE,
+};

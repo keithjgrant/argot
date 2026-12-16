@@ -1,0 +1,3 @@
+- remove `version: 1` from palette definition
+- provide in-terminal color feedback
+- implement demo page

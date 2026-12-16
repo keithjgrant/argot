@@ -1,7 +1,6 @@
 import { parseArgs } from 'node:util';
 import { writePalette } from './node.ts';
-import { print, printError } from '../cli/print.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import { runPaletteAdd, runPaletteRemove } from './addRemove.ts';
 import type {
@@ -32,13 +31,13 @@ async function runPalette(
   });
 
   if (values.help) {
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     return;
   }
 
   if (values.add && values.remove) {
     printError('Error: cannot use --add and --remove together');
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     process.exit(1);
   }
 
@@ -56,7 +55,7 @@ async function runPalette(
 
   if (positionals.length > 1) {
     printError('Error: too many arguments');
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     process.exit(1);
   }
 
@@ -72,7 +71,7 @@ async function runPalette(
     force: values.force === true,
     dryRun: values['dry-run'] === true,
   });
-  console.log(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
+  logWritten(result.path, { dryRun: !result.written });
 }
 
 function splitPaletteConfig(palette: PaletteConfig): {

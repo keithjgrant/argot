@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { assertWritableOutputFile, writeOutput } from '../lib/writeOutput.ts';
 import type { WriteOutputOptions } from '../lib/writeOutput.ts';
@@ -6,7 +7,10 @@ import { writePalette } from '../palette/node.ts';
 import { writeTemplate } from '../semantics/generate.ts';
 import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
-export type WriteScaffoldOptions = WriteOutputOptions;
+export interface WriteScaffoldOptions extends WriteOutputOptions {
+  /** Write only paths that do not exist yet (skip existing files). */
+  missingOnly?: boolean;
+}
 
 export interface WriteScaffoldFileResult {
   path: string;
@@ -17,10 +21,30 @@ export interface WriteScaffoldResult {
   files: WriteScaffoldFileResult[];
 }
 
+function outputFileMissing(resolved: string): boolean {
+  try {
+    fs.lstatSync(resolved);
+    return false;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return true;
+    }
+    throw error;
+  }
+}
+
+function shouldWriteTarget(resolved: string, missingOnly: boolean): boolean {
+  return !missingOnly || outputFileMissing(resolved);
+}
+
 function writeScaffold(
   directory: string,
   config: ArgotConfig = {},
-  { force = false, dryRun = false }: WriteScaffoldOptions = {},
+  {
+    force = false,
+    dryRun = false,
+    missingOnly = false,
+  }: WriteScaffoldOptions = {},
 ): WriteScaffoldResult {
   const root = path.resolve(directory);
   const palettePath = path.join(root, 'vars-primitive.css');
@@ -37,32 +61,53 @@ function writeScaffold(
     getExistsMessage: getScaffoldExistsMessage,
   };
   for (const { resolved } of templateTargets) {
-    assertWritableOutputFile(resolved, assertOptions);
+    if (shouldWriteTarget(resolved, missingOnly)) {
+      assertWritableOutputFile(resolved, assertOptions);
+    }
   }
-  assertWritableOutputFile(palettePath, assertOptions);
-  assertWritableOutputFile(semanticsPath, assertOptions);
+  if (shouldWriteTarget(palettePath, missingOnly)) {
+    assertWritableOutputFile(palettePath, assertOptions);
+  }
+  if (shouldWriteTarget(semanticsPath, missingOnly)) {
+    assertWritableOutputFile(semanticsPath, assertOptions);
+  }
 
   const writeOpts = { force, dryRun, skipAssert: true, root };
   const files: WriteScaffoldFileResult[] = [];
 
   for (const { resolved, contents } of templateTargets) {
+    if (!shouldWriteTarget(resolved, missingOnly)) {
+      files.push({ path: resolved, written: false });
+      continue;
+    }
     const result = writeOutput(resolved, contents, writeOpts);
     files.push({ path: result.path, written: result.written });
   }
 
-  const paletteResult = writePalette(
-    palettePath,
-    paletteDefinition(config),
-    writeOpts,
-  );
-  files.push({ path: paletteResult.path, written: paletteResult.written });
+  if (shouldWriteTarget(palettePath, missingOnly)) {
+    const paletteResult = writePalette(
+      palettePath,
+      paletteDefinition(config),
+      writeOpts,
+    );
+    files.push({ path: paletteResult.path, written: paletteResult.written });
+  } else {
+    files.push({ path: palettePath, written: false });
+  }
 
-  const semanticsResult = writeTemplate(
-    semanticsPath,
-    { extended: semanticsExtended(config) },
-    writeOpts,
-  );
-  files.push({ path: semanticsResult.path, written: semanticsResult.written });
+  if (shouldWriteTarget(semanticsPath, missingOnly)) {
+    const semanticsResult = writeTemplate(
+      semanticsPath,
+      { extended: semanticsExtended(config) },
+      writeOpts,
+    );
+    files.push({
+      path: semanticsResult.path,
+      written: semanticsResult.written,
+    });
+  } else {
+    files.push({ path: semanticsPath, written: false });
+  }
 
   return { files };
 }

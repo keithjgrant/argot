@@ -1,5 +1,16 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
+import { getConfig } from '../config/getConfig.ts';
+import { resolvedSeedNames } from '../palette/seedsConfig.ts';
+import {
+  gapPrefillNotImplemented,
+  gapRegeneratePrimitives,
+  gapRewriteSemantics,
+  gapScaffoldMissing,
+  printInitStatus,
+  runSeedEditor,
+} from './gapActions.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
 type GapChoice =
   | 'seeds'
@@ -10,22 +21,36 @@ type GapChoice =
   | 'status'
   | 'quit';
 
-async function runGapMenu(): Promise<void> {
+function gapMenuChoices(config: ArgotConfig) {
+  const choices: { name: string; value: GapChoice }[] = [
+    { name: 'Add or edit palette seeds', value: 'seeds' },
+    { name: 'Regenerate primitives', value: 'primitives' },
+    { name: 'Rewrite semantic template', value: 'semantics' },
+  ];
+
+  if (resolvedSeedNames(config).length > 0) {
+    choices.push({
+      name: 'Prefill empty semantic color tokens',
+      value: 'prefill',
+    });
+  }
+
+  choices.push(
+    { name: 'Scaffold missing files only', value: 'scaffold' },
+    { name: 'Show status / what exists', value: 'status' },
+    { name: 'Quit', value: 'quit' },
+  );
+
+  return choices;
+}
+
+async function runGapMenu(initial: ArgotConfig): Promise<void> {
+  let config = initial;
+
   for (;;) {
     const choice = await select<GapChoice>({
       message: 'This project already has Argot config / styles.',
-      choices: [
-        { name: 'Add or edit palette seeds', value: 'seeds' },
-        { name: 'Regenerate primitives', value: 'primitives' },
-        { name: 'Rewrite semantic template', value: 'semantics' },
-        {
-          name: 'Prefill empty semantic color tokens',
-          value: 'prefill',
-        },
-        { name: 'Scaffold missing files only', value: 'scaffold' },
-        { name: 'Show status / what exists', value: 'status' },
-        { name: 'Quit', value: 'quit' },
-      ],
+      choices: gapMenuChoices(config),
       default: 'seeds',
     });
 
@@ -33,8 +58,33 @@ async function runGapMenu(): Promise<void> {
       return;
     }
 
-    console.log(chalk.yellow(`“${choice}” — not implemented yet.\n`));
+    try {
+      switch (choice) {
+        case 'seeds':
+          await runSeedEditor(config);
+          config = (await getConfig()) ?? config;
+          break;
+        case 'primitives':
+          await gapRegeneratePrimitives(config);
+          break;
+        case 'semantics':
+          await gapRewriteSemantics(config);
+          break;
+        case 'prefill':
+          gapPrefillNotImplemented();
+          break;
+        case 'scaffold':
+          await gapScaffoldMissing(config);
+          break;
+        case 'status':
+          printInitStatus(config);
+          break;
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.log(chalk.red(`${message}\n`));
+    }
   }
 }
 
-export { runGapMenu };
+export { runGapMenu, gapMenuChoices };

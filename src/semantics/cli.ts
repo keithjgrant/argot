@@ -1,7 +1,6 @@
 import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
-import { print, printError } from '../cli/print.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
+import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
@@ -21,7 +20,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
   });
 
   if (values.help) {
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     return;
   }
 
@@ -36,7 +35,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
 
   if (positionals.length > 1) {
     printError('Error: too many arguments');
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     process.exit(1);
   }
 
@@ -50,7 +49,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     { extended },
     { force: values.force, dryRun: values['dry-run'] },
   );
-  print(`${result.written ? 'Wrote' : 'Would write'} ${result.path}`);
+  logWritten(result.path, { dryRun: !result.written });
 }
 
 export { runSemantics };

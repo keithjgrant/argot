@@ -81,6 +81,23 @@ describe('writeScaffold', () => {
     assert.equal(fs.readdirSync(cwd).length, 0);
   });
 
+  test('should write only missing files when missingOnly is set', (t) => {
+    const cwd = workspace(t);
+    fs.writeFileSync(path.join(cwd, 'index.css'), 'keep index');
+    fs.mkdirSync(path.join(cwd, 'modules'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'modules/index.css'), 'keep modules');
+
+    const result = writeScaffold(cwd, {}, { missingOnly: true });
+    const written = result.files.filter((file) => file.written);
+    assert.ok(written.length > 0);
+    assert.ok(written.length < result.files.length);
+    assert.equal(
+      fs.readFileSync(path.join(cwd, 'index.css'), 'utf8'),
+      'keep index',
+    );
+    assert.ok(fs.existsSync(path.join(cwd, 'reset.css')));
+  });
+
   test('should dry-run while refusing existing files without force', (t) => {
     const cwd = workspace(t);
     fs.writeFileSync(path.join(cwd, 'layout.css'), 'keep');

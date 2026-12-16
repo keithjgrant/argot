@@ -1,16 +1,28 @@
-import { ANSI_WHITE, ANSI_RED } from './ansiColors.ts';
+import chalk from 'chalk';
 
-export function print(message: string, color: string = ANSI_WHITE): void {
-  console.log(`${color}${message}${ANSI_WHITE}`);
+function logUsage(message: string): void {
+  const text = message.endsWith('\n') ? message.slice(0, -1) : message;
+  console.log(chalk.yellow(text));
 }
 
-export function printError(error: unknown): void {
-  const isError = error instanceof Error;
-  const message = isError ? `${error.name}: ${error.message}` : error;
+function logWritten(
+  target: string,
+  { dryRun = false, label }: { dryRun?: boolean; label?: string } = {},
+): void {
+  const verb = dryRun ? 'Would write' : 'Wrote';
+  const subject = label ? `${label}: ${target}` : target;
+  console.log(chalk.cyan(`${verb} ${subject}`));
+}
 
-  console.error(`${ANSI_RED}argot: ${message}${ANSI_WHITE}\n`);
+function printError(error: unknown): void {
+  const isError = error instanceof Error;
+  const message = isError ? `${error.name}: ${error.message}` : String(error);
+
+  console.error(`${chalk.red(`argot: ${message}`)}\n`);
 
   if (isError && process.argv.includes('--verbose')) {
     console.log(error);
   }
 }
+
+export { logUsage, logWritten, printError };

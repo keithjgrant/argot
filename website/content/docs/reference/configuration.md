@@ -37,7 +37,7 @@ Example shape:
     "seedColors": [
       {
         "name": "gray",
-        "color": "lch(66% 0.01 242deg)"
+        "color": "oklch(66% 0.01 242deg)"
       },
       {
         "name": "green",

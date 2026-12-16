@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { stripAnsi } from '../cli/stripAnsi.ts';
 import { generatePaletteCss } from './render.ts';
 import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
@@ -28,6 +29,10 @@ function invoke(cwd: string, ...args: string[]) {
     cwd,
     encoding: 'utf8' as const,
     timeout: 10000,
+    env: {
+      ...process.env,
+      NODE_NO_WARNINGS: '1',
+    },
   });
   assert.equal(result.error, undefined);
   return result;
@@ -42,10 +47,10 @@ function fails(
   message: RegExp,
 ): void {
   assert.equal(result.status, 1, result.stdout);
-  // eslint-disable-next-line no-control-regex
-  assert.match(result.stderr, /^[\u001B]\[31margot: /);
-  assert.match(result.stderr, message);
-  assert.doesNotMatch(result.stderr, /\n\s+at /);
+  const stderr = stripAnsi(result.stderr);
+  assert.match(stderr, /argot: /);
+  assert.match(stderr, message);
+  assert.doesNotMatch(stderr, /\n\s+at /);
   assert.doesNotMatch(result.stdout, /Wrote /);
 }
 
@@ -206,10 +211,7 @@ describe('Palette CLI', () => {
         fs.readFileSync(path.join(cwd, '.argot.json'), 'utf8'),
       );
       assert.equal(config.palette.seedColors.length, 2);
-      assert.match(
-        fs.readFileSync(defaultOutput(cwd), 'utf8'),
-        /--accent-16:/,
-      );
+      assert.match(fs.readFileSync(defaultOutput(cwd), 'utf8'), /--accent-16:/);
     });
 
     test('should refuse interactive use when stdin is not a TTY', (t) => {

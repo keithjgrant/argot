@@ -4,8 +4,7 @@ import { writeScaffold } from '../scaffold/writeScaffold.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import { resolveConfigWriteTarget } from '../config/resolveConfigWriteTarget.ts';
 import { writeArgotConfig } from '../config/writeArgotConfig.ts';
-import { print } from '../cli/print.ts';
-import { ANSI_BLUE } from '../cli/ansiColors.ts';
+import { logWritten } from '../cli/print.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 interface ApplyInitResult {
@@ -36,11 +35,11 @@ function applyInit(
 }
 
 function printApplyResult(result: ApplyInitResult): void {
-  print(`Wrote ${result.configPath}`, ANSI_BLUE);
+  logWritten(result.configPath);
   for (const file of result.files) {
-    print(`Wrote ${file.path}`, ANSI_BLUE);
+    logWritten(file.path);
   }
-  print('');
+  console.log('');
 }
 
 export { applyInit, printApplyResult, type ApplyInitResult };

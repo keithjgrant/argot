@@ -27,7 +27,8 @@ function persistPaletteConfig(
 
   const palette = config.palette ?? {};
   const output =
-    palette.output ?? path.join(getScaffoldDirectory(config), 'vars-primitive.css');
+    palette.output ??
+    path.join(getScaffoldDirectory(config), 'vars-primitive.css');
   const definition = paletteDefinitionFromConfig(config);
 
   const paletteResult = writePalette(output, definition, {

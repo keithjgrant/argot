@@ -29,10 +29,7 @@ function withCwd(t: TestContext, cwd: string, fn: () => void): void {
 describe('persistPaletteConfig', () => {
   test('should write config and overwrite primitive CSS', (t) => {
     const cwd = workspace(t);
-    fs.writeFileSync(
-      path.join(cwd, '.argot.json'),
-      JSON.stringify(definition),
-    );
+    fs.writeFileSync(path.join(cwd, '.argot.json'), JSON.stringify(definition));
     withCwd(t, cwd, () => {
       const config = addSeedToConfig(definition, 'accent', '#112233');
       const result = persistPaletteConfig(config);
