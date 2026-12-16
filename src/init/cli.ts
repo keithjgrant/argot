@@ -2,6 +2,7 @@ import { select } from '@inquirer/prompts';
 import { logUsage } from '../cli/print.ts';
 import { INIT_NON_TTY_MESSAGE } from './messages.ts';
 import { runRecommendedInit } from './recommended.ts';
+import { runCustomizeInit } from './customize.ts';
 import { runGapMenu } from './gapMenu.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
@@ -42,7 +43,7 @@ async function runEntry(): Promise<void> {
   }
 
   if (choice === 'customize') {
-    logUsage('Customize setup — not implemented yet.');
+    await runCustomizeInit();
     return;
   }
 

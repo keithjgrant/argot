@@ -11,7 +11,7 @@ function logWritten(
 ): void {
   const verb = dryRun ? 'Would write' : 'Wrote';
   const subject = label ? `${label}: ${target}` : target;
-  console.log(chalk.cyan(`${verb} ${subject}`));
+  console.log(chalk.blue(`${verb} ${subject}`));
 }
 
 function printError(error: unknown): void {
