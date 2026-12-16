@@ -3,10 +3,18 @@ import { confirm } from '@inquirer/prompts';
 import { planInitWrite, formatInitPlanSummary } from './plan.ts';
 import { applyInit, printApplyResult } from './apply.ts';
 import { printInitSuccess } from './success.ts';
+import type { SemanticPrefillRequest } from '../semantics/populate.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
-async function finishInit(config: ArgotConfig): Promise<void> {
-  const plan = planInitWrite(config);
+interface FinishInitOptions {
+  semanticPrefill?: SemanticPrefillRequest;
+}
+
+async function finishInit(
+  config: ArgotConfig,
+  { semanticPrefill }: FinishInitOptions = {},
+): Promise<void> {
+  const plan = planInitWrite(config, process.cwd(), semanticPrefill);
   console.log('');
   console.log(chalk.dim(formatInitPlanSummary(plan)));
   console.log('');
@@ -17,7 +25,7 @@ async function finishInit(config: ArgotConfig): Promise<void> {
   }
 
   try {
-    const result = applyInit(config);
+    const result = applyInit(config, process.cwd(), { semanticPrefill });
     printApplyResult(result);
     printInitSuccess(config);
   } catch (error) {

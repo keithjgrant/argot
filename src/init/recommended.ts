@@ -1,5 +1,6 @@
 import { recommendedDefaults } from './defaults.ts';
 import { promptPaletteSeeds } from './seeds.ts';
+import { promptSemanticPrefill } from './prefillPrompt.ts';
 import { finishInit } from './finish.ts';
 
 async function runRecommendedInit(): Promise<void> {
@@ -10,7 +11,8 @@ async function runRecommendedInit(): Promise<void> {
     seedColors: seeds,
   };
 
-  await finishInit(config);
+  const semanticPrefill = await promptSemanticPrefill(config);
+  await finishInit(config, { semanticPrefill });
 }
 
 export { runRecommendedInit };

@@ -9,7 +9,9 @@ import { persistPaletteConfig } from '../palette/persistConfig.ts';
 import { printPersistResult } from '../palette/addRemove.ts';
 import { printInitStatus } from './status.ts';
 import { runSeedEditor } from './editSeeds.ts';
-import { logWritten } from '../cli/print.ts';
+import { promptSemanticPrefill } from './prefillPrompt.ts';
+import { applySemanticPrefillForConfig } from '../semantics/prefillFile.ts';
+import { logWritten, printError } from '../cli/print.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 async function gapRegeneratePrimitives(config: ArgotConfig): Promise<void> {
@@ -54,15 +56,29 @@ async function gapScaffoldMissing(config: ArgotConfig): Promise<void> {
   }
 }
 
-function gapPrefillNotImplemented(): void {
-  console.log(chalk.yellow('Semantic prefill — not implemented yet.\n'));
+async function gapPrefillSemantics(config: ArgotConfig): Promise<void> {
+  const prefill = await promptSemanticPrefill(config);
+  if (!prefill) {
+    return;
+  }
+
+  try {
+    const resolved = applySemanticPrefillForConfig(config, prefill);
+    const display =
+      path.relative(process.cwd(), resolved) || path.basename(resolved);
+    logWritten(display);
+    console.log('');
+  } catch (error) {
+    printError(error);
+    console.log('');
+  }
 }
 
 export {
   gapRegeneratePrimitives,
   gapRewriteSemantics,
   gapScaffoldMissing,
-  gapPrefillNotImplemented,
+  gapPrefillSemantics,
   printInitStatus,
   runSeedEditor,
 };

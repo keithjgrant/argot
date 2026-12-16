@@ -3,6 +3,7 @@ import { promptProjectPaths } from './paths.ts';
 import { promptPaletteSeeds } from './seeds.ts';
 import { promptPaletteOptions } from './paletteOptions.ts';
 import { promptSemanticsSet } from './semanticsPrompt.ts';
+import { promptSemanticPrefill } from './prefillPrompt.ts';
 import { finishInit } from './finish.ts';
 
 async function runCustomizeInit(): Promise<void> {
@@ -18,7 +19,8 @@ async function runCustomizeInit(): Promise<void> {
 
   config = await promptSemanticsSet(config);
 
-  await finishInit(config);
+  const semanticPrefill = await promptSemanticPrefill(config);
+  await finishInit(config, { semanticPrefill });
 }
 
 export { runCustomizeInit };

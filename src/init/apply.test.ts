@@ -44,4 +44,25 @@ describe('applyInit', () => {
       assert.ok(fs.existsSync(path.join(cwd, 'styles/vars-semantic.css')));
     });
   });
+
+  test('should prefill semantic colors when requested', (t) => {
+    const cwd = workspace(t);
+    const config = recommendedDefaults();
+    config.palette = {
+      seedColors: [{ name: 'gray', color: 'oklch(60% 0.007 250)' }],
+    };
+    withCwd(t, cwd, () => {
+      applyInit(config, process.cwd(), {
+        semanticPrefill: { scale: 'gray', mode: 'both' },
+      });
+      const semantics = fs.readFileSync(
+        path.join(cwd, 'styles/vars-semantic.css'),
+        'utf8',
+      );
+      assert.match(
+        semantics,
+        /--bg-main: light-dark\(var\(--gray-2\), var\(--gray-13\)\);/,
+      );
+    });
+  });
 });

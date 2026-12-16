@@ -5,7 +5,13 @@ import { getScaffoldDirectory } from '../config/util.ts';
 import { resolveConfigWriteTarget } from '../config/resolveConfigWriteTarget.ts';
 import { writeArgotConfig } from '../config/writeArgotConfig.ts';
 import { logWritten } from '../cli/print.ts';
+import { applySemanticPrefillForConfig } from '../semantics/prefillFile.ts';
+import type { SemanticPrefillRequest } from '../semantics/populate.ts';
 import type { ArgotConfig } from '../config/types.ts';
+
+interface ApplyInitOptions {
+  semanticPrefill?: SemanticPrefillRequest;
+}
 
 interface ApplyInitResult {
   configPath: string;
@@ -15,6 +21,7 @@ interface ApplyInitResult {
 function applyInit(
   config: ArgotConfig,
   cwd: string = process.cwd(),
+  { semanticPrefill }: ApplyInitOptions = {},
 ): ApplyInitResult {
   const target = resolveConfigWriteTarget(cwd);
   writeArgotConfig(target, config);
@@ -22,6 +29,13 @@ function applyInit(
   const directory = getScaffoldDirectory(config);
   fs.mkdirSync(path.resolve(cwd, directory), { recursive: true });
   const scaffold = writeScaffold(directory, config);
+
+  if (semanticPrefill) {
+    applySemanticPrefillForConfig(config, semanticPrefill, {
+      createIfMissing: true,
+    });
+  }
+
   const rel = (filePath: string) =>
     path.relative(cwd, filePath) || path.basename(filePath);
 
@@ -42,4 +56,9 @@ function printApplyResult(result: ApplyInitResult): void {
   console.log('');
 }
 
-export { applyInit, printApplyResult, type ApplyInitResult };
+export {
+  applyInit,
+  printApplyResult,
+  type ApplyInitResult,
+  type ApplyInitOptions,
+};

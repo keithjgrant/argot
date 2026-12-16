@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import { getConfig } from '../config/getConfig.ts';
 import { resolvedSeedNames } from '../palette/seedsConfig.ts';
 import {
-  gapPrefillNotImplemented,
+  gapPrefillSemantics,
   gapRegeneratePrimitives,
   gapRewriteSemantics,
   gapScaffoldMissing,
@@ -71,7 +71,7 @@ async function runGapMenu(initial: ArgotConfig): Promise<void> {
           await gapRewriteSemantics(config);
           break;
         case 'prefill':
-          gapPrefillNotImplemented();
+          await gapPrefillSemantics(config);
           break;
         case 'scaffold':
           await gapScaffoldMissing(config);

@@ -5,6 +5,8 @@ const USAGE = `Usage:
                                           Write new project CSS scaffold
   argot semantics [path] [--extended] [--force] [--dry-run]
                                           Write semantic CSS template (default: ./vars-semantic.css)
+  argot semantics [path] --populate <scale> [--color-mode light|dark|both]
+                                          Prefill empty semantic color tokens from a palette scale
   argot palette [output.css] [--force] [--dry-run]
                                           Write primitive CSS (default: ./vars-primitive.css)
   argot palette --add [<color> | <name> <color>] [--dry-run]

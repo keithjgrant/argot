@@ -2,10 +2,13 @@ import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
 import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
+import { parseColorMode } from './populate.ts';
+import { writePopulatedSemantics } from './prefillFile.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
-const USAGE =
-  'Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]\n';
+const USAGE = `Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]
+       argot semantics [output.css] --populate <scale> [--color-mode light|dark|both] [--force]
+`;
 
 function runSemantics(args: string[], config: ArgotConfig = {}): void {
   const { values, positionals } = parseArgs({
@@ -15,6 +18,8 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
       force: { type: 'boolean', default: false },
       extended: { type: 'boolean', default: false },
       'dry-run': { type: 'boolean', default: false },
+      populate: { type: 'string' },
+      'color-mode': { type: 'string', default: 'both' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -44,10 +49,31 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     config.semantics?.output ??
     `${getScaffoldDirectory(config)}/vars-semantic.css`;
 
+  if (values.populate) {
+    const mode = parseColorMode(values['color-mode']);
+    if (!mode) {
+      printError('Error: --color-mode must be light, dark, or both');
+      logUsage(USAGE);
+      process.exit(1);
+    }
+
+    const result = writePopulatedSemantics(
+      output,
+      config,
+      { scale: values.populate, mode },
+      {
+        force: values.force === true,
+        dryRun: values['dry-run'] === true,
+      },
+    );
+    logWritten(result.path, { dryRun: !result.written });
+    return;
+  }
+
   const result = writeTemplate(
     output,
     { extended },
-    { force: values.force, dryRun: values['dry-run'] },
+    { force: values.force === true, dryRun: values['dry-run'] === true },
   );
   logWritten(result.path, { dryRun: !result.written });
 }
