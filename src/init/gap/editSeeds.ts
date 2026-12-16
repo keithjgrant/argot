@@ -1,13 +1,13 @@
 import { select } from '@inquirer/prompts';
-import { promptSeedNameAndColor } from '../palette/promptSeed.ts';
+import { promptSeedNameAndColor } from '../../palette/promptSeed.ts';
 import {
   addSeedToConfig,
   removeSeedFromConfig,
   resolvedSeedNames,
-} from '../palette/seedsConfig.ts';
-import { persistPaletteConfig } from '../palette/persistConfig.ts';
-import { printPersistResult } from '../palette/addRemove.ts';
-import type { ArgotConfig } from '../config/types.ts';
+} from '../../palette/seedsConfig.ts';
+import { persistPaletteConfig } from '../../palette/persistConfig.ts';
+import { printPersistResult } from '../../palette/addRemove.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 type SeedAction = 'add' | 'remove' | 'done';
 

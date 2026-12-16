@@ -1,9 +1,9 @@
-import { recommendedDefaults } from './defaults.ts';
-import { promptProjectPaths } from './paths.ts';
-import { promptPaletteSeeds } from './seeds.ts';
-import { promptPaletteOptions } from './paletteOptions.ts';
-import { promptSemanticsSet } from './semanticsPrompt.ts';
-import { promptSemanticPrefill } from './prefillPrompt.ts';
+import { recommendedDefaults } from '../defaults.ts';
+import { promptProjectPaths } from '../prompts/paths.ts';
+import { promptPaletteSeeds } from '../prompts/seeds.ts';
+import { promptPaletteOptions } from '../prompts/paletteOptions.ts';
+import { promptSemanticsSet } from '../prompts/semantics.ts';
+import { promptSemanticPrefill } from '../prompts/prefill.ts';
 import { finishInit } from './finish.ts';
 
 async function runCustomizeInit(): Promise<void> {

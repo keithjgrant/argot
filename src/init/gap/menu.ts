@@ -1,7 +1,7 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
-import { getConfig } from '../config/getConfig.ts';
-import { resolvedSeedNames } from '../palette/seedsConfig.ts';
+import { getConfig } from '../../config/getConfig.ts';
+import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
 import {
   gapPrefillSemantics,
   gapRegeneratePrimitives,
@@ -9,8 +9,8 @@ import {
   gapScaffoldMissing,
   printInitStatus,
   runSeedEditor,
-} from './gapActions.ts';
-import type { ArgotConfig } from '../config/types.ts';
+} from './actions.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 type GapChoice =
   | 'seeds'

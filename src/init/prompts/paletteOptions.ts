@@ -6,8 +6,8 @@ import {
   type ChromaCurveEnum,
   type ColorFormatEnum,
   type LightnessCurveEnum,
-} from '../palette/types.ts';
-import type { PaletteConfig } from '../config/types.ts';
+} from '../../palette/types.ts';
+import type { PaletteConfig } from '../../config/types.ts';
 
 async function promptPaletteOptions(
   palette: PaletteConfig,

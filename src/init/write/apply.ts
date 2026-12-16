@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { writeScaffold } from '../scaffold/writeScaffold.ts';
-import { getScaffoldDirectory } from '../config/util.ts';
-import { resolveConfigWriteTarget } from '../config/resolveConfigWriteTarget.ts';
-import { writeArgotConfig } from '../config/writeArgotConfig.ts';
-import { logWritten } from '../cli/print.ts';
-import { applySemanticPrefillForConfig } from '../semantics/prefillFile.ts';
-import type { SemanticPrefillRequest } from '../semantics/populate.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import { writeScaffold } from '../../scaffold/writeScaffold.ts';
+import { getScaffoldDirectory } from '../../config/util.ts';
+import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
+import { writeArgotConfig } from '../../config/writeArgotConfig.ts';
+import { logWritten } from '../../cli/print.ts';
+import { applySemanticPrefillForConfig } from '../../semantics/prefillFile.ts';
+import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 interface ApplyInitOptions {
   semanticPrefill?: SemanticPrefillRequest;

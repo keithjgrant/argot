@@ -1,6 +1,6 @@
-import { recommendedDefaults } from './defaults.ts';
-import { promptPaletteSeeds } from './seeds.ts';
-import { promptSemanticPrefill } from './prefillPrompt.ts';
+import { recommendedDefaults } from '../defaults.ts';
+import { promptPaletteSeeds } from '../prompts/seeds.ts';
+import { promptSemanticPrefill } from '../prompts/prefill.ts';
 import { finishInit } from './finish.ts';
 
 async function runRecommendedInit(): Promise<void> {

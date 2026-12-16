@@ -1,5 +1,5 @@
 import { confirm, input } from '@inquirer/prompts';
-import type { ArgotConfig, ProcessorConfig } from '../config/types.ts';
+import type { ArgotConfig, ProcessorConfig } from '../../config/types.ts';
 
 function defaultProcessorPaths(stylesDirectory: string): ProcessorConfig {
   return {

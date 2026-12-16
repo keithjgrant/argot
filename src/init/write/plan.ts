@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { templates } from '../scaffold/templates.ts';
-import { getScaffoldDirectory } from '../config/util.ts';
-import { resolveConfigWriteTarget } from '../config/resolveConfigWriteTarget.ts';
-import type { SemanticPrefillRequest } from '../semantics/populate.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import { templates } from '../../scaffold/templates.ts';
+import { getScaffoldDirectory } from '../../config/util.ts';
+import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
+import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 interface InitPlan {
   configPath: string;

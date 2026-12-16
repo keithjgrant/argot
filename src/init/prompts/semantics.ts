@@ -1,5 +1,5 @@
 import { select } from '@inquirer/prompts';
-import type { ArgotConfig } from '../config/types.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 async function promptSemanticsSet(config: ArgotConfig): Promise<ArgotConfig> {
   const set = await select<'core' | 'extended'>({

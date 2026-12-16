@@ -2,17 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
 import { confirm } from '@inquirer/prompts';
-import { writeScaffold } from '../scaffold/writeScaffold.ts';
-import { writeTemplate } from '../semantics/generate.ts';
-import { getScaffoldDirectory } from '../config/util.ts';
-import { persistPaletteConfig } from '../palette/persistConfig.ts';
-import { printPersistResult } from '../palette/addRemove.ts';
+import { writeScaffold } from '../../scaffold/writeScaffold.ts';
+import { writeTemplate } from '../../semantics/generate.ts';
+import { getScaffoldDirectory } from '../../config/util.ts';
+import { persistPaletteConfig } from '../../palette/persistConfig.ts';
+import { printPersistResult } from '../../palette/addRemove.ts';
+import { promptSemanticPrefill } from '../prompts/prefill.ts';
+import { applySemanticPrefillForConfig } from '../../semantics/prefillFile.ts';
+import { logWritten, printError } from '../../cli/print.ts';
 import { printInitStatus } from './status.ts';
 import { runSeedEditor } from './editSeeds.ts';
-import { promptSemanticPrefill } from './prefillPrompt.ts';
-import { applySemanticPrefillForConfig } from '../semantics/prefillFile.ts';
-import { logWritten, printError } from '../cli/print.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 async function gapRegeneratePrimitives(config: ArgotConfig): Promise<void> {
   const result = persistPaletteConfig(config);

@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCssColor } from '../palette/parseCssColor.ts';
+import { parseCssColor } from '../../palette/parseCssColor.ts';
 import { deriveNeutralSeed, NEUTRAL_CHROMA } from './seeds.ts';
 
 describe('deriveNeutralSeed', () => {

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { applyInit } from './apply.ts';
-import { recommendedDefaults } from './defaults.ts';
+import { recommendedDefaults } from '../defaults.ts';
 
 function workspace(t: TestContext): string {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'argot-init-apply-'));

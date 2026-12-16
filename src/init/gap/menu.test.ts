@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gapMenuChoices } from './gapMenu.ts';
-import { recommendedDefaults } from './defaults.ts';
+import { gapMenuChoices } from './menu.ts';
+import { recommendedDefaults } from '../defaults.ts';
 
 describe('gapMenuChoices', () => {
   test('should omit prefill when there are no palette seeds', () => {

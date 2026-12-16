@@ -1,9 +1,9 @@
 import Color from 'colorjs.io';
 import { confirm, input, select } from '@inquirer/prompts';
-import { parseCssColor } from '../palette/parseCssColor.ts';
-import { generateName } from '../palette/generateName.ts';
-import type { OklchColor } from '../palette/types.ts';
-import type { SeedColor } from '../config/types.ts';
+import { parseCssColor } from '../../palette/parseCssColor.ts';
+import { generateName } from '../../palette/generateName.ts';
+import type { OklchColor } from '../../palette/types.ts';
+import type { SeedColor } from '../../config/types.ts';
 
 const NEUTRAL_CHROMA = 0.007;
 const NEUTRAL_OFFER_MIN_CHROMA = 0.03;

@@ -1,6 +1,6 @@
 import chalk from 'chalk';
-import { getScaffoldDirectory } from '../config/util.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import { getScaffoldDirectory } from '../../config/util.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 function printInitSuccess(config: ArgotConfig): void {
   const semanticPath = `${getScaffoldDirectory(config)}/vars-semantic.css`;

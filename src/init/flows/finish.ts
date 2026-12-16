@@ -1,10 +1,10 @@
 import chalk from 'chalk';
 import { confirm } from '@inquirer/prompts';
-import { planInitWrite, formatInitPlanSummary } from './plan.ts';
-import { applyInit, printApplyResult } from './apply.ts';
-import { printInitSuccess } from './success.ts';
-import type { SemanticPrefillRequest } from '../semantics/populate.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import { planInitWrite, formatInitPlanSummary } from '../write/plan.ts';
+import { applyInit, printApplyResult } from '../write/apply.ts';
+import { printInitSuccess } from '../write/success.ts';
+import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 interface FinishInitOptions {
   semanticPrefill?: SemanticPrefillRequest;

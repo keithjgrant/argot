@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickDefaultPrefillScale } from './prefillPrompt.ts';
+import { pickDefaultPrefillScale } from './prefill.ts';
 
 describe('pickDefaultPrefillScale', () => {
   test('should prefer a seed named gray', () => {

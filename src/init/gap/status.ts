@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
-import { planInitWrite } from './plan.ts';
-import { resolvedSeedNames } from '../palette/seedsConfig.ts';
-import type { ArgotConfig } from '../config/types.ts';
+import { planInitWrite } from '../write/plan.ts';
+import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 function formatInitStatus(
   config: ArgotConfig,

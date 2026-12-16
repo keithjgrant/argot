@@ -1,11 +1,11 @@
 import { confirm, select } from '@inquirer/prompts';
-import { parseCssColor } from '../palette/parseCssColor.ts';
-import { resolvedSeedNames } from '../palette/seedsConfig.ts';
+import { parseCssColor } from '../../palette/parseCssColor.ts';
+import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
 import type {
   SemanticColorMode,
   SemanticPrefillRequest,
-} from '../semantics/populate.ts';
-import type { ArgotConfig } from '../config/types.ts';
+} from '../../semantics/populate.ts';
+import type { ArgotConfig } from '../../config/types.ts';
 
 const NEUTRAL_MAX_CHROMA = 0.03;
 
