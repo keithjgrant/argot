@@ -1,6 +1,5 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
-import { getConfig } from '../../config/getConfig.ts';
 import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
 import {
   gapPrefillSemantics,
@@ -21,17 +20,38 @@ type GapChoice =
   | 'status'
   | 'quit';
 
+type Choice = {
+  name: string;
+  value: GapChoice;
+  description?: string;
+};
+
 function gapMenuChoices(config: ArgotConfig) {
-  const choices: { name: string; value: GapChoice }[] = [
-    { name: 'Add or edit palette seeds', value: 'seeds' },
-    { name: 'Regenerate primitives', value: 'primitives' },
-    { name: 'Rewrite semantic template', value: 'semantics' },
+  const choices: Choice[] = [
+    {
+      name: 'Add or edit palette seed colors',
+      value: 'seeds',
+      description: 'Add one or more colors to the color palette',
+    },
+    {
+      name: 'Regenerate color primitives CSS',
+      value: 'primitives',
+      description:
+        'Generate color palette CSS from current seed colors (16 shades for each).',
+    },
+    {
+      name: 'Rewrite semantic template CSS',
+      value: 'semantics',
+      description: 'Write a CSS file with semantic custom properties.',
+    },
   ];
 
   if (resolvedSeedNames(config).length > 0) {
     choices.push({
       name: 'Prefill empty semantic color tokens',
       value: 'prefill',
+      description:
+        'Prefill primary background/text colors with appropriate color shades.',
     });
   }
 
@@ -49,7 +69,7 @@ async function runGapMenu(initial: ArgotConfig): Promise<void> {
 
   for (;;) {
     const choice = await select<GapChoice>({
-      message: 'This project already has Argot config / styles.',
+      message: chalk.yellow('This project already has Argot config'),
       choices: gapMenuChoices(config),
       default: 'seeds',
     });
@@ -61,8 +81,7 @@ async function runGapMenu(initial: ArgotConfig): Promise<void> {
     try {
       switch (choice) {
         case 'seeds':
-          await runSeedEditor(config);
-          config = (await getConfig()) ?? config;
+          config = await runSeedEditor(config);
           break;
         case 'primitives':
           await gapRegeneratePrimitives(config);

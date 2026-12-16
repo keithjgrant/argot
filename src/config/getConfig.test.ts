@@ -26,6 +26,33 @@ describe('getConfig', () => {
     });
   });
 
+  test('should reload .argot.json after the file changes on disk', async (t) => {
+    const cwd = workspace(t);
+    const filePath = path.join(cwd, '.argot.json');
+    fs.writeFileSync(
+      filePath,
+      JSON.stringify({
+        scaffoldDirectory: 'styles',
+        palette: { seedColors: [] },
+      }),
+    );
+    await withCwd(t, cwd, async () => {
+      assert.deepEqual((await getConfig())?.palette?.seedColors, []);
+      fs.writeFileSync(
+        filePath,
+        JSON.stringify({
+          scaffoldDirectory: 'styles',
+          palette: {
+            seedColors: [{ name: 'brand', color: '#009366' }],
+          },
+        }),
+      );
+      assert.deepEqual((await getConfig())?.palette?.seedColors, [
+        { name: 'brand', color: '#009366' },
+      ]);
+    });
+  });
+
   test('should load .argot.json', async (t) => {
     const cwd = workspace(t);
     const palette = {

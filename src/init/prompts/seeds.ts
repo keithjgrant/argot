@@ -1,7 +1,7 @@
 import Color from 'colorjs.io';
 import { confirm, input, select } from '@inquirer/prompts';
 import { parseCssColor } from '../../palette/parseCssColor.ts';
-import { generateName } from '../../palette/generateName.ts';
+import { promptSeedNameAndColor } from '../../palette/promptSeed.ts';
 import type { OklchColor } from '../../palette/types.ts';
 import type { SeedColor } from '../../config/types.ts';
 
@@ -14,14 +14,79 @@ function formatOklchColor({ l, c, h }: OklchColor): string {
   });
 }
 
+function hasLowChromaSeed(seeds: SeedColor[]): boolean {
+  for (const seed of seeds) {
+    const color = typeof seed === 'string' ? seed : seed.color;
+    try {
+      if (parseCssColor(color).c < NEUTRAL_OFFER_MIN_CHROMA) {
+        return true;
+      }
+    } catch {
+      // ignore invalid mid-loop
+    }
+  }
+  return false;
+}
+
+function shouldOfferNeutralSeed(
+  existingSeeds: SeedColor[],
+  primary: SeedColor,
+  coords: OklchColor,
+): boolean {
+  if (existingSeeds.length > 0) {
+    return false;
+  }
+  if (coords.c < NEUTRAL_OFFER_MIN_CHROMA) {
+    return false;
+  }
+  const seeds = [...existingSeeds, primary];
+  if (seeds.length !== 1) {
+    return false;
+  }
+  return !hasLowChromaSeed(seeds);
+}
+
+/**
+ * Prompt for one new seed; when it is the project's first seed and chroma is
+ * high enough, optionally add a derived neutral (returned before the primary).
+ */
+async function promptSeedsToAdd(
+  existingSeeds: SeedColor[],
+): Promise<SeedColor[]> {
+  const { name, color } = await promptSeedNameAndColor();
+  const coords = parseCssColor(color);
+  const primary: SeedColor = { name, color };
+
+  if (!shouldOfferNeutralSeed(existingSeeds, primary, coords)) {
+    return [primary];
+  }
+
+  const addNeutral = await confirm({
+    message: 'Generate a neutral/gray from your seed?',
+    default: true,
+  });
+  if (!addNeutral) {
+    return [primary];
+  }
+
+  const neutralName = await input({
+    message: 'Name for neutral seed',
+    default: 'gray',
+  });
+  const neutral = deriveNeutralSeed(coords, neutralName.trim() || 'gray');
+  return [neutral, primary];
+}
+
 async function promptPaletteSeeds(): Promise<SeedColor[]> {
   const when = await select<'add' | 'skip'>({
     message: 'Palette seeds',
     choices: [
       { name: 'Add seeds now', value: 'add' },
       {
-        name: 'Skip for now (empty seedColors; regenerate later)',
+        name: 'Skip for now',
         value: 'skip',
+        description:
+          'To add seeds later, re-run `npx argot init` or use `npx argot palette --add`.',
       },
     ],
     default: 'add',
@@ -34,50 +99,8 @@ async function promptPaletteSeeds(): Promise<SeedColor[]> {
   const seeds: SeedColor[] = [];
 
   for (;;) {
-    const colorInput = await input({
-      message: 'Seed color (hex, oklch, …)',
-      validate(value) {
-        if (!value.trim()) {
-          return 'Enter a color value';
-        }
-        try {
-          parseCssColor(value);
-          return true;
-        } catch (error) {
-          return error instanceof Error ? error.message : String(error);
-        }
-      },
-    });
-
-    const coords = parseCssColor(colorInput);
-    const defaultName = generateName(coords);
-    const nameInput = await input({
-      message: 'Seed name',
-      default: defaultName,
-    });
-    const name = nameInput.trim() || defaultName;
-    const color = colorInput.trim();
-    seeds.push({ name, color });
-
-    if (
-      seeds.length === 1 &&
-      coords.c >= NEUTRAL_OFFER_MIN_CHROMA &&
-      !(await hasLowChromaSeed(seeds))
-    ) {
-      const addNeutral = await confirm({
-        message:
-          'Generate a neutral scale from your seed? (0.007 chroma, hue from seed)',
-        default: true,
-      });
-      if (addNeutral) {
-        const neutralName = await input({
-          message: 'Name for neutral seed',
-          default: 'gray',
-        });
-        const neutral = deriveNeutralSeed(coords, neutralName.trim() || 'gray');
-        seeds.unshift(neutral);
-      }
-    }
+    const additions = await promptSeedsToAdd(seeds);
+    seeds.push(...additions);
 
     const addAnother = await confirm({
       message: 'Add another seed?',
@@ -89,20 +112,6 @@ async function promptPaletteSeeds(): Promise<SeedColor[]> {
   }
 
   return seeds;
-}
-
-async function hasLowChromaSeed(seeds: SeedColor[]): Promise<boolean> {
-  for (const seed of seeds) {
-    const color = typeof seed === 'string' ? seed : seed.color;
-    try {
-      if (parseCssColor(color).c < NEUTRAL_OFFER_MIN_CHROMA) {
-        return true;
-      }
-    } catch {
-      // ignore invalid mid-loop
-    }
-  }
-  return false;
 }
 
 /** Hue from `first`, chroma 0.007; same lightness as the seed. */
@@ -119,6 +128,7 @@ export {
   deriveNeutralSeed,
   formatOklchColor,
   promptPaletteSeeds,
+  promptSeedsToAdd,
   NEUTRAL_CHROMA,
   NEUTRAL_OFFER_MIN_CHROMA,
 };

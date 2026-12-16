@@ -24,13 +24,13 @@ async function runInit(config: ArgotConfig | undefined): Promise<void> {
 
 async function runEntry(): Promise<void> {
   const choice = await select<EntryChoice>({
-    message: 'Get started with Argot?',
+    message: 'Argot: initial a CSS workspace',
     choices: [
       {
         name: 'Use recommended defaults',
         value: 'recommended',
         description:
-          'Core semantics, default paths; still prompts for palette seeds',
+          'Core semantic tokens, default paths; still prompts for palette seeds',
       },
       { name: 'Customize setup', value: 'customize' },
       { name: 'Cancel', value: 'cancel' },

@@ -1,5 +1,6 @@
 import { select } from '@inquirer/prompts';
-import { promptSeedNameAndColor } from '../../palette/promptSeed.ts';
+import chalk from 'chalk';
+import { promptSeedsToAdd } from '../prompts/seeds.ts';
 import {
   addSeedToConfig,
   removeSeedFromConfig,
@@ -11,12 +12,12 @@ import type { ArgotConfig } from '../../config/types.ts';
 
 type SeedAction = 'add' | 'remove' | 'done';
 
-async function runSeedEditor(config: ArgotConfig): Promise<void> {
+async function runSeedEditor(config: ArgotConfig): Promise<ArgotConfig> {
   let current = config;
 
   for (;;) {
     const action = await select<SeedAction>({
-      message: 'Seed actions',
+      message: 'Editing color seeds',
       choices: [
         { name: 'Add a seed', value: 'add' },
         { name: 'Remove a seed', value: 'remove' },
@@ -26,16 +27,24 @@ async function runSeedEditor(config: ArgotConfig): Promise<void> {
     });
 
     if (action === 'done') {
-      return;
+      return current;
     }
 
     if (action === 'add') {
-      const { name, color } = await promptSeedNameAndColor();
-      current = addSeedToConfig(current, name, color);
+      const existing = current.palette?.seedColors ?? [];
+      const additions = await promptSeedsToAdd([...existing]);
+      for (const seed of additions) {
+        const name = typeof seed === 'string' ? undefined : seed.name;
+        const color = typeof seed === 'string' ? seed : seed.color;
+        if (!name) {
+          continue;
+        }
+        current = addSeedToConfig(current, name, color);
+      }
     } else {
       const names = resolvedSeedNames(current);
       if (names.length === 0) {
-        console.log('No seeds in config.\n');
+        console.log(chalk.yellow('No seeds in config.\n'));
         continue;
       }
       const name = await select({
