@@ -5,5 +5,13 @@
 - link to curve help/docs
 - make colors.io output hue with `deg` unit
 - remove palette.output and semantics.output config (conflicts w/
-  scaffoldDirectory)
-- add semantics.prefill option for prefilling
+  scaffoldDirectory) OR rework them to be relative to scaffoldDirectory and
+  unsure they are followed everywhere
+
+## Update website docs
+
+- `npx argot init`
+- `npx argot palette --add`
+- `npx argot palette --remove`
+- `npx argot semantics --populate <scale>`
+- new `semantics` shape (`set`, `prefill`, `colorScheme`)

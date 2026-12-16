@@ -2,6 +2,7 @@ import path from 'node:path';
 import { templates } from '../../scaffold/templates.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
+import { resolveSemanticPrefill } from '../../semantics/resolvePrefill.ts';
 import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
@@ -37,8 +38,9 @@ function planInitWrite(
       : `from seeds: ${seeds.map((s) => (typeof s === 'string' ? s : (s.name ?? '?'))).join(', ')}`;
 
   const semanticsSet = config.semantics?.set ?? 'core';
-  const semanticsSummary = semanticPrefill
-    ? `${semanticsSet}, prefilled from ${semanticPrefill.scale}`
+  const prefill = resolveSemanticPrefill(config, semanticPrefill);
+  const semanticsSummary = prefill
+    ? `${semanticsSet}, prefilled from ${prefill.scale}`
     : `${semanticsSet}, empty template`;
 
   return {

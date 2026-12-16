@@ -6,6 +6,7 @@ import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.
 import { writeArgotConfig } from '../../config/writeArgotConfig.ts';
 import { logWritten } from '../../cli/print.ts';
 import { applySemanticPrefillForConfig } from '../../semantics/prefillFile.ts';
+import { resolveSemanticPrefill } from '../../semantics/resolvePrefill.ts';
 import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
@@ -30,8 +31,9 @@ function applyInit(
   fs.mkdirSync(path.resolve(cwd, directory), { recursive: true });
   const scaffold = writeScaffold(directory, config);
 
-  if (semanticPrefill) {
-    applySemanticPrefillForConfig(config, semanticPrefill, {
+  const prefill = resolveSemanticPrefill(config, semanticPrefill);
+  if (prefill) {
+    applySemanticPrefillForConfig(config, prefill, {
       createIfMissing: true,
     });
   }

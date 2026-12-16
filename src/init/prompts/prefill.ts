@@ -1,42 +1,23 @@
 import { confirm, select } from '@inquirer/prompts';
-import { parseCssColor } from '../../palette/parseCssColor.ts';
 import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
-import type {
-  SemanticColorMode,
-  SemanticPrefillRequest,
-} from '../../semantics/populate.ts';
+import {
+  colorSchemeToPrefillMode,
+  DEFAULT_SEMANTIC_COLOR_SCHEME,
+} from '../../semantics/colorScheme.ts';
+import {
+  pickDefaultPrefillScale,
+  semanticPrefillRequest,
+} from '../../semantics/resolvePrefill.ts';
+import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
-const NEUTRAL_MAX_CHROMA = 0.03;
-
-function pickDefaultPrefillScale(config: ArgotConfig): string | undefined {
-  const names = resolvedSeedNames(config);
-  if (names.length === 0) {
-    return undefined;
-  }
-  if (names.includes('gray')) {
-    return 'gray';
-  }
-
-  const seeds = config.palette?.seedColors ?? [];
-  for (let index = 0; index < seeds.length; index++) {
-    const seed = seeds[index];
-    const color = typeof seed === 'string' ? seed : seed.color;
-    try {
-      if (parseCssColor(color).c < NEUTRAL_MAX_CHROMA) {
-        return names[index] ?? names[0];
-      }
-    } catch {
-      // skip invalid
-    }
-  }
-
-  return names[0];
+interface PromptedSemanticPrefill {
+  scale: string;
 }
 
 async function promptSemanticPrefill(
   config: ArgotConfig,
-): Promise<SemanticPrefillRequest | undefined> {
+): Promise<PromptedSemanticPrefill | undefined> {
   const names = resolvedSeedNames(config);
   if (names.length === 0) {
     return undefined;
@@ -61,17 +42,56 @@ async function promptSemanticPrefill(
     default: defaultScale,
   });
 
-  const mode = await select<SemanticColorMode>({
-    message: 'Color modes',
-    choices: [
-      { name: 'both (light-dark())', value: 'both' },
-      { name: 'light only', value: 'light' },
-      { name: 'dark only', value: 'dark' },
-    ],
-    default: 'both',
-  });
-
-  return { scale, mode };
+  return { scale };
 }
 
-export { pickDefaultPrefillScale, promptSemanticPrefill };
+function toPrefillRequest(
+  config: ArgotConfig,
+  prompted: PromptedSemanticPrefill,
+): SemanticPrefillRequest {
+  const colorScheme =
+    config.semantics?.colorScheme ?? DEFAULT_SEMANTIC_COLOR_SCHEME;
+  return {
+    scale: prompted.scale,
+    mode: colorSchemeToPrefillMode(colorScheme),
+  };
+}
+
+async function resolveInitSemanticPrefill(config: ArgotConfig): Promise<{
+  config: ArgotConfig;
+  semanticPrefill?: SemanticPrefillRequest;
+}> {
+  const fromConfig = semanticPrefillRequest(config);
+  if (fromConfig) {
+    return { config, semanticPrefill: fromConfig };
+  }
+
+  const prompted = await promptSemanticPrefill(config);
+  if (!prompted) {
+    return {
+      config: {
+        ...config,
+        semantics: {
+          set: config.semantics?.set ?? 'core',
+          ...config.semantics,
+          prefill: false,
+        },
+      },
+      semanticPrefill: undefined,
+    };
+  }
+
+  return {
+    config: {
+      ...config,
+      semantics: {
+        set: config.semantics?.set ?? 'core',
+        ...config.semantics,
+        prefill: prompted.scale,
+      },
+    },
+    semanticPrefill: toPrefillRequest(config, prompted),
+  };
+}
+
+export { promptSemanticPrefill, resolveInitSemanticPrefill };

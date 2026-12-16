@@ -3,6 +3,7 @@ import { confirm } from '@inquirer/prompts';
 import { planInitWrite, formatInitPlanSummary } from '../write/plan.ts';
 import { applyInit, printApplyResult } from '../write/apply.ts';
 import { printInitSuccess } from '../write/success.ts';
+import { warnMissingPrefillSeed } from '../warnMissingPrefillSeed.ts';
 import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
@@ -25,6 +26,7 @@ async function finishInit(
   }
 
   try {
+    warnMissingPrefillSeed(config);
     const result = applyInit(config, process.cwd(), { semanticPrefill });
     printApplyResult(result);
     printInitSuccess(config);

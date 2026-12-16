@@ -5,6 +5,15 @@ orchestrator) that consolidates scaffold / palette / semantics setup. Broader
 workflow context and phasing live in
 [scaffold-workflow.md](./scaffold-workflow.md).
 
+## NOTE
+
+Changes since this document was written:
+
+- Config options `semantic.prefill` and `semantic.colorScheme` have been added.
+  These are used to determine whether to prefill key semantic custom properties
+  when writing the template, rather than presenting prefill as a separate
+  option.
+
 ## Goals
 
 - write `.argot.json` (if not present)
@@ -234,6 +243,8 @@ prompts; paste result back into the color input. Full browser→CLI bridge later
 
 **Prefill prompt only if ≥1 seed color is defined.** Otherwise write an empty
 template and skip — no populate question.
+
+_note_ See changes under NOTE at the top of this file
 
 When seeds exist:
 

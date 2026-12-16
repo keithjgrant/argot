@@ -4,6 +4,7 @@ import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import { parseColorMode } from './populate.ts';
 import { writePopulatedSemantics } from './prefillFile.ts';
+import { semanticsTokenOptions } from './semanticsOptions.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const USAGE = `Usage: argot semantics [output.css] [--extended] [--force] [--dry-run]
@@ -70,11 +71,14 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     return;
   }
 
-  const result = writeTemplate(
-    output,
-    { extended },
-    { force: values.force === true, dryRun: values['dry-run'] === true },
-  );
+  const tokenOptions = {
+    ...semanticsTokenOptions(config),
+    extended,
+  };
+  const result = writeTemplate(output, tokenOptions, {
+    force: values.force === true,
+    dryRun: values['dry-run'] === true,
+  });
   logWritten(result.path, { dryRun: !result.written });
 }
 

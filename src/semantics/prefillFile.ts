@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getScaffoldDirectory } from '../config/util.ts';
 import { generateCss } from './generate.ts';
+import { semanticsTokenOptions } from './semanticsOptions.ts';
 import { writeOutput } from '../lib/writeOutput.ts';
 import {
   populateSemanticColors,
@@ -18,10 +19,12 @@ function applySemanticPrefill(
   request: SemanticPrefillRequest,
   {
     force = false,
+    config,
     extended = false,
     createIfMissing = false,
   }: {
     force?: boolean;
+    config?: ArgotConfig;
     extended?: boolean;
     createIfMissing?: boolean;
   } = {},
@@ -32,7 +35,7 @@ function applySemanticPrefill(
   if (fs.existsSync(resolved)) {
     css = fs.readFileSync(resolved, 'utf8');
   } else if (createIfMissing) {
-    css = generateCss({ extended });
+    css = generateCss(config ? semanticsTokenOptions(config) : { extended });
   } else {
     throw new Error(`Semantic CSS not found: ${resolved}`);
   }
@@ -51,6 +54,7 @@ function applySemanticPrefillForConfig(
   const output = config.semantics?.output ?? semanticsOutputPath(config);
   return applySemanticPrefill(output, request, {
     ...options,
+    config,
     extended,
     createIfMissing: options.createIfMissing,
   });
@@ -63,14 +67,13 @@ function writePopulatedSemantics(
   request: SemanticPrefillRequest,
   writeOptions: { force?: boolean; dryRun?: boolean } = {},
 ): { path: string; css: string; written: boolean } {
-  const extended = config.semantics?.set === 'extended';
   let css: string;
   const resolved = path.resolve(outPath);
 
   if (fs.existsSync(resolved)) {
     css = fs.readFileSync(resolved, 'utf8');
   } else {
-    css = generateCss({ extended });
+    css = generateCss(semanticsTokenOptions(config));
   }
 
   css = populateSemanticColors(css, request, {

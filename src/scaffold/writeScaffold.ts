@@ -5,6 +5,9 @@ import type { WriteOutputOptions } from '../lib/writeOutput.ts';
 import { templates } from './templates.ts';
 import { writePalette } from '../palette/node.ts';
 import { writeTemplate } from '../semantics/generate.ts';
+import { applySemanticPrefill } from '../semantics/prefillFile.ts';
+import { semanticPrefillRequest } from '../semantics/resolvePrefill.ts';
+import { semanticsTokenOptions } from '../semantics/semanticsOptions.ts';
 import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
 export interface WriteScaffoldOptions extends WriteOutputOptions {
@@ -98,13 +101,17 @@ function writeScaffold(
   if (shouldWriteTarget(semanticsPath, missingOnly)) {
     const semanticsResult = writeTemplate(
       semanticsPath,
-      { extended: semanticsExtended(config) },
+      semanticsTokenOptions(config),
       writeOpts,
     );
     files.push({
       path: semanticsResult.path,
       written: semanticsResult.written,
     });
+    const prefill = semanticPrefillRequest(config);
+    if (prefill && !dryRun && semanticsResult.written) {
+      applySemanticPrefill(semanticsResult.path, prefill, { config });
+    }
   } else {
     files.push({ path: semanticsPath, written: false });
   }
@@ -120,10 +127,6 @@ function paletteDefinition(config: ArgotConfig): PaletteDefinition {
   if (!config.palette) return {};
   const { output, ...definition } = config.palette;
   return definition;
-}
-
-function semanticsExtended(config: ArgotConfig): boolean {
-  return config.semantics?.set === 'extended';
 }
 
 export { writeScaffold };

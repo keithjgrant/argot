@@ -7,9 +7,11 @@ import { writeTemplate } from '../../semantics/generate.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
-import { promptSemanticPrefill } from '../prompts/prefill.ts';
-import { applySemanticPrefillForConfig } from '../../semantics/prefillFile.ts';
-import { logWritten, printError } from '../../cli/print.ts';
+import { applySemanticPrefill } from '../../semantics/prefillFile.ts';
+import { semanticPrefillRequest } from '../../semantics/resolvePrefill.ts';
+import { semanticsTokenOptions } from '../../semantics/semanticsOptions.ts';
+import { logWritten } from '../../cli/print.ts';
+import { warnMissingPrefillSeed } from '../warnMissingPrefillSeed.ts';
 import { printInitStatus } from './status.ts';
 import { runSeedEditor } from './editSeeds.ts';
 import type { ArgotConfig } from '../../config/types.ts';
@@ -23,7 +25,7 @@ async function gapRewriteSemantics(config: ArgotConfig): Promise<void> {
   const output = path.join(getScaffoldDirectory(config), 'vars-semantic.css');
   const extended = config.semantics?.set === 'extended';
   const proceed = await confirm({
-    message: `Rewrite ${output} from the ${extended ? 'extended' : 'core'} template?`,
+    message: `Rewrite '${output}' using ${extended ? 'extended' : 'core'} tokens?`,
     default: false,
   });
   if (!proceed) {
@@ -31,16 +33,25 @@ async function gapRewriteSemantics(config: ArgotConfig): Promise<void> {
   }
 
   fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
-  const result = writeTemplate(output, { extended }, { force: true });
+  warnMissingPrefillSeed(config);
+  const result = writeTemplate(output, semanticsTokenOptions(config), {
+    force: true,
+  });
   const display =
     path.relative(process.cwd(), result.path) || path.basename(result.path);
   logWritten(display, { dryRun: !result.written });
+
+  const prefill = semanticPrefillRequest(config);
+  if (prefill && result.written) {
+    applySemanticPrefill(result.path, prefill, { config });
+  }
   console.log('');
 }
 
 async function gapScaffoldMissing(config: ArgotConfig): Promise<void> {
   const directory = getScaffoldDirectory(config);
   fs.mkdirSync(path.resolve(directory), { recursive: true });
+  warnMissingPrefillSeed(config);
   const result = writeScaffold(directory, config, { missingOnly: true });
   let wroteAny = false;
   for (const file of result.files) {
@@ -56,29 +67,10 @@ async function gapScaffoldMissing(config: ArgotConfig): Promise<void> {
   }
 }
 
-async function gapPrefillSemantics(config: ArgotConfig): Promise<void> {
-  const prefill = await promptSemanticPrefill(config);
-  if (!prefill) {
-    return;
-  }
-
-  try {
-    const resolved = applySemanticPrefillForConfig(config, prefill);
-    const display =
-      path.relative(process.cwd(), resolved) || path.basename(resolved);
-    logWritten(display);
-    console.log('');
-  } catch (error) {
-    printError(error);
-    console.log('');
-  }
-}
-
 export {
   gapRegeneratePrimitives,
   gapRewriteSemantics,
   gapScaffoldMissing,
-  gapPrefillSemantics,
   printInitStatus,
   runSeedEditor,
 };

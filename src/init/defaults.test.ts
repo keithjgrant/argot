@@ -11,7 +11,7 @@ describe('recommendedDefaults', () => {
         destination: 'dist/styles.css',
       },
       palette: { seedColors: [] },
-      semantics: { set: 'core' },
+      semantics: { set: 'core', colorScheme: 'light dark', prefill: false },
     });
   });
 });

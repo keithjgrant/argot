@@ -1,8 +1,6 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
-import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
 import {
-  gapPrefillSemantics,
   gapRegeneratePrimitives,
   gapRewriteSemantics,
   gapScaffoldMissing,
@@ -12,13 +10,7 @@ import {
 import type { ArgotConfig } from '../../config/types.ts';
 
 type GapChoice =
-  | 'seeds'
-  | 'primitives'
-  | 'semantics'
-  | 'prefill'
-  | 'scaffold'
-  | 'status'
-  | 'quit';
+  'seeds' | 'primitives' | 'semantics' | 'scaffold' | 'status' | 'quit';
 
 type Choice = {
   name: string;
@@ -26,7 +18,7 @@ type Choice = {
   description?: string;
 };
 
-function gapMenuChoices(config: ArgotConfig) {
+function gapMenuChoices(_config: ArgotConfig) {
   const choices: Choice[] = [
     {
       name: 'Add or edit palette seed colors',
@@ -42,18 +34,10 @@ function gapMenuChoices(config: ArgotConfig) {
     {
       name: 'Rewrite semantic template CSS',
       value: 'semantics',
-      description: 'Write a CSS file with semantic custom properties.',
+      description:
+        'Write a CSS file with semantic custom properties (prefills when semantics.prefill names a seed).',
     },
   ];
-
-  if (resolvedSeedNames(config).length > 0) {
-    choices.push({
-      name: 'Prefill empty semantic color tokens',
-      value: 'prefill',
-      description:
-        'Prefill primary background/text colors with appropriate color shades.',
-    });
-  }
 
   choices.push(
     { name: 'Scaffold missing files only', value: 'scaffold' },
@@ -88,9 +72,6 @@ async function runGapMenu(initial: ArgotConfig): Promise<void> {
           break;
         case 'semantics':
           await gapRewriteSemantics(config);
-          break;
-        case 'prefill':
-          await gapPrefillSemantics(config);
           break;
         case 'scaffold':
           await gapScaffoldMissing(config);

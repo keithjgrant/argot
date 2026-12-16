@@ -50,6 +50,41 @@ describe('writeScaffold', () => {
     );
   });
 
+  test('should write color-scheme when semantics.colorScheme is set', (t) => {
+    const cwd = workspace(t);
+    writeScaffold(cwd, {
+      semantics: { set: 'core', colorScheme: 'dark light' },
+    });
+    assert.match(
+      fs.readFileSync(path.join(cwd, 'vars-semantic.css'), 'utf8'),
+      /^:root \{\n {2}color-scheme: dark light;\n/,
+    );
+  });
+
+  test('should prefill semantic colors when semantics.prefill is enabled', (t) => {
+    const cwd = workspace(t);
+    const config: ArgotConfig = {
+      palette: {
+        version: 1,
+        seedColors: [{ name: 'gray', color: 'oklch(60% 0.007 250)' }],
+      },
+      semantics: {
+        set: 'core',
+        colorScheme: 'light dark',
+        prefill: 'gray',
+      },
+    };
+    writeScaffold(cwd, config);
+    const semantics = fs.readFileSync(
+      path.join(cwd, 'vars-semantic.css'),
+      'utf8',
+    );
+    assert.match(
+      semantics,
+      /--bg-main: light-dark\(var\(--gray-2\), var\(--gray-13\)\);/,
+    );
+  });
+
   test('should use palette and semantics settings from config', (t) => {
     const cwd = workspace(t);
     const config: ArgotConfig = {

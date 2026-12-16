@@ -31,14 +31,22 @@ function writeTemplate(
  * @param {{ extended?: boolean }} [options]
  */
 function generateCss(options: TokenOptions = {}): string {
-  return renderCss(loadTokens(options));
+  const { colorScheme, ...tokenOptions } = options;
+  return renderCss(loadTokens(tokenOptions), colorScheme);
 }
 
 /**
  * Build a :root CSS template from loaded sections.
  */
-function renderCss(sections: readonly TokenSection[]): string {
+function renderCss(
+  sections: readonly TokenSection[],
+  colorScheme?: TokenOptions['colorScheme'],
+): string {
   const blocks = [];
+
+  if (colorScheme) {
+    blocks.push(`  color-scheme: ${colorScheme};`);
+  }
 
   for (const section of sections) {
     const { label, tokens } = section;
