@@ -281,8 +281,7 @@ Exported types include `TokenOptions`, `TokenRecord`, `TokenSection`,
 Empty values render as empty declarations. Loading/index helpers are not public
 package exports.
 
-Vocabulary overview: [Semantic
-tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
+Vocabulary overview: [Semantic tokens]({{ '/docs/tokens/' | url }}).
 
 ## `argot-css/processor`
 
@@ -346,4 +345,4 @@ tooling.
 - [CLI]({{ '/docs/reference/cli/' | url }})
 - [Technical details]({{ '/docs/reference/technical/' | url }})
 - [Palette generator]({{ '/docs/scaffold/palette-generator/' | url }})
-- [Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }})
+- [Semantic tokens]({{ '/docs/tokens/' | url }})

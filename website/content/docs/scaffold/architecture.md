@@ -79,8 +79,7 @@ other non-semantic scales you choose to hand-author. Often produced by the
 
 Intent names from Argot’s vocabulary (`--text-primary`, `--bg-raised`,
 `--space-md`, …) mapped to primitives or literals. Start from `argot semantics`
-or the packaged templates; see [Semantic
-tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
+or the packaged templates; see [Semantic tokens]({{ '/docs/tokens/' | url }}).
 
 ### `layout.css`
 

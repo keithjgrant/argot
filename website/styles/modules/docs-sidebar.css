@@ -10,7 +10,7 @@
   border-right: 1px solid var(--border-color-subtle);
   background: var(--bg-main);
   font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
+  line-height: 1.9;
 
   @media (width < 1000px) {
     font-size: var(--font-size-sm);
@@ -18,8 +18,10 @@
   }
 
   & > p {
-    color: var(--text-subtle);
-    font-weight: var(--font-weight-normal);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-black);
+    text-transform: uppercase;
+    font-size: var(--font-size-sm);
 
     &:not(:first-child) {
       margin-block-start: var(--space-md);
@@ -27,7 +29,7 @@
   }
 
   & > ul {
-    padding-inline-start: 0;
+    padding-inline-start: var(--space-sm);
     list-style: none;
 
     & ul {
@@ -47,7 +49,8 @@
   }
 
   & a[aria-current] {
-    color: var(--text-primary);
+    color: var(--text-interactive);
+    font-weight: var(--font-weight-bold);
   }
 }
 

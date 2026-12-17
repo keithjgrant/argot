@@ -205,7 +205,7 @@ CSS without writing it to disc.
 ## Semantic properties
 
 The following options control Argot's [semantic
-tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
+tokens]({{ '/docs/tokens/' | url }}).
 
 ### Semantic output file
 

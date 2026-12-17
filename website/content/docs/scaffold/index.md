@@ -76,7 +76,7 @@ of the first-run wizard:
 
 - Add or edit palette seed colors
 - Regenerate color primitives CSS
-- Rewrite the semantic template CSS (respects `semantics.prefill` when set)
+- Rewrite semantic CSS from `semantics.set` and `semantics.prefill` in config
 - Scaffold **missing** files only
 - Show status / what exists
 
@@ -157,8 +157,9 @@ palette scale:
 npx argot semantics --populate gray
 ```
 
-Browse the vocabulary: [Browse tokens]({{ '/docs/tokens/' | url }}). Model:
-[Custom property structure]({{ '/docs/custom-property-structure/' | url }}).
+Browse the vocabulary: [Browse tokens]({{ '/docs/tokens/reference/' | url }}).
+Model: [Custom property
+structure]({{ '/docs/custom-property-structure/' | url }}).
 
 ### Process CSS
 
@@ -178,8 +179,7 @@ started]({{ '/docs/getting-started/' | url }}).
   and file responsibilities
 - [Palette generator]({{ '/docs/scaffold/palette-generator/' | url }}) — seeds
   and scales
-- [Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) — shared
-  vocabulary
+- [Semantic tokens]({{ '/docs/tokens/' | url }}) — shared vocabulary
 - [Configuration]({{ '/docs/reference/configuration/' | url }}) — `.argot.json`
   shape
 - [Getting started]({{ '/docs/getting-started/' | url }}) — install + init +

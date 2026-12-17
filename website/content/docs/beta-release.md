@@ -52,9 +52,9 @@ the model I've had in mind for them.
 
 ## Semantic token set may change
 
-The set of [semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) has
-only been battle tested on a few smaller-scale projects. There is a chance these
-will change prior to a v1.0 release; **I welcome feedback** to help refine them.
+The set of [semantic tokens]({{ '/docs/tokens/' | url }}) has only been battle
+tested on a few smaller-scale projects. There is a chance these will change
+prior to a v1.0 release; **I welcome feedback** to help refine them.
 
 As mentioned above, the semantic custom properties this produces are your CSS to
 do with as you need. Add to them or skip the ones you don't need.

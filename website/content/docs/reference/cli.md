@@ -49,7 +49,7 @@ Dispatch rules:
 
 Deep dives: [Getting started]({{ '/docs/getting-started/' | url }}),
 [Processor]({{ '/docs/processor/' | url }}), [Semantic
-tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}), [Palette
+tokens]({{ '/docs/tokens/' | url }}), [Palette
 generator]({{ '/docs/scaffold/palette-generator/' | url }}), [Init &
 scaffold]({{ '/docs/scaffold/' | url }}).
 
@@ -76,8 +76,8 @@ npx argot init
 
 **Config already present**
 
-Opens a gap menu: add/edit seeds, regenerate primitives, rewrite the semantic
-template, scaffold missing files only, or show status.
+Opens a gap menu: add/edit seeds, regenerate primitives, rewrite semantic CSS
+from config, scaffold missing files only, or show status.
 
 See [Getting started]({{ '/docs/getting-started/' | url }}) and
 [Scaffold]({{ '/docs/scaffold/' | url }}).

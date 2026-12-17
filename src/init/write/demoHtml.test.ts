@@ -36,8 +36,8 @@ describe('generateDemoHtml', () => {
     assert.match(html, /--_c: var\(--brand-1\)/);
     assert.match(html, /--_c: var\(--brand-16\)/);
     assert.match(html, /--_c: var\(--accent-8\)/);
-    assert.match(html, /Semantic surfaces/);
-    assert.match(html, /semantic-panel--main/);
+    assert.match(html, /Semantic colors/);
+    assert.match(html, /semantic-panel/);
   });
 
   test('should note when no seeds are configured', () => {
@@ -69,7 +69,9 @@ describe('writeInitDemoHtml', () => {
     const resolved = path.resolve(cwd, 'demo.html');
     fs.writeFileSync(resolved, 'keep');
     const forcePaths = new Set([resolved]);
-    const result = writeInitDemoHtml(recommendedDefaults(), cwd, { forcePaths });
+    const result = writeInitDemoHtml(recommendedDefaults(), cwd, {
+      forcePaths,
+    });
     assert.equal(result.written, true);
     assert.notEqual(fs.readFileSync(resolved, 'utf8'), 'keep');
   });

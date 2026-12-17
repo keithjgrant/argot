@@ -205,6 +205,5 @@ UI.
 ## Related
 
 - [Scaffold]({{ '/docs/scaffold/' | url }}) — where primitives sit in the tree
-- [Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) — map scales
-  to intent
+- [Semantic tokens]({{ '/docs/tokens/' | url }}) — map scales to intent
 - [Custom property structure]({{ '/docs/custom-property-structure/' | url }})

@@ -8,6 +8,10 @@
   margin-block-start: var(--_prose-flow, 1em);
 }
 
+.prose > h1:first-child {
+  margin-block-end: var(--space-xl);
+}
+
 .page-single-col {
   --content-max-width: 1280px;
 }

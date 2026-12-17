@@ -36,7 +36,7 @@ function printInitSuccess(config: ArgotConfig): void {
       ' in a browser to preview your palette and semantic colors',
   );
   console.log('  4. Define semantic properties in ' + semanticPath);
-  console.log(chalk.dim('       (docs: /docs/tokens/)'));
+  console.log(chalk.dim('       (docs: /docs/tokens/reference/)'));
   console.log('');
 }
 

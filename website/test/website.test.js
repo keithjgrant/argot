@@ -199,7 +199,7 @@ describe('watch mode', () => {
         );
         const page = path.join(
           cwd,
-          'website/_site/docs/tokens/color-text/index.html',
+          'website/_site/docs/tokens/reference/color-text/index.html',
         );
         await until(
           () =>
@@ -312,7 +312,7 @@ for (const prefix of ['/', '/argot/']) {
       for (const section of reference.sections) {
         const file = path.join(
           output,
-          'docs/tokens',
+          'docs/tokens/reference',
           section.slug,
           'index.html',
         );
@@ -372,7 +372,7 @@ for (const prefix of ['/', '/argot/']) {
 
     test('should list every token on the overview', () => {
       const overview = pages.get(
-        path.join(output, 'docs/tokens/index.html'),
+        path.join(output, 'docs/tokens/reference/index.html'),
       ).html;
       assert.equal(
         [...overview.matchAll(/data-token-entry\b/g)].length,
@@ -382,7 +382,7 @@ for (const prefix of ['/', '/argot/']) {
 
     test('should ship hidden filter markup and a module script', () => {
       const overview = pages.get(
-        path.join(output, 'docs/tokens/index.html'),
+        path.join(output, 'docs/tokens/reference/index.html'),
       ).html;
       assert.match(overview, /data-token-filters hidden/);
       assert.doesNotMatch(overview, /data-token-entry[^>]*\bhidden/);

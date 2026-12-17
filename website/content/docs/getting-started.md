@@ -9,7 +9,7 @@ humanReviewed: true
 
 # Getting started
 
-Argot is design to get you quickly from zero to a working stylesheet., then give
+Argot is design to get you quickly from zero to a working stylesheet, then give
 you a processor for daily development.
 
 ## Install
@@ -20,9 +20,6 @@ npm install --save-dev argot-css
 
 Once installed, the CLI binary is `argot`.
 
-For more details on package requirements and library entrypoints, see
-[Installation]({{ '/docs/installation/' | url }}).
-
 ## Initialize a project
 
 To build a CSS workspace, use the interactive CLI command:
@@ -32,17 +29,17 @@ npx argot init
 ```
 
 This will give you the option to **use recommended defaults** for a more
-streamlined process, or **customize setup** for fine tuned control. Either path
+streamlined process, or **customize setup** for fine-tuned control. Either path
 will create an `.argot.json` [config
 file]({{ '/docs/reference/configuration' | url }}) and write a CSS project
 scaffold.
 
 This includes adding _seed colors_ for your color palette. For every seed color
-you add, Argot will generate a 16-shade scale of colors.
+you add, Argot will generate a 16-shade scale of colors from light to dark.
 
 If an Argot config already exists, `argot init` opens a menu providing several
-options for modifying your color palette regenerating portions of your project
-scaffold.
+options for modifying your color palette and regenerating portions of your
+project scaffold.
 
 Details: [Init & scaffold]({{ '/docs/scaffold/' | url }}),
 [Configuration]({{ '/docs/reference/configuration/' | url }}).
@@ -58,8 +55,9 @@ npx argot palette --add brand '#663399'
 npx argot palette --remove brand
 ```
 
-These update seed colors in config and regenerate primitive custom properties
-CSS.
+These commands update seed colors in your config and regenerate primitive custom
+properties CSS. Each seed is identified by a unique alphanumeric name ("brand"
+in the above examples).
 
 ## Process a stylesheet
 
@@ -72,14 +70,14 @@ npx argot styles/index.css dist/styles.css
 ```
 
 If your Argot config file specifies `processor.source` and
-`processor.destination` files, you can run the processor with no path args:
+`processor.destination` files, you can run the processor with no path arguments:
 
 ```bash
 npx argot
 ```
 
-Add this script to your package.json, adjusting the input and output filenames
-as needed:
+Add a script to your package.json. Include the input and output filenames if
+needed:
 
 ```json
 {
@@ -105,8 +103,7 @@ needs. These are all added to your `vars-semantic.css` stylesheet partial when
 initializing a project. For example, `--text-primary` for you main text color or
 `--bg-inset` for inset element background colors.
 
-See [Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) for more
-details.
+See [Semantic tokens]({{ '/docs/tokens/' | url }}) for more details.
 
 ## Next reading
 
