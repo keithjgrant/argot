@@ -9,6 +9,7 @@ import { printPersistResult } from '../../palette/addRemove.ts';
 import { writeSemanticsTemplate } from '../../semantics/writeSemanticsTemplate.ts';
 import { logWritten } from '../../cli/print.ts';
 import { warnMissingPrefillSeed } from '../warnMissingPrefillSeed.ts';
+import { writeInitDemoHtml } from '../write/demoHtml.ts';
 import { printInitStatus } from './status.ts';
 import { runSeedEditor } from './editSeeds.ts';
 import type { ArgotConfig } from '../../config/types.ts';
@@ -45,13 +46,19 @@ async function gapScaffoldMissing(config: ArgotConfig): Promise<void> {
   const directory = getScaffoldDirectory(config);
   fs.mkdirSync(path.resolve(directory), { recursive: true });
   warnMissingPrefillSeed(config);
+  const cwd = process.cwd();
   const result = writeScaffold(directory, config, { missingOnly: true });
   let wroteAny = false;
   for (const file of result.files) {
     if (file.written) {
-      logWritten(path.relative(process.cwd(), file.path) || file.path);
+      logWritten(path.relative(cwd, file.path) || file.path);
       wroteAny = true;
     }
+  }
+  const demo = writeInitDemoHtml(config, cwd);
+  if (demo.written) {
+    logWritten(path.relative(cwd, demo.path) || demo.path);
+    wroteAny = true;
   }
   if (!wroteAny) {
     console.log(chalk.dim('No missing scaffold files to write.\n'));

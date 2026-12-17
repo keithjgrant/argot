@@ -30,7 +30,12 @@ function printInitSuccess(config: ArgotConfig): void {
   console.log(
     chalk.cyan('       npx argot palette --add <color>  (or <name> <color>)'),
   );
-  console.log('  3. Define semantic properties in ' + semanticPath);
+  console.log(
+    '  3. Open ' +
+      chalk.cyan('demo.html') +
+      ' in a browser to preview your palette and semantic colors',
+  );
+  console.log('  4. Define semantic properties in ' + semanticPath);
   console.log(chalk.dim('       (docs: /docs/tokens/)'));
   console.log('');
 }

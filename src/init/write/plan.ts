@@ -3,6 +3,7 @@ import { templates } from '../../scaffold/templates.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
 import { semanticPrefillRequest } from '../../semantics/resolvePrefill.ts';
+import { initDemoHtmlRelativePath } from './demoHtml.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 interface InitPlan {
@@ -27,6 +28,7 @@ function planInitWrite(
     ...templates.map((template) => rel(path.join(scaffoldRoot, template.file))),
     rel(path.join(scaffoldRoot, 'vars-primitive.css')),
     rel(path.join(scaffoldRoot, 'vars-semantic.css')),
+    rel(path.join(cwd, initDemoHtmlRelativePath())),
   ];
 
   const seeds = config.palette?.seedColors ?? [];

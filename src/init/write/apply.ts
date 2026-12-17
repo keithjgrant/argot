@@ -5,6 +5,7 @@ import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
 import { writeArgotConfig } from '../../config/writeArgotConfig.ts';
 import { logWritten } from '../../cli/print.ts';
+import { writeInitDemoHtml } from './demoHtml.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 interface ApplyInitOptions {
@@ -37,12 +38,18 @@ function applyInit(
   const rel = (filePath: string) =>
     path.relative(cwd, filePath) || path.basename(filePath);
 
-  return {
-    configPath: rel(target.path),
-    files: scaffold.files.map((file) => ({
+  const demo = writeInitDemoHtml(config, cwd, { skipPaths, forcePaths });
+  const files = [
+    ...scaffold.files.map((file) => ({
       path: rel(file.path),
       written: file.written,
     })),
+    { path: rel(demo.path), written: demo.written },
+  ];
+
+  return {
+    configPath: rel(target.path),
+    files,
   };
 }
 

@@ -28,6 +28,7 @@ describe('planInitWrite', () => {
 
       assert.equal(plan.configPath, '.argot.json');
       assert.ok(plan.outputPaths.includes('styles/index.css'));
+      assert.ok(plan.outputPaths.includes('demo.html'));
       assert.equal(plan.seedSummary, 'no seeds yet');
       assert.match(
         formatInitPlanSummary(plan),

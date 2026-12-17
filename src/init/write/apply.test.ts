@@ -42,6 +42,11 @@ describe('applyInit', () => {
       ]);
       assert.ok(fs.existsSync(path.join(cwd, 'styles/vars-primitive.css')));
       assert.ok(fs.existsSync(path.join(cwd, 'styles/vars-semantic.css')));
+      assert.ok(fs.existsSync(path.join(cwd, 'demo.html')));
+      assert.match(
+        fs.readFileSync(path.join(cwd, 'demo.html'), 'utf8'),
+        /href="styles\/index\.css"/,
+      );
     });
   });
 

@@ -47,8 +47,8 @@ removed once this list is enough.
       no browser round-trip in v1.
 - [ ] **In-terminal color feedback** — preview/swatches when entering seed
       colors.
-- [ ] **`demo.html`** — static page after init showcasing palette + semantic
-      combinations (was a planning goal; not implemented).
+- [x] **`demo.html`** — static page after init showcasing palette + semantic
+      combinations.
 - [ ] **Seed loop on first init** — add/remove/done sub-menu during initial
       collection (gap seed editor has remove; first-run loop is add-another
       only).
@@ -107,8 +107,6 @@ Update public docs for the shipped CLI (still oriented toward one-off `scaffold`
 
 ## Palette / semantics tooling (non-init)
 
-- [ ] **`palette --list-seeds`** (or similar) — was a candidate flag; not
-      shipped.
 - [ ] **colors.io hue `deg` unit** — output formatting tweak.
 - [ ] **Subcommand sunset** — after init v1, decide whether to deprecate
       interactive duplication on standalone commands (planning: TBD).
@@ -120,13 +118,7 @@ Update public docs for the shipped CLI (still oriented toward one-off `scaffold`
 - [ ] **Browser color picker** — POST colors back to CLI (explicitly deferred).
 - [ ] **Theme builder on argot site** — embed/port Theme Machine;
       `website/content/theme-builder.md`.
-- [ ] **`argot scaffold --only=…`** or documented template copy for brownfield
-      (no merge into existing entry CSS unless requested).
-- [ ] **`npm create argot@latest`** — only if `npx argot init` proves
-      insufficient.
 - [ ] **Lazy-load `@inquirer/prompts`** — optional; keep processor/CI path lean.
-- [ ] **Gitignored local init cursor** (`.argot/init.json`) — only if gap
-      inference proves insufficient; not planned for v1.
 
 ---
 
