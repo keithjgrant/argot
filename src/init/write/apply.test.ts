@@ -73,23 +73,57 @@ describe('applyInit', () => {
     });
   });
 
-  test('should prefill semantic colors when requested', (t) => {
+  test('should skip existing scaffold files when skipPaths is set', (t) => {
+    const cwd = workspace(t);
+    const config = recommendedDefaults();
+    fs.mkdirSync(path.join(cwd, 'styles'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'styles', 'index.css'), 'keep index');
+    const skipPaths = new Set([path.resolve(cwd, 'styles', 'index.css')]);
+
+    withCwd(t, cwd, () => {
+      applyInit(config, cwd, { skipPaths });
+      assert.equal(
+        fs.readFileSync(path.join(cwd, 'styles', 'index.css'), 'utf8'),
+        'keep index',
+      );
+      assert.ok(fs.existsSync(path.join(cwd, 'styles', 'reset.css')));
+    });
+  });
+
+  test('should leave skipped semantics file unchanged when prefill is configured', (t) => {
     const cwd = workspace(t);
     const config = recommendedDefaults();
     config.palette = {
       seedColors: [{ name: 'gray', color: 'oklch(60% 0.007 250)' }],
     };
+    config.semantics = {
+      set: 'core',
+      colorScheme: 'light dark',
+      prefill: 'gray',
+    };
+    fs.mkdirSync(path.join(cwd, 'styles'), { recursive: true });
+    const semanticsPath = path.join(cwd, 'styles', 'vars-semantic.css');
+    fs.writeFileSync(semanticsPath, 'keep semantics');
+    const skipPaths = new Set([path.resolve(semanticsPath)]);
+
     withCwd(t, cwd, () => {
-      applyInit(config, process.cwd(), {
-        semanticPrefill: { scale: 'gray', mode: 'both' },
-      });
-      const semantics = fs.readFileSync(
-        path.join(cwd, 'styles/vars-semantic.css'),
-        'utf8',
-      );
-      assert.match(
-        semantics,
-        /--bg-main: light-dark\(var\(--gray-2\), var\(--gray-13\)\);/,
+      applyInit(config, cwd, { skipPaths });
+      assert.equal(fs.readFileSync(semanticsPath, 'utf8'), 'keep semantics');
+    });
+  });
+
+  test('should overwrite scaffold paths listed in forcePaths', (t) => {
+    const cwd = workspace(t);
+    const config = recommendedDefaults();
+    fs.mkdirSync(path.join(cwd, 'styles'), { recursive: true });
+    fs.writeFileSync(path.join(cwd, 'styles', 'layout.css'), 'keep layout');
+    const forcePaths = new Set([path.resolve(cwd, 'styles', 'layout.css')]);
+
+    withCwd(t, cwd, () => {
+      applyInit(config, cwd, { forcePaths });
+      assert.notEqual(
+        fs.readFileSync(path.join(cwd, 'styles', 'layout.css'), 'utf8'),
+        'keep layout',
       );
     });
   });

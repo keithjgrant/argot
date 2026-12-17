@@ -3,13 +3,10 @@ import path from 'node:path';
 import chalk from 'chalk';
 import { confirm } from '@inquirer/prompts';
 import { writeScaffold } from '../../scaffold/writeScaffold.ts';
-import { writeTemplate } from '../../semantics/generate.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
-import { applySemanticPrefill } from '../../semantics/prefillFile.ts';
-import { semanticPrefillRequest } from '../../semantics/resolvePrefill.ts';
-import { semanticsTokenOptions } from '../../semantics/semanticsOptions.ts';
+import { writeSemanticsTemplate } from '../../semantics/writeSemanticsTemplate.ts';
 import { logWritten } from '../../cli/print.ts';
 import { warnMissingPrefillSeed } from '../warnMissingPrefillSeed.ts';
 import { printInitStatus } from './status.ts';
@@ -34,17 +31,13 @@ async function gapRewriteSemantics(config: ArgotConfig): Promise<void> {
 
   fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
   warnMissingPrefillSeed(config);
-  const result = writeTemplate(output, semanticsTokenOptions(config), {
+  const result = writeSemanticsTemplate(config, {
+    outPath: output,
     force: true,
   });
   const display =
     path.relative(process.cwd(), result.path) || path.basename(result.path);
   logWritten(display, { dryRun: !result.written });
-
-  const prefill = semanticPrefillRequest(config);
-  if (prefill && result.written) {
-    applySemanticPrefill(result.path, prefill, { config });
-  }
   console.log('');
 }
 

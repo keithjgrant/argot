@@ -60,32 +60,45 @@ function applySemanticPrefillForConfig(
   });
 }
 
+interface WritePopulatedSemanticsResult {
+  path: string;
+  css: string;
+  written: boolean;
+  unchanged: boolean;
+}
+
 /** Write populated CSS via shared output guards (for CLI dry-run / force). */
 function writePopulatedSemantics(
   outPath: string,
   config: ArgotConfig,
   request: SemanticPrefillRequest,
   writeOptions: { force?: boolean; dryRun?: boolean } = {},
-): { path: string; css: string; written: boolean } {
-  let css: string;
+): WritePopulatedSemanticsResult {
   const resolved = path.resolve(outPath);
+  const sourceCss = fs.existsSync(resolved)
+    ? fs.readFileSync(resolved, 'utf8')
+    : generateCss(semanticsTokenOptions(config));
 
-  if (fs.existsSync(resolved)) {
-    css = fs.readFileSync(resolved, 'utf8');
-  } else {
-    css = generateCss(semanticsTokenOptions(config));
-  }
-
-  css = populateSemanticColors(css, request, {
+  const css = populateSemanticColors(sourceCss, request, {
     force: writeOptions.force === true,
   });
+
+  const unchanged = css === sourceCss;
+  if (unchanged) {
+    return { path: resolved, css, written: false, unchanged: true };
+  }
+
+  const dryRun = writeOptions.dryRun === true;
+  if (dryRun) {
+    return { path: resolved, css, written: false, unchanged: false };
+  }
 
   const exists = fs.existsSync(resolved);
   const { path: writtenPath, written } = writeOutput(resolved, css, {
     ...writeOptions,
     force: writeOptions.force === true || exists,
   });
-  return { path: writtenPath, css, written };
+  return { path: writtenPath, css, written, unchanged: false };
 }
 
 export {
@@ -93,4 +106,5 @@ export {
   applySemanticPrefillForConfig,
   semanticsOutputPath,
   writePopulatedSemantics,
+  type WritePopulatedSemanticsResult,
 };

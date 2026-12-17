@@ -16,7 +16,4 @@ function colorSchemeToPrefillMode(
 
 const DEFAULT_SEMANTIC_COLOR_SCHEME: SemanticColorScheme = 'light dark';
 
-export {
-  colorSchemeToPrefillMode,
-  DEFAULT_SEMANTIC_COLOR_SCHEME,
-};
+export { colorSchemeToPrefillMode, DEFAULT_SEMANTIC_COLOR_SCHEME };

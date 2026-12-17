@@ -1,6 +1,6 @@
 import { describe, test, mock, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { logUsage, logWritten, printError } from './print.ts';
+import { logDim, logUsage, logWritten, printError } from './print.ts';
 import { stripAnsi } from './stripAnsi.ts';
 
 function captureConsole(t: TestContext) {
@@ -35,6 +35,14 @@ describe('logWritten', () => {
     const { logs } = captureConsole(t);
     logWritten('dist/out.css', { label: 'output CSS' });
     assert.match(stripAnsi(logs[0]), /Wrote output CSS: dist\/out\.css/);
+  });
+});
+
+describe('logDim', () => {
+  test('should write dimmed text to stdout', (t) => {
+    const { logs } = captureConsole(t);
+    logDim('No changes.');
+    assert.equal(stripAnsi(logs[0]), 'No changes.');
   });
 });
 

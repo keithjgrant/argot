@@ -16,7 +16,7 @@ export type ConfigWriteTarget =
 
 /**
  * Decide where `init` (and future config mutation) should write Argot config.
- * Matches priority in docs/cli.md: `package.json#argot` when present, else the
+ * Priority: `package.json#argot` when present, else the
  * first existing JSON config file, else a new `.argot.json` in `cwd`.
  */
 function resolveConfigWriteTarget(

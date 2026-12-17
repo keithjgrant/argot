@@ -93,6 +93,18 @@ function findCanonicalPath(filePath: string): string {
   }
 }
 
+function outputPathExists(resolvedPath: string): boolean {
+  try {
+    fs.lstatSync(resolvedPath);
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return false;
+    }
+    throw error;
+  }
+}
+
 function assertWritableOutputFile(
   resolvedPath: string,
   {
@@ -147,5 +159,6 @@ export {
   getDefaultExistsMessage as defaultExistsMessage,
   assertPathInsideRoot,
   assertWritableOutputFile,
+  outputPathExists,
   writeOutputFile,
 };

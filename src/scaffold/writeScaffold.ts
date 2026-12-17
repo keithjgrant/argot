@@ -1,18 +1,27 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertWritableOutputFile, writeOutput } from '../lib/writeOutput.ts';
-import type { WriteOutputOptions } from '../lib/writeOutput.ts';
+import {
+  assertWritableOutputFile,
+  outputPathExists,
+  writeOutput,
+} from '../lib/writeOutput.ts';
+import type {
+  AssertWritableOptions,
+  ExistsMessageGetter,
+  WriteOutputOptions,
+} from '../lib/writeOutput.ts';
 import { templates } from './templates.ts';
 import { writePalette } from '../palette/node.ts';
-import { writeTemplate } from '../semantics/generate.ts';
-import { applySemanticPrefill } from '../semantics/prefillFile.ts';
-import { semanticPrefillRequest } from '../semantics/resolvePrefill.ts';
-import { semanticsTokenOptions } from '../semantics/semanticsOptions.ts';
+import { writeSemanticsTemplate } from '../semantics/writeSemanticsTemplate.ts';
 import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
 export interface WriteScaffoldOptions extends WriteOutputOptions {
   /** Write only paths that do not exist yet (skip existing files). */
   missingOnly?: boolean;
+  /** Existing absolute paths to leave unchanged (no error). */
+  skipPaths?: ReadonlySet<string>;
+  /** Existing absolute paths to replace. */
+  forcePaths?: ReadonlySet<string>;
 }
 
 export interface WriteScaffoldFileResult {
@@ -24,109 +33,261 @@ export interface WriteScaffoldResult {
   files: WriteScaffoldFileResult[];
 }
 
-function outputFileMissing(resolved: string): boolean {
-  try {
-    fs.lstatSync(resolved);
-    return false;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-      return true;
-    }
-    throw error;
-  }
+type FileDisposition = 'write' | 'skip' | 'error';
+
+interface ScaffoldWriteContext {
+  config: ArgotConfig;
+  options: WriteScaffoldOptions;
+  writeOpts: WriteOutputOptions & { skipAssert: true };
+  assertBase: Pick<AssertWritableOptions, 'root'> & {
+    getExistsMessage: ExistsMessageGetter;
+  };
 }
 
-function shouldWriteTarget(resolved: string, missingOnly: boolean): boolean {
-  return !missingOnly || outputFileMissing(resolved);
+interface ScaffoldTarget {
+  resolved: string;
+  write: (fileForce: boolean) => WriteScaffoldFileResult;
 }
+
+type ScaffoldTargetAction =
+  | { kind: 'omit' }
+  | { kind: 'skip' }
+  | { kind: 'write'; force: boolean }
+  | { kind: 'conflict' };
 
 function writeScaffold(
   directory: string,
   config: ArgotConfig = {},
+  options: WriteScaffoldOptions = {},
+): WriteScaffoldResult {
+  const ctx = createScaffoldWriteContext(directory, config, options);
+  const targets = listScaffoldTargets(ctx);
+  assertScaffoldTargets(ctx, targets);
+  return { files: writeScaffoldTargets(ctx, targets) };
+}
+
+function createScaffoldWriteContext(
+  directory: string,
+  config: ArgotConfig,
   {
     force = false,
     dryRun = false,
     missingOnly = false,
-  }: WriteScaffoldOptions = {},
-): WriteScaffoldResult {
-  const root = path.resolve(directory);
+    skipPaths,
+    forcePaths,
+    root: rootOption,
+  }: WriteScaffoldOptions,
+): ScaffoldWriteContext {
+  const root = path.resolve(rootOption ?? directory);
+  return {
+    config,
+    options: {
+      force,
+      dryRun,
+      missingOnly,
+      skipPaths,
+      forcePaths,
+      root,
+    },
+    writeOpts: { force, dryRun, skipAssert: true, root },
+    assertBase: { root, getExistsMessage: getScaffoldExistsMessage },
+  };
+}
+
+function listScaffoldTargets(ctx: ScaffoldWriteContext): ScaffoldTarget[] {
+  const { config, options, writeOpts } = ctx;
+  const root = options.root ?? process.cwd();
   const palettePath = path.join(root, 'vars-primitive.css');
   const semanticsPath = path.join(root, 'vars-semantic.css');
 
   const templateTargets = templates.map((template) => ({
-    ...template,
     resolved: path.resolve(root, template.file),
+    contents: template.contents,
   }));
 
-  const assertOptions = {
-    force,
-    root,
-    getExistsMessage: getScaffoldExistsMessage,
-  };
-  for (const { resolved } of templateTargets) {
-    if (shouldWriteTarget(resolved, missingOnly)) {
-      assertWritableOutputFile(resolved, assertOptions);
-    }
-  }
-  if (shouldWriteTarget(palettePath, missingOnly)) {
-    assertWritableOutputFile(palettePath, assertOptions);
-  }
-  if (shouldWriteTarget(semanticsPath, missingOnly)) {
-    assertWritableOutputFile(semanticsPath, assertOptions);
-  }
-
-  const writeOpts = { force, dryRun, skipAssert: true, root };
-  const files: WriteScaffoldFileResult[] = [];
-
-  for (const { resolved, contents } of templateTargets) {
-    if (!shouldWriteTarget(resolved, missingOnly)) {
-      files.push({ path: resolved, written: false });
-      continue;
-    }
-    const result = writeOutput(resolved, contents, writeOpts);
-    files.push({ path: result.path, written: result.written });
-  }
-
-  if (shouldWriteTarget(palettePath, missingOnly)) {
-    const paletteResult = writePalette(
-      palettePath,
-      paletteDefinition(config),
-      writeOpts,
-    );
-    files.push({ path: paletteResult.path, written: paletteResult.written });
-  } else {
-    files.push({ path: palettePath, written: false });
-  }
-
-  if (shouldWriteTarget(semanticsPath, missingOnly)) {
-    const semanticsResult = writeTemplate(
-      semanticsPath,
-      semanticsTokenOptions(config),
-      writeOpts,
-    );
-    files.push({
-      path: semanticsResult.path,
-      written: semanticsResult.written,
-    });
-    const prefill = semanticPrefillRequest(config);
-    if (prefill && !dryRun && semanticsResult.written) {
-      applySemanticPrefill(semanticsResult.path, prefill, { config });
-    }
-  } else {
-    files.push({ path: semanticsPath, written: false });
-  }
-
-  return { files };
+  return [
+    ...templateTargets.map(({ resolved, contents }) => ({
+      resolved,
+      write: (fileForce: boolean) => {
+        const result = writeOutput(resolved, contents, {
+          ...writeOpts,
+          force: fileForce,
+        });
+        return { path: result.path, written: result.written };
+      },
+    })),
+    {
+      resolved: palettePath,
+      write: (fileForce: boolean) => {
+        const paletteResult = writePalette(
+          palettePath,
+          paletteDefinition(config),
+          { ...writeOpts, force: fileForce },
+        );
+        return { path: paletteResult.path, written: paletteResult.written };
+      },
+    },
+    {
+      resolved: semanticsPath,
+      write: (fileForce: boolean) => {
+        const semanticsResult = writeSemanticsTemplate(config, {
+          ...writeOpts,
+          outPath: semanticsPath,
+          force: fileForce,
+        });
+        return {
+          path: semanticsResult.path,
+          written: semanticsResult.written,
+        };
+      },
+    },
+  ];
 }
 
-function getScaffoldExistsMessage(resolved: string): string {
-  return `Scaffold file already exists: ${resolved}. Use --force to replace scaffold files.`;
+function assertScaffoldTargets(
+  ctx: ScaffoldWriteContext,
+  targets: readonly ScaffoldTarget[],
+): void {
+  for (const target of targets) {
+    assertScaffoldTarget(ctx, target.resolved);
+  }
+}
+
+function writeScaffoldTargets(
+  ctx: ScaffoldWriteContext,
+  targets: readonly ScaffoldTarget[],
+): WriteScaffoldFileResult[] {
+  const files: WriteScaffoldFileResult[] = [];
+  for (const target of targets) {
+    writeScaffoldTarget(ctx, target, files);
+  }
+  return files;
+}
+
+function assertScaffoldTarget(
+  ctx: ScaffoldWriteContext,
+  resolved: string,
+): void {
+  const action = classifyScaffoldTarget(resolved, ctx.options);
+  switch (action.kind) {
+    case 'omit':
+    case 'skip':
+      return;
+    case 'conflict':
+      assertWritableOutputFile(resolved, { ...ctx.assertBase, force: false });
+      return;
+    case 'write':
+      assertWritableOutputFile(resolved, {
+        ...ctx.assertBase,
+        force: action.force,
+      });
+      return;
+  }
+}
+
+function writeScaffoldTarget(
+  ctx: ScaffoldWriteContext,
+  target: ScaffoldTarget,
+  files: WriteScaffoldFileResult[],
+): void {
+  const action = classifyScaffoldTarget(target.resolved, ctx.options);
+  switch (action.kind) {
+    case 'omit':
+    case 'skip':
+      files.push({ path: target.resolved, written: false });
+      return;
+    case 'conflict':
+      throw new Error(getScaffoldExistsMessage(target.resolved));
+    case 'write':
+      files.push(target.write(action.force));
+      return;
+  }
+}
+
+function classifyScaffoldTarget(
+  resolved: string,
+  options: WriteScaffoldOptions,
+): ScaffoldTargetAction {
+  if (!shouldWriteTarget(resolved, options.missingOnly ?? false)) {
+    return { kind: 'omit' };
+  }
+  const disposition = getFileDisposition(resolved, options);
+  if (disposition === 'skip') {
+    return { kind: 'skip' };
+  }
+  if (disposition === 'error') {
+    return { kind: 'conflict' };
+  }
+  return {
+    kind: 'write',
+    force: shouldForceForPath(resolved, options),
+  };
+}
+
+function shouldWriteTarget(resolved: string, missingOnly: boolean): boolean {
+  return !missingOnly || !outputPathExists(resolved);
+}
+
+function getFileDisposition(
+  resolved: string,
+  {
+    force = false,
+    missingOnly = false,
+    skipPaths,
+    forcePaths,
+  }: WriteScaffoldOptions,
+): FileDisposition {
+  if (!outputPathExists(resolved)) {
+    return 'write';
+  }
+  if (force || pathInSet(resolved, forcePaths)) {
+    return 'write';
+  }
+  if (pathInSet(resolved, skipPaths) || missingOnly) {
+    return 'skip';
+  }
+  return 'error';
+}
+
+function shouldForceForPath(
+  resolved: string,
+  options: WriteScaffoldOptions,
+): boolean {
+  return options.force === true || pathInSet(resolved, options.forcePaths);
+}
+
+function pathInSet(resolved: string, paths?: ReadonlySet<string>): boolean {
+  if (!paths?.size) {
+    return false;
+  }
+  const canonical = realpathWhenExists(resolved);
+  for (const candidate of paths) {
+    if (realpathWhenExists(candidate) === canonical) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function realpathWhenExists(resolved: string): string {
+  try {
+    return fs.realpathSync.native(resolved);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return path.resolve(resolved);
+    }
+    throw error;
+  }
 }
 
 function paletteDefinition(config: ArgotConfig): PaletteDefinition {
   if (!config.palette) return {};
   const { output, ...definition } = config.palette;
   return definition;
+}
+
+function getScaffoldExistsMessage(resolved: string): string {
+  return `Scaffold file already exists: ${resolved}. Use --force to replace scaffold files.`;
 }
 
 export { writeScaffold };

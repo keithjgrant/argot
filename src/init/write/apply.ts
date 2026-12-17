@@ -5,13 +5,11 @@ import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
 import { writeArgotConfig } from '../../config/writeArgotConfig.ts';
 import { logWritten } from '../../cli/print.ts';
-import { applySemanticPrefillForConfig } from '../../semantics/prefillFile.ts';
-import { resolveSemanticPrefill } from '../../semantics/resolvePrefill.ts';
-import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 interface ApplyInitOptions {
-  semanticPrefill?: SemanticPrefillRequest;
+  skipPaths?: ReadonlySet<string>;
+  forcePaths?: ReadonlySet<string>;
 }
 
 interface ApplyInitResult {
@@ -22,21 +20,19 @@ interface ApplyInitResult {
 function applyInit(
   config: ArgotConfig,
   cwd: string = process.cwd(),
-  { semanticPrefill }: ApplyInitOptions = {},
+  { skipPaths, forcePaths }: ApplyInitOptions = {},
 ): ApplyInitResult {
   const target = resolveConfigWriteTarget(cwd);
   writeArgotConfig(target, config);
 
   const directory = getScaffoldDirectory(config);
-  fs.mkdirSync(path.resolve(cwd, directory), { recursive: true });
-  const scaffold = writeScaffold(directory, config);
-
-  const prefill = resolveSemanticPrefill(config, semanticPrefill);
-  if (prefill) {
-    applySemanticPrefillForConfig(config, prefill, {
-      createIfMissing: true,
-    });
-  }
+  const scaffoldRoot = path.resolve(cwd, directory);
+  fs.mkdirSync(scaffoldRoot, { recursive: true });
+  const scaffold = writeScaffold(directory, config, {
+    skipPaths,
+    forcePaths,
+    root: scaffoldRoot,
+  });
 
   const rel = (filePath: string) =>
     path.relative(cwd, filePath) || path.basename(filePath);
@@ -53,7 +49,9 @@ function applyInit(
 function printApplyResult(result: ApplyInitResult): void {
   logWritten(result.configPath);
   for (const file of result.files) {
-    logWritten(file.path);
+    if (file.written) {
+      logWritten(file.path);
+    }
   }
   console.log('');
 }

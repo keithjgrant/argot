@@ -1,14 +1,9 @@
 import { confirm, select } from '@inquirer/prompts';
 import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
 import {
-  colorSchemeToPrefillMode,
-  DEFAULT_SEMANTIC_COLOR_SCHEME,
-} from '../../semantics/colorScheme.ts';
-import {
   pickDefaultPrefillScale,
   semanticPrefillRequest,
 } from '../../semantics/resolvePrefill.ts';
-import type { SemanticPrefillRequest } from '../../semantics/populate.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 interface PromptedSemanticPrefill {
@@ -45,52 +40,33 @@ async function promptSemanticPrefill(
   return { scale };
 }
 
-function toPrefillRequest(
+async function resolveInitSemanticPrefill(
   config: ArgotConfig,
-  prompted: PromptedSemanticPrefill,
-): SemanticPrefillRequest {
-  const colorScheme =
-    config.semantics?.colorScheme ?? DEFAULT_SEMANTIC_COLOR_SCHEME;
-  return {
-    scale: prompted.scale,
-    mode: colorSchemeToPrefillMode(colorScheme),
-  };
-}
-
-async function resolveInitSemanticPrefill(config: ArgotConfig): Promise<{
-  config: ArgotConfig;
-  semanticPrefill?: SemanticPrefillRequest;
-}> {
+): Promise<ArgotConfig> {
   const fromConfig = semanticPrefillRequest(config);
   if (fromConfig) {
-    return { config, semanticPrefill: fromConfig };
+    return config;
   }
 
   const prompted = await promptSemanticPrefill(config);
   if (!prompted) {
     return {
-      config: {
-        ...config,
-        semantics: {
-          set: config.semantics?.set ?? 'core',
-          ...config.semantics,
-          prefill: false,
-        },
-      },
-      semanticPrefill: undefined,
-    };
-  }
-
-  return {
-    config: {
       ...config,
       semantics: {
         set: config.semantics?.set ?? 'core',
         ...config.semantics,
-        prefill: prompted.scale,
+        prefill: false,
       },
+    };
+  }
+
+  return {
+    ...config,
+    semantics: {
+      set: config.semantics?.set ?? 'core',
+      ...config.semantics,
+      prefill: prompted.scale,
     },
-    semanticPrefill: toPrefillRequest(config, prompted),
   };
 }
 

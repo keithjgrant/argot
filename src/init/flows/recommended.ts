@@ -12,9 +12,7 @@ async function runRecommendedInit(): Promise<void> {
   };
 
   const resolved = await resolveInitSemanticPrefill(config);
-  await finishInit(resolved.config, {
-    semanticPrefill: resolved.semanticPrefill,
-  });
+  await finishInit(resolved);
 }
 
 export { runRecommendedInit };

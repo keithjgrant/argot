@@ -1,7 +1,7 @@
 import { DEFAULT_SEMANTIC_COLOR_SCHEME } from '../semantics/colorScheme.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
-/** Settings for the “Use recommended defaults” path (docs/cli.md). */
+/** Settings for the “Use recommended defaults” `argot init` path. */
 function recommendedDefaults(): ArgotConfig {
   return {
     scaffoldDirectory: 'styles',

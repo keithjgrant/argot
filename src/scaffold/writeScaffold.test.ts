@@ -141,4 +141,31 @@ describe('writeScaffold', () => {
       /already exists/,
     );
   });
+
+  test('should skip paths listed in skipPaths', (t) => {
+    const cwd = workspace(t);
+    fs.writeFileSync(path.join(cwd, 'index.css'), 'keep index');
+    const skipPaths = new Set([path.resolve(cwd, 'index.css')]);
+    const result = writeScaffold(cwd, {}, { skipPaths });
+    const index = result.files.find(
+      (file) => file.path === path.resolve(cwd, 'index.css'),
+    );
+    assert.equal(index?.written, false);
+    assert.equal(
+      fs.readFileSync(path.join(cwd, 'index.css'), 'utf8'),
+      'keep index',
+    );
+    assert.ok(fs.existsSync(path.join(cwd, 'reset.css')));
+  });
+
+  test('should overwrite paths listed in forcePaths', (t) => {
+    const cwd = workspace(t);
+    fs.writeFileSync(path.join(cwd, 'layout.css'), 'keep');
+    const forcePaths = new Set([path.resolve(cwd, 'layout.css')]);
+    writeScaffold(cwd, {}, { forcePaths });
+    assert.notEqual(
+      fs.readFileSync(path.join(cwd, 'layout.css'), 'utf8'),
+      'keep',
+    );
+  });
 });

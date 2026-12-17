@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
-import { logUsage, logWritten, printError } from '../cli/print.ts';
+import { logDim, logUsage, logWritten, printError } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
 import { parseColorMode } from './populate.ts';
 import { writePopulatedSemantics } from './prefillFile.ts';
@@ -58,16 +58,23 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
       process.exit(1);
     }
 
+    const dryRun = values['dry-run'] === true;
     const result = writePopulatedSemantics(
       output,
       config,
       { scale: values.populate, mode },
       {
         force: values.force === true,
-        dryRun: values['dry-run'] === true,
+        dryRun,
       },
     );
-    logWritten(result.path, { dryRun: !result.written });
+    if (result.unchanged) {
+      logDim(
+        `No changes to ${result.path}; existing semantic color values kept. Use --force to replace.`,
+      );
+      return;
+    }
+    logWritten(result.path, { dryRun: dryRun || !result.written });
     return;
   }
 

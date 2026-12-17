@@ -24,7 +24,7 @@ async function runInit(config: ArgotConfig | undefined): Promise<void> {
 
 async function runEntry(): Promise<void> {
   const choice = await select<EntryChoice>({
-    message: 'Argot: initial a CSS workspace',
+    message: 'Argot: initialize a CSS workspace',
     choices: [
       {
         name: 'Use recommended defaults',

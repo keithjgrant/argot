@@ -20,7 +20,7 @@ async function runCustomizeInit(): Promise<void> {
   config = await promptSemanticsSet(config);
 
   const resolved = await resolveInitSemanticPrefill(config);
-  await finishInit(resolved.config, { semanticPrefill: resolved.semanticPrefill });
+  await finishInit(resolved);
 }
 
 export { runCustomizeInit };
