@@ -65,19 +65,15 @@ removed once this list is enough.
 Update public docs for the shipped CLI (still oriented toward one-off `scaffold`
 / manual JSON in places).
 
-- [ ] **Getting started** — `npx argot init`, palette `--add` / `--remove`,
-      processor-only vs `npx` iteration; fix duplicate `"output"` in palette
-      JSON example if still present.
-- [ ] **Configuration reference** — `semantics` shape: `set`, `prefill`,
+- [x] **Getting started** — `npx argot init`, palette `--add` / `--remove`,
+      processor-only vs iteration; removed long feature dump / broken JSON.
+- [x] **Configuration reference** — `semantics` shape: `set`, `prefill`,
       `colorScheme`.
-- [ ] **CLI reference** — `argot init`, palette mutation flags, semantics
+- [x] **CLI reference** — `argot init`, palette mutation flags, semantics
       `--populate`.
-- [ ] **Scaffold overview** — recommended greenfield flow (init → iterate
-      palette → tune semantics); brownfield levels (processor only / tokens only
-      / full layers) per old scaffold-workflow “brownfield” table.
-- [ ] **Beta / scaffold pages** — clarify palette iteration (ongoing config +
-      regen) vs one-time structure/semantics; reduce emphasis on `package.json`
-      scripts for scaffold/palette.
+- [x] **Scaffold overview** — greenfield prefers init; non-interactive scaffold
+      still documented. (Brownfield table still optional polish.)
+- [ ] **Beta page** — clarify palette iteration vs one-time structure if needed.
 - [ ] **Close or narrow #27** when docs and gap menu match the intended v1
       scope.
 

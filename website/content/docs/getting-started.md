@@ -2,36 +2,81 @@
 layout: docs.njk
 title: Getting started
 description:
-  First-hour walkthrough—process CSS, adopt semantic tokens, optional palette
-  and lint.
+  Install Argot, run interactive init, and process CSS in a few minutes.
 permalink: /docs/getting-started/
 humanReviewed: true
 ---
 
 # Getting started
 
-This page is a quick introduction to some of Argot’s features. For package
-requirements, install options, and library entrypoints, see
-[Installation]({{ '/docs/installation/' | url }}).
+Argot is design to get you quickly from zero to a working stylesheet., then give
+you a processor for daily development.
 
-Argot offers several useful features. Here are some places you might want to
-start.
-
-<div class="alert" data-alert="danger" style="--_prose-flow: var(--space-xl)">
-  We're looking for feedback on the initial flow when scaffolding a project. Please
-  <a href="https://github.com/keithjgrant/argot/issues/27">leave a comment</a>
-  if you have suggestions.
-</div>
-
-## Process a stylesheet
-
-To use the Argot **CSS processor**, first install the package, `argot-css`:
+## Install
 
 ```bash
 npm install --save-dev argot-css
 ```
 
-Node.js **22.18+** is required. The CLI binary is `argot`.
+Once installed, the CLI binary is `argot`.
+
+For more details on package requirements and library entrypoints, see
+[Installation]({{ '/docs/installation/' | url }}).
+
+## Initialize a project
+
+To build a CSS workspace, use the interactive CLI command:
+
+```bash
+npx argot init
+```
+
+This will give you the option to **use recommended defaults** for a more
+streamlined process, or **customize setup** for fine tuned control. Either path
+will create an `.argot.json` [config
+file]({{ '/docs/reference/configuration' | url }}) and write a CSS project
+scaffold.
+
+This includes adding _seed colors_ for your color palette. For every seed color
+you add, Argot will generate a 16-shade scale of colors.
+
+If an Argot config already exists, `argot init` opens a menu providing several
+options for modifying your color palette regenerating portions of your project
+scaffold.
+
+Details: [Init & scaffold]({{ '/docs/scaffold/' | url }}),
+[Configuration]({{ '/docs/reference/configuration/' | url }}).
+
+### Iterate on color palette
+
+After initializing, you can continue to iterate on your palette colors, either
+by running `argot init` again, or with the palette add/remove commands:
+
+```bash
+npx argot palette --add '#663399'
+npx argot palette --add brand '#663399'
+npx argot palette --remove brand
+```
+
+These update seed colors in config and regenerate primitive custom properties
+CSS.
+
+## Process a stylesheet
+
+The Argot CSS processor can be used whether or not you initialized your
+stylesheet with Argot. It will process a given CSS entry file and write to an
+output file.
+
+```bash
+npx argot styles/index.css dist/styles.css
+```
+
+If your Argot config file specifies `processor.source` and
+`processor.destination` files, you can run the processor with no path args:
+
+```bash
+npx argot
+```
 
 Add this script to your package.json, adjusting the input and output filenames
 as needed:
@@ -39,159 +84,34 @@ as needed:
 ```json
 {
   "scripts": {
-    "argot": "argot styles/index.css dist/output.css"
+    "build:css": "argot"
   }
 }
 ```
 
-Run `npm argot` to execute the script.
+The Argot processor will:
 
-Argot will:
-
-1. Inline local `@import`s (including mid-file imports)
-2. Run Stylelint (default recommended + Argot color-contrast, or your config)
+1. Inline local `@import`s
+2. Run Stylelint (built-in default, or your `--lint-config` / config file)
 3. Minify with cssnano
-4. Write the result to the specified output file.
+4. Write the result to the specified output file
 
-Example index.css:
+For more details, see [Processor]({{ '/docs/processor/' | url }}).
 
-```css
-@layer reset, base, theme, layout, modules;
+## Use semantic tokens
 
-@import 'reset.css' layer(reset);
-@import 'base.css' layer(base);
-@import 'variables.css' layer(theme);
-@import 'layout.css' layer(layout);
-@import 'modules/index.css' layer(modules);
-```
+Argot defines a shared vocabulary of CSS custom property names for common UI
+needs. These are all added to your `vars-semantic.css` stylesheet partial when
+initializing a project. For example, `--text-primary` for you main text color or
+`--bg-inset` for inset element background colors.
 
-Specify your custom lint config with the `--lint-config` parameter:
-
-```bash
-argot styles/index.css dist/styles.css --lint-config "./stylelint.config.js"
-```
-
-For a deeper look, see [Processor]({{ '/docs/processor/' | url }}).
-
-## Adopt semantic token names
-
-_Semantic_ tokens are a key part of Argot's recommended [custom property
-strategy]({{ '/docs/custom-property-structure/' | url }}).
-
-Begin by **generating an empty template** of [semantic custom
-properties]({{ '/docs/custom-property-structure/#2.-semantic' | url }}), then
-fill in values (usually from your primitives):
-
-```bash
-argot semantics ./styles/vars-semantic.css
-# or include extended-tier names:
-argot semantics --extended ./styles/vars-semantic.css
-```
-
-Assign values to the semantic properties:
-
-```css
-:root {
-  --bg-main: var(--gray-2);
-  --bg-inset: var(--gray-1);
-  --bg-raised: var(--gray-4);
-  /* … */
-
-  --text-primary: var(--gray-16);
-  --text-secondary: var(--gray-14);
-  /* … */
-}
-```
-
-Use the semantic properties throughout your stylesheet for consistency:
-
-```css
-.card {
-  background: var(--bg-raised);
-  color: var(--text-primary);
-  border-radius: var(--border-radius-md);
-  box-shadow: var(--box-shadow);
-}
-```
-
-Browse the full set of semantic tokens and their intended use: [Browse
-tokens]({{ '/docs/tokens/' | url }}).
-
-## Generate a color palette
-
-Create a stylesheet partial with all your site's colors. Create an `.argot.json`
-config file and add _seed colors_ using any valid CSS color format:
-
-```json
-{
-  "palette": {
-    "output": "output": "styles/vars-primitive.css",
-    "seedColors": [
-      { "name": "gray", "color": "#767b80" },
-      { "name": "blue", "color": "oklch(60%, 0.12 250deg)" }
-    ]
-  }
-}
-```
-
-If you need help finding your seed colors, we recommend the
-[Theme Machine](https://tools.keithjgrant.com/theme-machine/).
-
-Once your seed colors are defined, run the Argot palette command to generate a
-stylesheet with 16 shades of each seed color.
-
-```bash
-argot palette
-```
-
-Details: [Palette generator]({{ '/docs/scaffold/palette-generator/' | url }}).
-
-## Start a stylesheet scaffold
-
-The **scaffold** command builds a full starter set of stylesheet partials.
-
-```bash
-argot scaffold --directory "./styles"
-```
-
-This builds a structured set of CSS partials, including an `index.css`
-entrypoint, semantic properties, color palettes (if defined in your config), CSS
-reset, and placeholder files to begin building your site.
-
-```text
-styles/
-  index.css           # entrypoint with default layers defined
-  vars-primitive.css  # color primitive custom properties
-  vars-semantic.css   # semantic tokens custom properties (template)
-  reset.css           # unopinionated CSS reset
-  base.css            # empty starter for document defaults
-  layout.css          # empty starter for layout styles
-  modules/
-    index.css         # empty starter to @import each module partial
-```
-
-See [Scaffold]({{ '/docs/scaffold/' | url }}) and
-[Architecture]({{ '/docs/scaffold/architecture/' | url }}).
-
-## Suggested npm scripts
-
-```json
-{
-  "scripts": {
-    "argot": "argot styles/index.css dist/styles.css",
-    "argot:tokens": "argot semantics ./styles/vars-semantic.css",
-    "argot:palette": "argot palette ./styles/vars-primitive.css --force"
-  }
-}
-```
-
-See [CLI documentation]({{ '/docs/reference/cli/' | url }}) for full details on
-using the CLI.
+See [Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) for more
+details.
 
 ## Next reading
 
 - [Custom property structure]({{ '/docs/custom-property-structure/' | url }}) —
   primitive → semantic → module
-- [Installation]({{ '/docs/installation/' | url }}) — library subpaths, checkout
-  workflow
-- [CLI reference]({{ '/docs/reference/' | url }}) — command cheat sheet
+- [Init & scaffold]({{ '/docs/scaffold/' | url }}) — setup system and file tree
+- [CLI reference]({{ '/docs/reference/cli/' | url }}) — full command list
+- [Installation]({{ '/docs/installation/' | url }}) — library subpaths

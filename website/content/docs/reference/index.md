@@ -204,23 +204,23 @@ CSS without writing it to disc.
 
 ## Semantic properties
 
-The following two properties control the use of Argot's [semantic
+The following options control Argot's [semantic
 tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}).
 
 ### Semantic output file
 
-| Config             | CLI                                                 | Type     | Default                                 |
-| ------------------ | --------------------------------------------------- | -------- | --------------------------------------- |
-| `semantics.output` | first positional argument<br />for `argot semantic` | `string` | `<scaffoldDirectory>/vars-semantic.css` |
+| Config             | CLI                                                  | Type     | Default                                 |
+| ------------------ | ---------------------------------------------------- | -------- | --------------------------------------- |
+| `semantics.output` | first positional argument<br />for `argot semantics` | `string` | `<scaffoldDirectory>/vars-semantic.css` |
 
 Path where semantic custom properties will be written. Relative paths resolve
 from the current working directory.
 
 ### Semantic token set
 
-| Config          | CLI     | Type     | Default |
-| --------------- | ------- | -------- | ------- |
-| `semantics.set` | `--set` | `string` | `core`  |
+| Config          | CLI          | Type     | Default |
+| --------------- | ------------ | -------- | ------- |
+| `semantics.set` | `--extended` | `string` | `core`  |
 
 Controls whether to generate the core or extended set of semantic properties.
 
@@ -228,3 +228,40 @@ Supported values:
 
 - `core`
 - `extended`
+
+On the CLI, pass `--extended` to select the extended set. The config file
+`semantics.set` value is also honored when the flag is omitted.
+
+### Semantic prefill scale
+
+| Config              | CLI                 | Type                | Default |
+| ------------------- | ------------------- | ------------------- | ------- |
+| `semantics.prefill` | `--populate <name>` | `string` or `false` | `false` |
+
+When set to a **palette scale name** (e.g. `"gray"`), init/scaffold and related
+commands will prefill empty semantic **color** tokens using colors from that
+scale. This includes basic background, text, and border colors.
+
+Set to `false` to leave semantic custom properties unset.
+
+The CLI command `argot semantics --populate <scale>` can be used to apply this
+without running the full `argot init` (see
+[CLI]({{ '/docs/reference/cli/' | url }})).
+
+### Semantic color scheme
+
+| Config                  | CLI                       | Type     | Default      |
+| ----------------------- | ------------------------- | -------- | ------------ |
+| `semantics.colorScheme` | `--color-mode` (populate) | `string` | `light dark` |
+
+Controls whether your [semantic prefills](#semantic-prefill-scale) are done in
+light mode, dark mode, or both (using the CSS `light-dark()` function).
+
+Supported config values:
+
+- `light`
+- `dark`
+- `light dark` (default)
+- `dark light`
+
+The CLI uses `--color-mode light|dark|both`.

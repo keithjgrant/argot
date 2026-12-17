@@ -12,10 +12,4 @@
   are out of sync with .argot.json. Feasible to show that? If nothing else,
   allow "Regenerate scaffold files" option (overwriting existing).
 
-## Update website docs
-
-- `npx argot init`
-- `npx argot palette --add`
-- `npx argot palette --remove`
-- `npx argot semantics --populate <scale>`
-- new `semantics` shape (`set`, `prefill`, `colorScheme`)
+- scaffold should write demo.html

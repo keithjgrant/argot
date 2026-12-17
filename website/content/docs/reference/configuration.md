@@ -26,7 +26,7 @@ Example shape:
 ```json
 {
   "processor": {
-    "source": "styles/styles.css",
+    "source": "styles/index.css",
     "destination": "dist/styles.css",
     "lintConfig": "stylelint.config.js",
     "minify": true
@@ -50,23 +50,30 @@ Example shape:
   },
   "semantics": {
     "output": "styles/vars-semantic.css",
-    "set": "core"
+    "set": "core",
+    "prefill": "gray",
+    "colorScheme": "light dark"
   }
 }
 ```
 
-All fields are optional, but CLI commands may require some values as
+All fields are optional, but some CLI commands may require some values as
 command-line arguments if not provided in your config file.
 
-Options are grouped under the feature they affect. Note that scaffolding uses
-both palette and semantics, so options from those sections are used when running
-`argot scaffold`.
+Interactive setup via
+[`argot init`]({{ '/docs/reference/cli/#argot-init' | url }}) writes a config
+for you based on the options you select.
+
+Options are grouped under the feature they affect. Note that init and
+scaffolding use both palette and semantics, so options from those sections apply
+when running `argot scaffold` or `argot init`.
 
 See [Configuration options]({{ '/docs/reference/' | url }}) for explanation of
 all options.
 
 ## Related
 
-- [CLI]({{ '/docs/reference/' | url }})
+- [CLI]({{ '/docs/reference/cli/' | url }})
+- [Configuration options]({{ '/docs/reference/' | url }})
 - [Technical details]({{ '/docs/reference/technical/' | url }})
 - [Installation]({{ '/docs/installation/' | url }})

@@ -22,9 +22,9 @@ architecture, and speed the early stages of project setup.
 
 - **[Processor]({{ '/docs/processor/' | url }})** — resolve `@import`s locally,
   lint, and minify to an output CSS file.
-- **[Stylesheet scaffold]({{ '/docs/scaffold/' | url }})** — create a starter
-  CSS tree (layers, reset, primitives, semantics). Incorporates color palettes
-  and "semantic" custom properties.
+- **[Init & scaffold]({{ '/docs/scaffold/' | url }})** — interactive setup and a
+  starter CSS tree (layers, reset, primitives, semantics), including color
+  palettes and semantic custom properties.
 - **[Palette generator]({{ '/docs/scaffold/palette-generator/' | url }})** —
   turn given color "seeds" into a palettes of 16 color shades for your site.
 - **[Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }})** — a
@@ -44,8 +44,8 @@ Use the features that are useful to you and disregard the rest.
 
 ## Start here
 
-1. [Getting started]({{ '/docs/getting-started/' | url }}) — process CSS, adopt
-   tokens, optional palette and lint.
+1. [Getting started]({{ '/docs/getting-started/' | url }}) — initializing a CSS
+   workspace, processing CSS, and semantic token vocabulary.
 2. [Installation]({{ '/docs/installation/' | url }}) — requirements and package
    entrypoints.
 3. [Custom property structure]({{ '/docs/custom-property-structure/' | url }}) —

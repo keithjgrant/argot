@@ -25,13 +25,17 @@ command to generate the palette based on the seed colors:
 
 ```bash
 argot palette [output.css] [--force] [--dry-run]
+argot palette --add [<color> | <name> <color>] [--dry-run]
+argot palette --remove [<name>] [--dry-run]
 ```
 
 | Argument / flag | Meaning                                                                        |
 | --------------- | ------------------------------------------------------------------------------ |
 | `output.css`    | Destination (default `./vars-primitive.css` under the scaffold directory)      |
-| `--force`       | Allow replacing an existing output file                                        |
+| `--force`       | Allow replacing an existing output file (plain generate only)                  |
 | `--dry-run`     | Validate and render without writing (still needs `--force` if the path exists) |
+| `--add`         | Add a seed to config and regenerate primitive CSS                              |
+| `--remove`      | Remove a seed from config and regenerate primitive CSS                         |
 
 Directories are created if needed (except when `--dry-run` is used).
 
@@ -42,11 +46,13 @@ argot palette
 argot palette ./styles/vars-primitive.css
 argot palette ./styles/vars-primitive.css --dry-run
 argot palette ./styles/vars-primitive.css --force
+argot palette --add '#663399'
+argot palette --add brand '#663399'
+argot palette --remove brand
 ```
 
-<p class="alert" data-alert="info">We hope to improve this flow, and 
-<a href="https://github.com/keithjgrant/argot/issues/27">welcome input</a>
-on ways to make it fit your workflow better.</p>
+For interactive first-time setup (seeds, scaffold, config), prefer
+[`argot init`]({{ '/docs/getting-started/' | url }}).
 
 ### Seed colors
 

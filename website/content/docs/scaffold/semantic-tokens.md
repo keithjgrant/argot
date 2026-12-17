@@ -59,17 +59,19 @@ after generation, ready for you to fill in with your design values.
 ```bash
 argot semantics                         # ./vars-semantic.css (core)
 argot semantics ./styles/vars-semantic.css --extended
+argot semantics --populate gray         # fill empty color tokens from a scale
 ```
 
-See [CLI documentation({{ '/docs/reference/cli' | url }}) for all command line
-options.
+See [CLI documentation]({{ '/docs/reference/cli/' | url }}) for all command line
+options. Use [`argot init`]({{ '/docs/getting-started/' | url }}) for
+interactive guidance.
 
 The file is populated with a `:root { … }` block of declarations, grouped with
 comments matching the token sections. **Assign values** after generation.
 
 The Argot [custom property
 structure]({{ '/docs/custom-property-structure/' | url }}) recommends you
-popuplate color values by referencing primitives from a palette:
+populate color values by referencing primitives from a palette:
 
 ```css
 :root {
@@ -102,5 +104,5 @@ colors, so your theme can be modified cohesively. See
 
 - [Browse tokens]({{ '/docs/tokens/' | url }})
 - [Palette generator]({{ '/docs/scaffold/palette-generator/' | url }})
-- [Scaffold overview]({{ '/docs/scaffold/' | url }})
+- [Init & scaffold]({{ '/docs/scaffold/' | url }})
 - [Getting started]({{ '/docs/getting-started/' | url }})

@@ -124,5 +124,5 @@ them when inlining; Argot’s processor does.
 
 ## Related
 
-- [Scaffold overview]({{ '/docs/scaffold/' | url }}) — ownership and init
+- [Scaffold overview]({{ '/docs/scaffold/' | url }}) — setup, file tree, and CI
 - [Processor]({{ '/docs/processor/' | url }}) — assemble, lint, minify

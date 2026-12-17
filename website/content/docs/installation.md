@@ -9,9 +9,9 @@ humanReviewed: true
 
 # Installation
 
-For a quick walkthrough (process CSS, tokens, optional palette), start at
-[Getting started]({{ '/docs/getting-started/' | url }}). This page covers how
-Argot is installed and imported.
+For a quick walkthrough (initializing a workspace, processing CSS, semantic
+tokens), start at [Getting started]({{ '/docs/getting-started/' | url }}). This
+page covers how Argot is installed and imported.
 
 ## Requirements
 
@@ -35,11 +35,11 @@ npx argot-css <command>
 ```
 
 Once installed, the binary name is `argot`. Even after installation, you may
-prefer to use `npx` to run one-time commands (e.g. `npx argot scaffold`).
+prefer to use `npx` to run one-time commands (e.g. `npx argot init`).
 
 ## npm scripts
 
-Add the Argot generator to your `package.json`.
+Add the Argot processor to your `package.json`.
 
 ```json
 {
@@ -49,9 +49,11 @@ Add the Argot generator to your `package.json`.
 }
 ```
 
-Then run `npm run argot` any time you need to run the processor.
+Then run `npm run argot` any time you need to run the processor. Alternately,
+you can specify the input/output file paths in your Argot [config
+file]{{ '/docs/reference/configuration' | url }}.
 
-[CLI reference]({{ '/docs/reference/' | url }}).
+[CLI reference]({{ '/docs/reference/cli/' | url }}).
 
 ## Optional Stylelint config
 
@@ -65,7 +67,7 @@ See [Linting]({{ '/docs/processor/linting/' | url }}).
 ## Library imports
 
 There is **no root** `argot-css` JavaScript entrypoint. If you wish to use the
-Argot API programatticaly, import from these named subpaths:
+Argot API programmatically, import from these named subpaths:
 
 | Subpath                                      | Role                                 |
 | -------------------------------------------- | ------------------------------------ |
