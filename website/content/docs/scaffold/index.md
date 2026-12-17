@@ -76,7 +76,7 @@ of the first-run wizard:
 
 - Add or edit palette seed colors
 - Regenerate color primitives CSS
-- Rewrite semantic CSS from `semantics.set` and `semantics.prefill` in config
+- Rewrite the semantic template CSS (respects `semantics.prefill` when set)
 - Scaffold **missing** files only
 - Show status / what exists
 

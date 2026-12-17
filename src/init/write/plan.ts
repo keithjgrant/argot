@@ -40,8 +40,8 @@ function planInitWrite(
   const semanticsSet = config.semantics?.set ?? 'core';
   const prefill = semanticPrefillRequest(config);
   const semanticsSummary = prefill
-    ? `${semanticsSet}, prefilled from ${prefill.scale}`
-    : `${semanticsSet}, empty template`;
+    ? `${semanticsSet}, prefill from ${prefill.scale}`
+    : `${semanticsSet}, no prefill`;
 
   return {
     configPath: rel(target.path),

@@ -6,6 +6,7 @@ import { writeScaffold } from '../../scaffold/writeScaffold.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
+import { semanticPrefillRequest } from '../../semantics/resolvePrefill.ts';
 import { writeSemanticsTemplate } from '../../semantics/writeSemanticsTemplate.ts';
 import { logWritten } from '../../cli/print.ts';
 import { warnMissingPrefillSeed } from '../warnMissingPrefillSeed.ts';
@@ -22,8 +23,12 @@ async function gapRegeneratePrimitives(config: ArgotConfig): Promise<void> {
 async function gapRewriteSemantics(config: ArgotConfig): Promise<void> {
   const output = path.join(getScaffoldDirectory(config), 'vars-semantic.css');
   const extended = config.semantics?.set === 'extended';
+  const prefill = semanticPrefillRequest(config);
+  const prefillNote = prefill
+    ? `prefill from "${prefill.scale}"`
+    : 'no prefill';
   const proceed = await confirm({
-    message: `Rewrite '${output}' using ${extended ? 'extended' : 'core'} tokens?`,
+    message: `Rewrite '${output}' (${extended ? 'extended' : 'core'} tokens; ${prefillNote})?`,
     default: false,
   });
   if (!proceed) {

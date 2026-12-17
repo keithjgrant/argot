@@ -55,27 +55,8 @@ removed once this list is enough.
 
 ### Copy / entry
 
-- [ ] Review init entry strings and gap menu descriptions for consistency with
+- [x] Review init entry strings and gap menu descriptions for consistency with
       config-driven semantics (no separate “populate step” in user-facing copy).
-
----
-
-## Website & user docs
-
-Update public docs for the shipped CLI (still oriented toward one-off `scaffold`
-/ manual JSON in places).
-
-- [x] **Getting started** — `npx argot init`, palette `--add` / `--remove`,
-      processor-only vs iteration; removed long feature dump / broken JSON.
-- [x] **Configuration reference** — `semantics` shape: `set`, `prefill`,
-      `colorScheme`.
-- [x] **CLI reference** — `argot init`, palette mutation flags, semantics
-      `--populate`.
-- [x] **Scaffold overview** — greenfield prefers init; non-interactive scaffold
-      still documented. (Brownfield table still optional polish.)
-- [ ] **Beta page** — clarify palette iteration vs one-time structure if needed.
-- [ ] **Close or narrow #27** when docs and gap menu match the intended v1
-      scope.
 
 ---
 

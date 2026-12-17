@@ -32,10 +32,10 @@ function gapMenuChoices(_config: ArgotConfig) {
         'Generate color palette CSS from current seed colors (16 shades for each).',
     },
     {
-      name: 'Rewrite semantic template CSS',
+      name: 'Rewrite semantic CSS',
       value: 'semantics',
       description:
-        'Write a CSS file with semantic custom properties (prefills when semantics.prefill names a seed).',
+        'Regenerate a CSS file with semantic custom properties (prefills when semantics.prefill names a seed).',
     },
   ];
 

@@ -32,7 +32,12 @@ async function runEntry(): Promise<void> {
         description:
           'Core semantic tokens, default paths; still prompts for palette seeds',
       },
-      { name: 'Customize setup', value: 'customize' },
+      {
+        name: 'Customize setup',
+        value: 'customize',
+        description:
+          'Customize all paths, palette options, semantic tokens set, and palette seeds',
+      },
       { name: 'Cancel', value: 'cancel' },
     ],
     default: 'recommended',

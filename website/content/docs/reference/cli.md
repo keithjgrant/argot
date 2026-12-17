@@ -77,7 +77,7 @@ npx argot init
 **Config already present**
 
 Opens a gap menu: add/edit seeds, regenerate primitives, rewrite semantic CSS
-from config, scaffold missing files only, or show status.
+template, scaffold missing files only, or show status.
 
 See [Getting started]({{ '/docs/getting-started/' | url }}) and
 [Scaffold]({{ '/docs/scaffold/' | url }}).
