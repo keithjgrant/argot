@@ -5,9 +5,8 @@ import {
   DEFAULT_SEMANTIC_COLOR_SCHEME,
 } from './colorScheme.ts';
 import type { SemanticPrefillRequest } from './populate.ts';
+import { LOW_CHROMA_THRESHOLD } from '../palette/chromaThresholds.ts';
 import type { ArgotConfig } from '../config/types.ts';
-
-const NEUTRAL_MAX_CHROMA = 0.03;
 
 function pickDefaultPrefillScale(config: ArgotConfig): string | undefined {
   const names = resolvedSeedNames(config);
@@ -23,7 +22,7 @@ function pickDefaultPrefillScale(config: ArgotConfig): string | undefined {
     const seed = seeds[index];
     const color = typeof seed === 'string' ? seed : seed.color;
     try {
-      if (parseCssColor(color).c < NEUTRAL_MAX_CHROMA) {
+      if (parseCssColor(color).c < LOW_CHROMA_THRESHOLD) {
         return names[index] ?? names[0];
       }
     } catch {

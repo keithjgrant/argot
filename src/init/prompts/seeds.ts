@@ -5,10 +5,11 @@ import { formatColorSwatch } from '../../palette/formatColorSwatch.ts';
 import { parseCssColor } from '../../palette/parseCssColor.ts';
 import { promptSeedNameAndColor } from '../../palette/promptSeed.ts';
 import type { OklchColor } from '../../palette/types.ts';
+import {
+  LOW_CHROMA_THRESHOLD,
+  NEUTRAL_SEED_CHROMA,
+} from '../../palette/chromaThresholds.ts';
 import type { SeedColor } from '../../config/types.ts';
-
-const NEUTRAL_CHROMA = 0.007;
-const NEUTRAL_OFFER_MIN_CHROMA = 0.03;
 const THEME_MACHINE_URL = 'https://tools.keithjgrant.com/theme-machine/wheel/';
 
 function formatOklchColor({ l, c, h }: OklchColor): string {
@@ -21,7 +22,7 @@ function hasLowChromaSeed(seeds: SeedColor[]): boolean {
   for (const seed of seeds) {
     const color = typeof seed === 'string' ? seed : seed.color;
     try {
-      if (parseCssColor(color).c < NEUTRAL_OFFER_MIN_CHROMA) {
+      if (parseCssColor(color).c < LOW_CHROMA_THRESHOLD) {
         return true;
       }
     } catch {
@@ -39,7 +40,7 @@ function shouldOfferNeutralSeed(
   if (existingSeeds.length > 0) {
     return false;
   }
-  if (coords.c < NEUTRAL_OFFER_MIN_CHROMA) {
+  if (coords.c < LOW_CHROMA_THRESHOLD) {
     return false;
   }
   const seeds = [...existingSeeds, primary];
@@ -130,11 +131,11 @@ async function promptPaletteSeeds(): Promise<SeedColor[]> {
   return seeds;
 }
 
-/** Hue from `first`, chroma 0.007; same lightness as the seed. */
+/** Hue from `first`, neutral seed chroma; same lightness as the seed. */
 function deriveNeutralSeed(first: OklchColor, name = 'gray'): SeedColor {
   const color = formatOklchColor({
     l: first.l,
-    c: NEUTRAL_CHROMA,
+    c: NEUTRAL_SEED_CHROMA,
     h: first.h,
   });
   return { name, color };
@@ -145,6 +146,5 @@ export {
   formatOklchColor,
   promptPaletteSeeds,
   promptSeedsToAdd,
-  NEUTRAL_CHROMA,
-  NEUTRAL_OFFER_MIN_CHROMA,
+  NEUTRAL_SEED_CHROMA,
 };

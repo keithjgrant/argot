@@ -11,6 +11,7 @@ import type {
   WriteOutputOptions,
 } from '../lib/writeOutput.ts';
 import { templates } from './templates.ts';
+import { scaffoldOutputRelativePaths } from './scaffoldOutputPaths.ts';
 import { writePalette } from '../palette/node.ts';
 import { paletteDefinitionFromConfig } from '../palette/seedsConfig.ts';
 import { writeSemanticsTemplate } from '../semantics/writeSemanticsTemplate.ts';
@@ -95,54 +96,64 @@ function createScaffoldWriteContext(
   };
 }
 
+const templateContentsByFile = new Map(
+  templates.map((template) => [template.file, template.contents] as const),
+);
+
 function listScaffoldTargets(ctx: ScaffoldWriteContext): ScaffoldTarget[] {
   const { config, options, writeOpts } = ctx;
   const root = options.root ?? process.cwd();
-  const palettePath = path.join(root, 'vars-primitive.css');
-  const semanticsPath = path.join(root, 'vars-semantic.css');
 
-  const templateTargets = templates.map((template) => ({
-    resolved: path.resolve(root, template.file),
-    contents: template.contents,
-  }));
+  return scaffoldOutputRelativePaths().map((file) => {
+    const resolved = path.resolve(root, file);
+    const staticContents = templateContentsByFile.get(file);
 
-  return [
-    ...templateTargets.map(({ resolved, contents }) => ({
-      resolved,
-      write: (fileForce: boolean) => {
-        const result = writeOutput(resolved, contents, {
-          ...writeOpts,
-          force: fileForce,
-        });
-        return { path: result.path, written: result.written };
-      },
-    })),
-    {
-      resolved: palettePath,
-      write: (fileForce: boolean) => {
-        const paletteResult = writePalette(
-          palettePath,
-          paletteDefinitionFromConfig(config),
-          { ...writeOpts, force: fileForce },
-        );
-        return { path: paletteResult.path, written: paletteResult.written };
-      },
-    },
-    {
-      resolved: semanticsPath,
-      write: (fileForce: boolean) => {
-        const semanticsResult = writeSemanticsTemplate(config, {
-          ...writeOpts,
-          outPath: semanticsPath,
-          force: fileForce,
-        });
-        return {
-          path: semanticsResult.path,
-          written: semanticsResult.written,
-        };
-      },
-    },
-  ];
+    if (staticContents !== undefined) {
+      return {
+        resolved,
+        write: (fileForce: boolean) => {
+          const result = writeOutput(resolved, staticContents, {
+            ...writeOpts,
+            force: fileForce,
+          });
+          return { path: result.path, written: result.written };
+        },
+      };
+    }
+
+    if (file === 'vars-primitive.css') {
+      return {
+        resolved,
+        write: (fileForce: boolean) => {
+          const paletteResult = writePalette(
+            resolved,
+            paletteDefinitionFromConfig(config),
+            { ...writeOpts, force: fileForce },
+          );
+          return { path: paletteResult.path, written: paletteResult.written };
+        },
+      };
+    }
+
+    if (file === 'vars-semantic.css') {
+      return {
+        resolved,
+        write: (fileForce: boolean) => {
+          const semanticsResult = writeSemanticsTemplate(config, {
+            ...writeOpts,
+            outPath: resolved,
+            force: fileForce,
+          });
+          return {
+            path: semanticsResult.path,
+            written: semanticsResult.written,
+          };
+        },
+      };
+    }
+
+    throw new Error(`Unknown scaffold output file: ${file}`);
+  });
 }
 
 function assertScaffoldTargets(

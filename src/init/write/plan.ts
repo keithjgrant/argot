@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
 import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
-import { templates } from '../../scaffold/templates.ts';
+import { resolveScaffoldOutputPaths } from '../../scaffold/scaffoldOutputPaths.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
 import { semanticPrefillRequest } from '../../semantics/resolvePrefill.ts';
@@ -27,9 +27,7 @@ function planInitWrite(
     path.relative(cwd, filePath) || path.basename(filePath);
 
   const outputPaths = [
-    ...templates.map((template) => rel(path.join(scaffoldRoot, template.file))),
-    rel(path.join(scaffoldRoot, 'vars-primitive.css')),
-    rel(path.join(scaffoldRoot, 'vars-semantic.css')),
+    ...resolveScaffoldOutputPaths(scaffoldRoot).map(rel),
     rel(path.join(cwd, initDemoHtmlRelativePath())),
   ];
 

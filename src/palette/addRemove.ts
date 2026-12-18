@@ -1,14 +1,8 @@
-import { select } from '@inquirer/prompts';
 import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { PALETTE_MUTATE_NON_TTY_MESSAGE } from './messages.ts';
-import { promptSeedNameAndColor } from './promptSeed.ts';
+import { promptSeedNameAndColor, promptRemoveSeedName } from './promptSeed.ts';
 import { resolveAddSeedFromPositionals } from './resolveAddSeed.ts';
-import { formatSeedLabel } from './formatColorSwatch.ts';
-import {
-  addSeedToConfig,
-  removeSeedFromConfig,
-  resolvedSeedsWithColors,
-} from './seedsConfig.ts';
+import { addSeedToConfig, removeSeedFromConfig } from './seedsConfig.ts';
 import { persistPaletteConfig } from './persistConfig.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
@@ -63,18 +57,12 @@ async function runPaletteRemove(
       logUsage(PALETTE_MUTATE_NON_TTY_MESSAGE);
       process.exit(1);
     }
-    const seeds = resolvedSeedsWithColors(config);
-    if (seeds.length === 0) {
+    const picked = await promptRemoveSeedName(config);
+    if (picked === undefined) {
       printError('No palette seeds in config to remove');
       process.exit(1);
     }
-    name = await select({
-      message: 'Remove which seed?',
-      choices: seeds.map((seed) => ({
-        name: formatSeedLabel(seed.name, seed.color),
-        value: seed.name,
-      })),
-    });
+    name = picked;
   } else {
     printError('Error: expected a single <name> for --remove');
     logUsage(REMOVE_USAGE);

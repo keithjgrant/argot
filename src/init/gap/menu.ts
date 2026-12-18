@@ -7,6 +7,7 @@ import {
   printInitStatus,
   runSeedEditor,
 } from './actions.ts';
+import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 type GapChoice =
@@ -16,9 +17,12 @@ type Choice = {
   name: string;
   value: GapChoice;
   description?: string;
+  disabled?: boolean | string;
 };
 
-function gapMenuChoices(_config: ArgotConfig) {
+function gapMenuChoices(config: ArgotConfig) {
+  const hasSeeds = resolvedSeedsWithColors(config).length > 0;
+
   const choices: Choice[] = [
     {
       name: 'Add or edit palette seed colors',
@@ -30,6 +34,7 @@ function gapMenuChoices(_config: ArgotConfig) {
       value: 'primitives',
       description:
         'Generate color palette CSS from current seed colors (16 shades for each).',
+      disabled: hasSeeds ? false : 'Add palette seeds first',
     },
     {
       name: 'Rewrite semantic CSS',

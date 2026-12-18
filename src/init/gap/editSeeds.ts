@@ -1,11 +1,10 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import { promptSeedsToAdd } from '../prompts/seeds.ts';
-import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
+import { promptRemoveSeedName } from '../../palette/promptSeed.ts';
 import {
   addSeedToConfig,
   removeSeedFromConfig,
-  resolvedSeedsWithColors,
 } from '../../palette/seedsConfig.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
@@ -47,21 +46,15 @@ async function runSeedEditor(config: ArgotConfig): Promise<ArgotConfig> {
         current = addSeedToConfig(current, name, color);
       }
     } else {
-      const seeds = resolvedSeedsWithColors(current);
-      if (seeds.length === 0) {
+      const name = await promptRemoveSeedName(current);
+      if (name === undefined) {
         console.log(chalk.yellow('No seeds in config.\n'));
         continue;
       }
-      const name = await select({
-        message: 'Remove which seed?',
-        choices: seeds.map((seed) => ({
-          name: formatSeedLabel(seed.name, seed.color),
-          value: seed.name,
-        })),
-      });
       current = removeSeedFromConfig(current, name);
     }
 
+    // Persist after each change so gap-menu edits update config + primitives immediately.
     const result = persistPaletteConfig(current);
     printPersistResult(result, false);
   }

@@ -12,4 +12,11 @@ describe('gapMenuChoices', () => {
     assert.doesNotMatch(text, /populate/i);
     assert.match(text, /semantics\.prefill/);
   });
+
+  test('should disable regenerate primitives when there are no seeds', () => {
+    const choices = gapMenuChoices(recommendedDefaults());
+    const primitives = choices.find((c) => c.value === 'primitives');
+    assert.ok(primitives);
+    assert.equal(primitives.disabled, 'Add palette seeds first');
+  });
 });

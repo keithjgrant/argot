@@ -48,6 +48,8 @@ function isEmptySemanticValue(value: string): boolean {
 /**
  * Fill empty semantic color slots from a primitive scale. Skips tokens that
  * already have values unless `force` is set.
+ *
+ * Expects scaffold-style CSS: one custom property per line, `name: value;`.
  */
 function populateSemanticColors(
   css: string,

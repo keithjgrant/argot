@@ -1,7 +1,9 @@
-import { input } from '@inquirer/prompts';
-import { formatColorSwatch } from './formatColorSwatch.ts';
+import { input, select } from '@inquirer/prompts';
+import { formatColorSwatch, formatSeedLabel } from './formatColorSwatch.ts';
 import { parseCssColor } from './parseCssColor.ts';
 import { generateName } from './generateName.ts';
+import { resolvedSeedsWithColors } from './seedsConfig.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
 async function promptSeedNameAndColor(): Promise<{
   name: string;
@@ -47,4 +49,20 @@ async function promptSeedNameAndColor(): Promise<{
   return { name, color };
 }
 
-export { promptSeedNameAndColor };
+async function promptRemoveSeedName(
+  config: ArgotConfig,
+): Promise<string | undefined> {
+  const seeds = resolvedSeedsWithColors(config);
+  if (seeds.length === 0) {
+    return undefined;
+  }
+  return select({
+    message: 'Remove which seed?',
+    choices: seeds.map((seed) => ({
+      name: formatSeedLabel(seed.name, seed.color),
+      value: seed.name,
+    })),
+  });
+}
+
+export { promptSeedNameAndColor, promptRemoveSeedName };
