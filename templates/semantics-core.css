@@ -49,11 +49,10 @@
   --font-size-lg: ;
   --font-size-xl: ;
   --font-size-xxl: ;
-  --font-weight-light: ;
-  --font-weight-normal: ;
-  --font-weight-bold: ;
-  --line-height-normal: ;
-  --line-height-tight: ;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.2;
   --letter-spacing-uppercase: ;
 
   /* spacing */
