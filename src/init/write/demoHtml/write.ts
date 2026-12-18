@@ -8,6 +8,8 @@ import type { ArgotConfig } from '../../../config/types.ts';
 interface WriteInitDemoHtmlOptions {
   skipPaths?: ReadonlySet<string>;
   forcePaths?: ReadonlySet<string>;
+  force?: boolean;
+  dryRun?: boolean;
 }
 
 interface WriteInitDemoHtmlResult {
@@ -22,18 +24,24 @@ function initDemoHtmlRelativePath(): string {
 function writeInitDemoHtml(
   config: ArgotConfig,
   cwd: string = process.cwd(),
-  { skipPaths, forcePaths }: WriteInitDemoHtmlOptions = {},
+  {
+    skipPaths,
+    forcePaths,
+    force = false,
+    dryRun = false,
+  }: WriteInitDemoHtmlOptions = {},
 ): WriteInitDemoHtmlResult {
   const resolved = path.resolve(cwd, INIT_DEMO_HTML);
   if (pathInSet(resolved, skipPaths)) {
     return { path: resolved, written: false };
   }
-  const force = pathInSet(resolved, forcePaths);
-  if (outputPathExists(resolved) && !force) {
+  const shouldForce = force || pathInSet(resolved, forcePaths);
+  if (!dryRun && outputPathExists(resolved) && !shouldForce) {
     return { path: resolved, written: false };
   }
   const result = writeOutput(resolved, generateDemoHtml(config), {
-    force,
+    force: shouldForce,
+    dryRun,
     skipAssert: true,
     root: cwd,
   });

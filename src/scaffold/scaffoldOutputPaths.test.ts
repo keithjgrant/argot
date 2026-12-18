@@ -27,10 +27,7 @@ describe('resolveScaffoldOutputPaths', () => {
   test('should resolve paths under the scaffold root', () => {
     const root = path.join('/project', 'styles');
     const resolved = resolveScaffoldOutputPaths(root);
-    assert.ok(
-      resolved.includes(path.join(root, 'index.css')),
-      'index.css',
-    );
+    assert.ok(resolved.includes(path.join(root, 'index.css')), 'index.css');
     assert.ok(
       resolved.includes(path.join(root, 'vars-semantic.css')),
       'vars-semantic.css',

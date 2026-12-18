@@ -1,7 +1,9 @@
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { writeScaffold } from './writeScaffold.ts';
 import { logUsage, logWritten } from '../cli/print.ts';
 import { getScaffoldDirectory } from '../config/util.ts';
+import { writeInitDemoHtml } from '../init/write/demoHtml.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const USAGE =
@@ -26,13 +28,18 @@ function runScaffold(args: string[], config: ArgotConfig = {}): void {
   }
 
   const dryRun = values['dry-run'] === true;
+  const force = values.force === true;
+  const cwd = process.cwd();
   const result = writeScaffold(directory, config, {
-    force: values.force,
+    force,
     dryRun,
   });
   for (const { path: filePath, written } of result.files) {
     logWritten(filePath, { dryRun: dryRun || !written });
   }
+  const demo = writeInitDemoHtml(config, cwd, { force, dryRun });
+  const demoDisplay = path.relative(cwd, demo.path) || path.basename(demo.path);
+  logWritten(demoDisplay, { dryRun: dryRun || !demo.written });
   console.log('');
 }
 
