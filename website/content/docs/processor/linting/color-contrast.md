@@ -49,7 +49,8 @@ The processor’s default config enables this rule automatically.
    packaged vocabulary (core tier loaded by the rule). Values are resolved
    through `var(...)` chains into primitives or other semantics when possible.
 4. **`pairsWith` metadata** on each semantic token (from [Browse
-   tokens]({{ '/docs/tokens/' | url }})). Only listed partners are compared.
+   tokens]({{ '/docs/tokens/reference/' | url }})). Only listed partners are
+   compared.
 
 If either side of a pair is missing, unresolved, or not a parseable color, that
 pair is skipped (no report).
@@ -115,4 +116,4 @@ rule; assign and lint after mapping.
 
 - [Linting overview]({{ '/docs/processor/linting/' | url }})
 - [Custom property structure]({{ '/docs/custom-property-structure/' | url }})
-- [Browse tokens]({{ '/docs/tokens/' | url }})
+- [Browse tokens]({{ '/docs/tokens/reference/' | url }})

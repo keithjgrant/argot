@@ -57,25 +57,27 @@ h3 {
 
 h1 {
   color: var(--text-brand-secondary);
-  /* font-size: clamp(2.25rem, 5vw, 4rem); */
   font-size: var(--font-size-xxl);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
+  font-weight: var(--font-weight-black);
 }
 
 h2 {
-  /* font-size: 1.65rem; */
   font-size: var(--font-size-xl);
   letter-spacing: -0.025em;
 }
 
 h3 {
-  /* font-size: 1.1rem; */
   font-size: var(--font-size-lg);
 }
 
 code {
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
+}
+
+:where(p, td, ol, ul) code {
+  color: var(--text-info);
 }
 
 pre {
@@ -91,11 +93,6 @@ pre {
 
 pre code {
   overflow-wrap: normal;
-}
-
-p code,
-td code {
-  color: var(--text-info);
 }
 
 input,

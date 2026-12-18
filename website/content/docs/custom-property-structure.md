@@ -65,8 +65,7 @@ you can use across various projects.
 
 Semantic properties are globally available on your site, but they may
 dynamically change based on color theme, media query, or other purposes. See
-[Semantic tokens]({{ '/docs/scaffold/semantic-tokens/' | url }}) for a more
-detailed look.
+[Semantic tokens]({{ '/docs/tokens/' | url }}) for a more detailed look.
 
 ### 3. Module
 
@@ -109,9 +108,9 @@ primitives  →  semantics  →  modules
 ## Core vs extended
 
 Argot's semantic properties are built from a set of [design
-tokens]({{ '/docs/scaffold/semantic-tokens' | url }}). Each is are marked
-**core** or **extended**. Core properties to cover common UI needs; extended
-values add support for charts, icon colors, and other design needs.
+tokens]({{ '/docs/tokens/reference/' | url }}). Each is are marked **core** or
+**extended**. Core properties to cover common UI needs; extended values add
+support for charts, icon colors, and other design needs.
 
 ## This is only a suggestion
 

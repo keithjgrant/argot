@@ -1,0 +1,17 @@
+---
+layout: docs.njk
+pagination:
+  data: reference.sections
+  size: 1
+  alias: section
+permalink: "/docs/tokens/{{ section.slug }}/index.html"
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ section.title }}"
+  description: "Moved under Token reference."
+---
+<h1>{{ section.title }}</h1>
+<p>
+  This page moved to
+  <a href="{{ section.href | url }}">Docs → {{ section.title }}</a>.
+</p>

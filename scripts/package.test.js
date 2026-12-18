@@ -28,6 +28,8 @@ const LINKED_DEPENDENCIES = [
   'postcss-reporter',
   'cssnano',
   'search-closest',
+  '@inquirer/prompts',
+  'chalk',
 ];
 
 // link a dependency into node_modules so imports resolve while running from dist
@@ -146,7 +148,6 @@ import config from 'argot-css/stylelint/config';
 import { processStylesheet } from 'argot-css/processor';
 import path from 'node:path';
 const definition = {
-  version: 1,
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
 assert.deepEqual(parseCssColor('oklch(60% 0.2 250)'), { l: 0.6, c: 0.2, h: 250 });
@@ -159,7 +160,7 @@ const result = writePalette('palette.css', definition);
 assert.equal(result.written, true);
 const fs = await import('node:fs');
 fs.writeFileSync('palette.json', JSON.stringify(definition));
-assert.equal(loadPaletteDefinition('palette.json').version, 1);
+assert.equal(loadPaletteDefinition('palette.json').seedColors[0].name, 'brand');
 const lint = await stylelint.lint({
   code: 'a { color: var(--text-primary); }',
   config: { extends: ['argot-css/stylelint/config'] },

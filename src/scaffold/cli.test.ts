@@ -47,6 +47,18 @@ function invoke(cwd: string, ...args: string[]) {
 
 describe('Scaffold CLI', () => {
   describe('config handoff', () => {
+    test('should write demo.html at the project root', async (t) => {
+      const cwd = withArgotConfig(t, { scaffoldDirectory: '.' });
+      await withCwd(t, cwd, async () => {
+        runScaffold([], (await getConfig())!);
+      });
+      assert.ok(fs.existsSync(path.join(cwd, 'demo.html')));
+      assert.match(
+        fs.readFileSync(path.join(cwd, 'demo.html'), 'utf8'),
+        /Argot theme preview/,
+      );
+    });
+
     test('should generate primitives from palette.seedColors loaded via getConfig', async (t) => {
       const cwd = workspace(t);
       const outDir = path.join(cwd, 'out');
@@ -56,7 +68,6 @@ describe('Scaffold CLI', () => {
         JSON.stringify({
           scaffoldDirectory: 'out',
           palette: {
-            version: 1,
             seedColors: [{ name: 'acme', color: 'oklch(60% 0.2 250)' }],
           },
         }),
@@ -95,6 +106,7 @@ describe('Scaffold CLI', () => {
       const preview = invoke(cwd, '--dry-run');
       assert.equal(preview.status, 0, preview.stderr);
       assert.match(preview.stdout, /Would write/);
+      assert.match(preview.stdout, /demo\.html/);
       assert.deepEqual(fs.readdirSync(cwd), ['.argot.json']);
     });
   });
