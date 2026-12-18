@@ -2,7 +2,12 @@ import Color from 'colorjs.io';
 import { checkName } from './validation.ts';
 import { generatePalette } from './generatePalette.ts';
 import type { PaletteDefinition } from '../config/types.ts';
-import type { PaletteOptions, OklchColor, Palette } from './types.ts';
+import type {
+  PaletteOptions,
+  OklchColor,
+  Palette,
+  ColorFormatEnum,
+} from './types.ts';
 
 /**
  * Render a model returned by generatePalette without mutating its raw steps.
@@ -33,6 +38,14 @@ function renderPaletteCss(palette: Palette): string {
   ].join('\n');
 }
 
+const FORMAT_COORDS: Partial<Record<ColorFormatEnum, string[]>> = {
+  oklch: ['<percentage>', '<number>', '<angle>'],
+  rgb: ['<number>[0, 255]', '<number>[0, 255]', '<number>[0, 255]'],
+  hsl: ['<angle>', '<percentage>', '<percentage>'],
+  hwb: ['<angle>', '<percentage>', '<percentage>'],
+  lch: ['<percentage>', '<number>', '<angle>'],
+};
+
 function formatColor(
   { l, c, h }: OklchColor,
   { format }: PaletteOptions,
@@ -51,6 +64,19 @@ function formatColor(
   if (format === 'hex') {
     return color.to('srgb').toString({ format: 'hex', collapse: false });
   }
+  // Prefer string format ids + per-call `coords`. Passing a format *object*
+  // whose `name` matches a registered format replaces that format on the
+  // color space (colorjs ColorSpace.getFormat), which then breaks later CSS
+  // parsing of unitless hues such as `oklch(60% 0.007 250)`.
+  const space = format === 'rgb' ? 'srgb' : format;
+  const coords = FORMAT_COORDS[format];
+  if (coords) {
+    return color.to(space).toString({
+      ...(format === 'rgb' ? {} : { precision: 6 }),
+      format,
+      coords,
+    });
+  }
   return color.to(format).toString({ precision: 6 });
 }
 
@@ -58,4 +84,4 @@ function generatePaletteCss(definition: PaletteDefinition): string {
   return renderPaletteCss(generatePalette(definition));
 }
 
-export { renderPaletteCss, generatePaletteCss };
+export { renderPaletteCss, generatePaletteCss, formatColor };

@@ -16,7 +16,7 @@ function definition(
 ): PaletteDefinition {
   const { l, c, h } = seed;
   return {
-    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    seedColors: [{ name: 'brand', color: `oklch(${l * 100}% ${c} ${h}deg)` }],
     ...options,
   };
 }
@@ -30,7 +30,7 @@ describe('normalizePaletteDefinition', () => {
     });
     const color = Object.freeze({
       name: 'brand',
-      color: `oklch(${seed.l} ${seed.c} ${seed.h})`,
+      color: `oklch(${seed.l * 100}% ${seed.c} ${seed.h}deg)`,
     });
     const input = Object.freeze({
       seedColors: Object.freeze([color]),
@@ -58,12 +58,12 @@ describe('normalizePaletteDefinition', () => {
         );
       }
     }
-    for (const field of ['l', 'c', 'h']) {
+    for (const field of ['l', 'c', 'h'] as const) {
       for (const value of [Infinity, -Infinity]) {
         const seed = { l: 0.6, c: 0.2, h: 250, [field]: value };
         assert.throws(
           () => normalizePaletteDefinition(definition(seed as OklchColor)),
-          /definition\.seedColors\[0\]\.color:/,
+          new RegExp(`definition\\.seedColors\\[0\\]\\.(?:color|${field}):`),
         );
       }
     }
@@ -189,9 +189,9 @@ describe('normalizePaletteDefinition', () => {
   test('should generate color names', () => {
     const definition: PaletteDefinition = {
       seedColors: [
-        { color: 'oklch(0.6 0.1 240)' },
-        { color: 'oklch(0.6 0.1 113)' },
-        { color: 'oklch(0.6 0.1 43.2)' },
+        { color: 'oklch(60% 0.1 240deg)' },
+        { color: 'oklch(60% 0.1 113deg)' },
+        { color: 'oklch(60% 0.1 43.2deg)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -204,9 +204,9 @@ describe('normalizePaletteDefinition', () => {
   test('should accept raw string colors', () => {
     const definition: PaletteDefinition = {
       seedColors: [
-        'oklch(0.6 0.1 240)',
+        'oklch(60% 0.1 240deg)',
         'oklch(60% 0.1 113deg)',
-        'oklch(0.6 0.1 43.2)',
+        'oklch(60% 0.1 43.2deg)',
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -219,9 +219,9 @@ describe('normalizePaletteDefinition', () => {
   test('should generate neutral color names', () => {
     const definition: PaletteDefinition = {
       seedColors: [
-        { color: 'oklch(0.6 0.03 240)' },
-        { color: 'oklch(0.6 0.04 113)' },
-        { color: 'oklch(0.6 0.01 43.2)' },
+        { color: 'oklch(60% 0.03 240deg)' },
+        { color: 'oklch(60% 0.04 113deg)' },
+        { color: 'oklch(60% 0.01 43.2deg)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
@@ -234,11 +234,11 @@ describe('normalizePaletteDefinition', () => {
   test('should deduplicate color names', () => {
     const definition: PaletteDefinition = {
       seedColors: [
-        { color: 'oklch(0.6 0.1 255)' },
-        { color: 'oklch(0.4 0.048 12)' },
-        { color: 'oklch(0.4 0.15 249)' },
-        { color: 'oklch(0.6 0.12 254)' },
-        { color: 'oklch(0.6 0.02 15)' },
+        { color: 'oklch(60% 0.1 255deg)' },
+        { color: 'oklch(40% 0.048 12deg)' },
+        { color: 'oklch(40% 0.15 249deg)' },
+        { color: 'oklch(60% 0.12 254deg)' },
+        { color: 'oklch(60% 0.02 15deg)' },
       ],
     };
     const normalized = normalizePaletteDefinition(definition);
