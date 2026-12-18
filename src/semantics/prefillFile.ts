@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getScaffoldDirectory } from '../config/util.ts';
+import { semanticsOutputPath } from '../config/util.ts';
 import { generateCss } from './generate.ts';
 import { semanticsTokenOptions } from './semanticsOptions.ts';
 import { writeOutput } from '../lib/writeOutput.ts';
@@ -9,10 +9,6 @@ import {
   type SemanticPrefillRequest,
 } from './populate.ts';
 import type { ArgotConfig } from '../config/types.ts';
-
-function semanticsOutputPath(config: ArgotConfig): string {
-  return path.join(getScaffoldDirectory(config), 'vars-semantic.css');
-}
 
 function applySemanticPrefill(
   filePath: string,
@@ -51,7 +47,7 @@ function applySemanticPrefillForConfig(
   options: { force?: boolean; createIfMissing?: boolean } = {},
 ): string {
   const extended = config.semantics?.set === 'extended';
-  const output = config.semantics?.output ?? semanticsOutputPath(config);
+  const output = semanticsOutputPath(config);
   return applySemanticPrefill(output, request, {
     ...options,
     config,
@@ -104,7 +100,6 @@ function writePopulatedSemantics(
 export {
   applySemanticPrefill,
   applySemanticPrefillForConfig,
-  semanticsOutputPath,
   writePopulatedSemantics,
   type WritePopulatedSemanticsResult,
 };

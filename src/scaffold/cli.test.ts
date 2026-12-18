@@ -56,7 +56,6 @@ describe('Scaffold CLI', () => {
         JSON.stringify({
           scaffoldDirectory: 'out',
           palette: {
-            version: 1,
             seedColors: [{ name: 'acme', color: 'oklch(60% 0.2 250)' }],
           },
         }),

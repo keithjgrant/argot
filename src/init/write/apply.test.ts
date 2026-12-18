@@ -24,7 +24,6 @@ describe('applyInit', () => {
     const cwd = workspace(t);
     const config = recommendedDefaults();
     config.palette = {
-      version: 1,
       seedColors: [{ name: 'brand', color: '#009366' }],
     };
 

@@ -43,13 +43,13 @@ describe('writeArgotConfig', () => {
       }),
     );
     writeArgotConfig(target, {
-      palette: { output: 'styles/vars-primitive.css' },
+      palette: { format: 'hex' },
     });
     assert.deepEqual(JSON.parse(fs.readFileSync(target.path, 'utf8')), {
       scaffoldDirectory: 'styles',
       palette: {
         seedColors: [{ name: 'brand', color: '#009366' }],
-        output: 'styles/vars-primitive.css',
+        format: 'hex',
       },
     });
   });

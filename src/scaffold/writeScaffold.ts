@@ -12,8 +12,9 @@ import type {
 } from '../lib/writeOutput.ts';
 import { templates } from './templates.ts';
 import { writePalette } from '../palette/node.ts';
+import { paletteDefinitionFromConfig } from '../palette/seedsConfig.ts';
 import { writeSemanticsTemplate } from '../semantics/writeSemanticsTemplate.ts';
-import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
 export interface WriteScaffoldOptions extends WriteOutputOptions {
   /** Write only paths that do not exist yet (skip existing files). */
@@ -121,7 +122,7 @@ function listScaffoldTargets(ctx: ScaffoldWriteContext): ScaffoldTarget[] {
       write: (fileForce: boolean) => {
         const paletteResult = writePalette(
           palettePath,
-          paletteDefinition(config),
+          paletteDefinitionFromConfig(config),
           { ...writeOpts, force: fileForce },
         );
         return { path: paletteResult.path, written: paletteResult.written };
@@ -278,12 +279,6 @@ function realpathWhenExists(resolved: string): string {
     }
     throw error;
   }
-}
-
-function paletteDefinition(config: ArgotConfig): PaletteDefinition {
-  if (!config.palette) return {};
-  const { output, ...definition } = config.palette;
-  return definition;
 }
 
 function getScaffoldExistsMessage(resolved: string): string {

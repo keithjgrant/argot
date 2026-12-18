@@ -18,7 +18,6 @@ describe('formatInitStatus', () => {
     const cwd = workspace(t);
     const config = recommendedDefaults();
     config.palette = {
-      version: 1,
       seedColors: [{ name: 'brand', color: '#009366' }],
     };
     fs.writeFileSync(path.join(cwd, '.argot.json'), JSON.stringify(config));

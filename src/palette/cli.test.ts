@@ -10,7 +10,6 @@ import type { ArgotConfig, PaletteDefinition } from '../config/types.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const definition: PaletteDefinition = {
-  version: 1,
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
 
@@ -103,20 +102,6 @@ describe('Palette CLI', () => {
       assert.equal(created.status, 0, created.stderr);
       assert.equal(
         fs.readFileSync(defaultOutput(cwd), 'utf8'),
-        generatePaletteCss(definition),
-      );
-    });
-
-    test('should write palette.output from config without a positional arg', (t) => {
-      const outputRelative = path.join('custom', 'primitives.css');
-      const cwd = withArgotConfig(t, {
-        palette: { ...definition, output: outputRelative },
-      });
-      const created = invoke(cwd);
-      assert.equal(created.status, 0, created.stderr);
-      assert.match(created.stdout, /Wrote/);
-      assert.equal(
-        fs.readFileSync(path.join(cwd, outputRelative), 'utf8'),
         generatePaletteCss(definition),
       );
     });

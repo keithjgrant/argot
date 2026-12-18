@@ -6,6 +6,13 @@ import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
 import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
+function formatPaletteSeedsLine(config: ArgotConfig): string {
+  const seeds = resolvedSeedsWithColors(config);
+  return seeds.length === 0
+    ? 'Palette seeds: (none)'
+    : `Palette seeds: ${seeds.map((seed) => formatSeedLabel(seed.name, seed.color)).join(', ')}`;
+}
+
 function formatInitStatus(
   config: ArgotConfig,
   cwd: string = process.cwd(),
@@ -18,12 +25,7 @@ function formatInitStatus(
     `Styles: ${plan.scaffoldDirectory}/`,
   ];
 
-  const seeds = resolvedSeedsWithColors(config);
-  lines.push(
-    seeds.length === 0
-      ? 'Palette seeds: (none)'
-      : `Palette seeds: ${seeds.map((seed) => formatSeedLabel(seed.name, seed.color)).join(', ')}`,
-  );
+  lines.push(formatPaletteSeedsLine(config));
   lines.push('', 'Files:');
 
   for (const filePath of plan.outputPaths) {
@@ -40,4 +42,4 @@ function printInitStatus(config: ArgotConfig): void {
   console.log('');
 }
 
-export { formatInitStatus, printInitStatus };
+export { formatInitStatus, formatPaletteSeedsLine, printInitStatus };

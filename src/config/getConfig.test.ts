@@ -83,7 +83,6 @@ describe('getConfig', () => {
     const cwd = workspace(t);
     const argot = {
       palette: {
-        output: 'out.css',
         seedColors: [{ name: 'brand', color: '#336699' }],
       },
     };

@@ -9,7 +9,6 @@ import { writeScaffold } from './writeScaffold.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
 const paletteDefinition = {
-  version: 1 as const,
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
 
@@ -65,7 +64,6 @@ describe('writeScaffold', () => {
     const cwd = workspace(t);
     const config: ArgotConfig = {
       palette: {
-        version: 1,
         seedColors: [{ name: 'gray', color: 'oklch(60% 0.007 250)' }],
       },
       semantics: {

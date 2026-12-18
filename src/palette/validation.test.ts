@@ -16,7 +16,6 @@ function definition(
 ): PaletteDefinition {
   const { l, c, h } = seed;
   return {
-    version: 1,
     seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
     ...options,
   };
@@ -34,7 +33,6 @@ describe('normalizePaletteDefinition', () => {
       color: `oklch(${seed.l} ${seed.c} ${seed.h})`,
     });
     const input = Object.freeze({
-      version: 1 as const,
       seedColors: Object.freeze([color]),
       lightnessCurve: 'inclusive' as const,
       chromaCurve: 'weighted' as const,
@@ -83,7 +81,6 @@ describe('normalizePaletteDefinition', () => {
       assert.throws(
         () =>
           normalizePaletteDefinition({
-            version: 1,
             seedColors: [{ name: 'brand', color }],
           }),
         /definition\.seedColors\[0\]\.color:/,
@@ -112,7 +109,6 @@ describe('normalizePaletteDefinition', () => {
     assert.throws(
       () =>
         normalizePaletteDefinition({
-          version: 1,
           colors: [{ name: 'brand', color: '#663399' }],
         }),
       /unknown field/,
@@ -127,10 +123,18 @@ describe('normalizePaletteDefinition', () => {
     ];
     for (const color of cases) {
       assert.throws(
-        () => normalizePaletteDefinition({ version: 1, seedColors: [color] }),
+        () => normalizePaletteDefinition({ seedColors: [color] }),
         /unknown field/,
       );
     }
+  });
+
+  test('should ignore legacy version 1', () => {
+    const normalized = normalizePaletteDefinition({
+      seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
+    });
+    assert.equal('version' in normalized, false);
+    assert.equal(normalized.seedColors[0].name, 'brand');
   });
 
   test('should reject unsupported versions', () => {
@@ -148,7 +152,6 @@ describe('normalizePaletteDefinition', () => {
     assert.throws(
       () =>
         normalizePaletteDefinition({
-          version: 1,
           seedColors: [{ name: '--brand', color: 'oklch(60% 0.2 250deg)' }],
         }),
       /seedColors\[0\]\.name/,
@@ -170,7 +173,6 @@ describe('normalizePaletteDefinition', () => {
 
   test('should preserve name capitalization', () => {
     const definition: PaletteDefinition = {
-      version: 1,
       seedColors: [
         { name: 'brand', color: 'oklch(60% 0.1 240deg)' },
         { name: 'Azure', color: 'oklch(60% 0.1 240deg)' },
@@ -186,7 +188,6 @@ describe('normalizePaletteDefinition', () => {
 
   test('should generate color names', () => {
     const definition: PaletteDefinition = {
-      version: 1,
       seedColors: [
         { color: 'oklch(0.6 0.1 240)' },
         { color: 'oklch(0.6 0.1 113)' },
@@ -202,7 +203,6 @@ describe('normalizePaletteDefinition', () => {
 
   test('should accept raw string colors', () => {
     const definition: PaletteDefinition = {
-      version: 1,
       seedColors: [
         'oklch(0.6 0.1 240)',
         'oklch(60% 0.1 113deg)',
@@ -218,7 +218,6 @@ describe('normalizePaletteDefinition', () => {
 
   test('should generate neutral color names', () => {
     const definition: PaletteDefinition = {
-      version: 1,
       seedColors: [
         { color: 'oklch(0.6 0.03 240)' },
         { color: 'oklch(0.6 0.04 113)' },
@@ -234,7 +233,6 @@ describe('normalizePaletteDefinition', () => {
 
   test('should deduplicate color names', () => {
     const definition: PaletteDefinition = {
-      version: 1,
       seedColors: [
         { color: 'oklch(0.6 0.1 255)' },
         { color: 'oklch(0.4 0.048 12)' },

@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 import { writeTemplate } from './generate.ts';
 import { logDim, logUsage, logWritten, printError } from '../cli/print.ts';
-import { getScaffoldDirectory } from '../config/util.ts';
+import { semanticsOutputPath } from '../config/util.ts';
 import { parseColorMode } from './populate.ts';
 import { writePopulatedSemantics } from './prefillFile.ts';
 import { semanticsTokenOptions } from './semanticsOptions.ts';
@@ -45,10 +45,7 @@ function runSemantics(args: string[], config: ArgotConfig = {}): void {
     process.exit(1);
   }
 
-  const output =
-    positionals[0] ??
-    config.semantics?.output ??
-    `${getScaffoldDirectory(config)}/vars-semantic.css`;
+  const output = positionals[0] ?? semanticsOutputPath(config);
 
   if (values.populate) {
     const mode = parseColorMode(values['color-mode']);

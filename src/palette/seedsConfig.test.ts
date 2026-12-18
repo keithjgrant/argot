@@ -9,7 +9,6 @@ import {
 
 const baseConfig = {
   palette: {
-    version: 1 as const,
     seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
   },
 };

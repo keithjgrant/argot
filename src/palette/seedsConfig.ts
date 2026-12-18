@@ -6,10 +6,12 @@ import type {
 } from '../config/types.ts';
 
 function paletteDefinitionFromConfig(config: ArgotConfig): PaletteDefinition {
-  const palette = config.palette ?? {};
-  const { output: _output, ...definition } = palette;
+  const palette = (config.palette ?? {}) as PaletteDefinition & {
+    output?: string;
+  };
+  const { output: _legacyOutput, ...definition } = palette;
+  void _legacyOutput;
   return {
-    version: 1,
     seedColors: [],
     ...definition,
   };

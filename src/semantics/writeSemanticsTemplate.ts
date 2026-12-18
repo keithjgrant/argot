@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { writeTemplate } from './generate.ts';
 import type { WriteTemplateOptions, WriteTemplateResult } from './generate.ts';
-import { applySemanticPrefill, semanticsOutputPath } from './prefillFile.ts';
+import { semanticsOutputPath } from '../config/util.ts';
+import { applySemanticPrefill } from './prefillFile.ts';
 import { semanticPrefillRequest } from './resolvePrefill.ts';
 import { semanticsTokenOptions } from './semanticsOptions.ts';
 import type { ArgotConfig } from '../config/types.ts';

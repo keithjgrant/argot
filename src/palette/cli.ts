@@ -1,13 +1,10 @@
 import { parseArgs } from 'node:util';
 import { writePalette } from './node.ts';
 import { logUsage, logWritten, printError } from '../cli/print.ts';
-import { getScaffoldDirectory } from '../config/util.ts';
+import { paletteOutputPath } from '../config/util.ts';
 import { runPaletteAdd, runPaletteRemove } from './addRemove.ts';
-import type {
-  ArgotConfig,
-  PaletteConfig,
-  PaletteDefinition,
-} from '../config/types.ts';
+import { paletteDefinitionFromConfig } from './seedsConfig.ts';
+import type { ArgotConfig } from '../config/types.ts';
 
 const USAGE = `Usage: argot palette [output.css] [--force] [--dry-run]
        argot palette --add [<color> | <name> <color>] [--dry-run]
@@ -59,27 +56,13 @@ async function runPalette(
     process.exit(1);
   }
 
-  const palette: PaletteConfig = {
-    seedColors: [],
-    ...config.palette,
-    ...(positionals[0] !== undefined ? { output: positionals[0] } : {}),
-  };
-  const split = splitPaletteConfig(palette);
-  const output =
-    split.output ?? `${getScaffoldDirectory(config)}/vars-primitive.css`;
-  const result = writePalette(output, split.definition, {
+  const definition = paletteDefinitionFromConfig(config);
+  const output = positionals[0] ?? paletteOutputPath(config);
+  const result = writePalette(output, definition, {
     force: values.force === true,
     dryRun: values['dry-run'] === true,
   });
   logWritten(result.path, { dryRun: !result.written });
-}
-
-function splitPaletteConfig(palette: PaletteConfig): {
-  output?: string;
-  definition: PaletteDefinition;
-} {
-  const { output, ...definition } = palette;
-  return { output, definition };
 }
 
 export { runPalette, USAGE };

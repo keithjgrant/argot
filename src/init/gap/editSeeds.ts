@@ -9,6 +9,7 @@ import {
 } from '../../palette/seedsConfig.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
+import { formatPaletteSeedsLine } from './status.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 type SeedAction = 'add' | 'remove' | 'done';
@@ -17,6 +18,9 @@ async function runSeedEditor(config: ArgotConfig): Promise<ArgotConfig> {
   let current = config;
 
   for (;;) {
+    console.log(formatPaletteSeedsLine(current));
+    console.log('');
+
     const action = await select<SeedAction>({
       message: 'Editing color seeds',
       choices: [

@@ -64,7 +64,6 @@ Input type: `PaletteDefinition` (from `argot-css/palette`).
 
 ```json
 {
-  "version": 1,
   "seedColors": [
     { "name": "gray", "color": "oklch(60% 0.015 250)" },
     { "name": "brand", "color": "#009366" },
@@ -78,7 +77,6 @@ Input type: `PaletteDefinition` (from `argot-css/palette`).
 
 | Field            | Rules                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------- |
-| `version`        | Optional; only `1` is supported when present                                              |
 | `seedColors`     | Optional array (default `[]`). Each entry is a CSS color string **or** `{ name?, color }` |
 | `name`           | Optional. Pattern `^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$`. Generated when omitted      |
 | `color`          | Required on object seeds: any Color.js-parseable opaque CSS color                         |
@@ -86,13 +84,13 @@ Input type: `PaletteDefinition` (from `argot-css/palette`).
 | `chromaCurve`    | `centered` (default), `weighted`                                                          |
 | `format`         | `oklch` (default), `hex`, `rgb`, `hsl`, `hwb`, `oklab`, `lch`, `lab`                      |
 
-Unknown fields and unsupported versions are **rejected**. Seeds are parsed to
-OKLCH for calculation. Names must not collide with another seed’s reserved step
-properties (`--name-1` … `--name-16`).
+Unknown fields are **rejected**. Seeds are parsed to OKLCH for calculation.
+Names must not collide with another seed’s reserved step properties (`--name-1`
+… `--name-16`).
 
 Curve behavior and CSS output shape: [Palette
 generator]({{ '/docs/scaffold/palette-generator/' | url }}). Project config uses
-the same palette fields under a `palette` key (plus `output`); see
+the same palette fields under a `palette` key; see
 [Options]({{ '/docs/reference/' | url }}).
 
 Wide-gamut formats (`oklch`, `oklab`, `lch`, `lab`) map toward **P3** on
@@ -103,9 +101,9 @@ does not guarantee accessible contrast for semantic pairings.
 
 ### `normalizePaletteDefinition(value: unknown): NormalizedPaletteDefinition`
 
-Validate external input and return a fresh definition with defaults filled,
-`version: 1`, and normalized `seedColors` (`name` + numeric `l` / `c` / `h`).
-Does not calculate steps or write CSS.
+Validate external input and return a fresh definition with defaults filled and
+normalized `seedColors` (color value and optional `name`). Does not calculate
+steps or write CSS.
 
 ```js
 import { normalizePaletteDefinition } from 'argot-css/palette';
@@ -114,7 +112,6 @@ const definition = normalizePaletteDefinition({
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 });
 // => {
-//   version: 1,
 //   seedColors: [{ name: 'brand', l: 0.6, c: 0.2, h: 250 }],
 //   options: {
 //     lightnessCurve: 'uniform',
@@ -146,7 +143,6 @@ output gamut mapping / rounding):
 
 ```ts
 interface Palette {
-  version: 1;
   options: PaletteOptions;
   colors: {
     name: string;

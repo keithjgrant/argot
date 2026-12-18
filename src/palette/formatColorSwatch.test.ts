@@ -25,6 +25,9 @@ describe('formatColorSwatch', () => {
 describe('formatSeedLabel', () => {
   test('should prefix the seed name with a swatch', () => {
     const label = formatSeedLabel('brand', '#009366');
-    assert.match(stripAnsi(label), new RegExp(`^${DEFAULT_SWATCH_CHAR} brand$`));
+    assert.match(
+      stripAnsi(label),
+      new RegExp(`^${DEFAULT_SWATCH_CHAR} brand$`),
+    );
   });
 });

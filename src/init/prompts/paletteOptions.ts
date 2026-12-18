@@ -7,11 +7,11 @@ import {
   type ColorFormatEnum,
   type LightnessCurveEnum,
 } from '../../palette/types.ts';
-import type { PaletteConfig } from '../../config/types.ts';
+import type { PaletteDefinition } from '../../config/types.ts';
 
 async function promptPaletteOptions(
-  palette: PaletteConfig,
-): Promise<PaletteConfig> {
+  palette: PaletteDefinition,
+): Promise<PaletteDefinition> {
   const customize = await confirm({
     message: 'Customize palette generation (curves / format)?',
     default: false,
