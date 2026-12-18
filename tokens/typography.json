@@ -64,21 +64,27 @@
     "weight": {
       "light": {
         "$type": "fontWeight",
-        "$value": "",
+        "$value": "200",
         "$description": "Light font weight.",
-        "tier": "core"
+        "tier": "extended"
       },
       "normal": {
         "$type": "fontWeight",
-        "$value": "",
+        "$value": "400",
         "$description": "Regular/normal font weight.",
         "tier": "core"
       },
       "bold": {
         "$type": "fontWeight",
-        "$value": "",
+        "$value": "700",
         "$description": "Bold font weight.",
         "tier": "core"
+      },
+      "black": {
+        "$type": "fontWeight",
+        "$value": "900",
+        "$description": "Black font weight.",
+        "tier": "extended"
       }
     }
   },
