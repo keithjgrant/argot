@@ -91,13 +91,13 @@
   "line-height": {
     "normal": {
       "$type": "number",
-      "$value": "",
+      "$value": "1.5",
       "$description": "Default line height for body text.",
       "tier": "core"
     },
     "tight": {
       "$type": "number",
-      "$value": "",
+      "$value": "1.2",
       "$description": "Tighter line height for headings and compact UI.",
       "tier": "core"
     }
