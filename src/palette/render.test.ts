@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import Color from 'colorjs.io';
 import postcss from 'postcss';
 import { generatePalette } from './generatePalette.ts';
-import { generatePaletteCss, renderPaletteCss } from './render.ts';
+import { generatePaletteCss, renderPaletteCss, formatColor } from './render.ts';
 import type { PaletteDefinition } from '../config/types.ts';
-import type { OklchColor } from './types.ts';
+import type { OklchColor, PaletteOptions } from './types.ts';
 
 type DefinitionOptions = Pick<
   PaletteDefinition,
@@ -18,7 +18,7 @@ function definition(
 ): PaletteDefinition {
   const { l, c, h } = seed;
   return {
-    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    seedColors: [{ name: 'brand', color: `oklch(${l * 100}% ${c} ${h}deg)` }],
     ...options,
   };
 }
@@ -89,10 +89,9 @@ describe('renderPaletteCss', () => {
     );
     const base = palette.colors[0].steps[palette.colors[0].baseStep - 1];
     const css = renderPaletteCss(palette);
-    const expected = new Color('oklch', [base.l, base.c, base.h])
-      .toGamut({ space: 'p3', method: 'css' })
-      .to('oklch')
-      .toString({ precision: 6 });
+    const expected = formatColor(base, {
+      format: 'oklch',
+    } as PaletteOptions);
     assert.ok(css.includes(expected));
   });
 
@@ -110,6 +109,76 @@ describe('renderPaletteCss', () => {
     assert.equal(base.c, seed.c);
     renderPaletteCss(palette);
     assert.deepEqual(palette, before);
+  });
+});
+
+describe('formatColor', () => {
+  const color = { l: 0.65, c: 0.1, h: 30 };
+
+  test('should format oklch color', () => {
+    assert.equal(
+      formatColor(color, { format: 'oklch' } as PaletteOptions),
+      'oklch(65% 0.1 30deg)',
+    );
+  });
+
+  test('should format oklab color', () => {
+    assert.equal(
+      formatColor(color, { format: 'oklab' } as PaletteOptions),
+      'oklab(65% 0.086603 0.05)',
+    );
+  });
+
+  test('should format lch color', () => {
+    assert.equal(
+      formatColor(color, { format: 'lch' } as PaletteOptions),
+      'lch(58.5145% 36.4961 34.3399deg)',
+    );
+  });
+
+  test('should format lab color', () => {
+    assert.equal(
+      formatColor(color, { format: 'lab' } as PaletteOptions),
+      'lab(58.5145% 30.1351 20.5875)',
+    );
+  });
+
+  test('should format hsl color', () => {
+    assert.equal(
+      formatColor(color, { format: 'hsl' } as PaletteOptions),
+      'hsl(8.42966deg 43.6003% 59.4291%)',
+    );
+  });
+
+  test('should format hex color', () => {
+    assert.equal(
+      formatColor(color, { format: 'hex' } as PaletteOptions),
+      '#c5776a',
+    );
+  });
+
+  test('should format rgb color', () => {
+    assert.equal(
+      formatColor(color, { format: 'rgb' } as PaletteOptions),
+      'rgb(196.65 119.11 106.44)',
+    );
+  });
+
+  test('should format hwb color', () => {
+    assert.equal(
+      formatColor(color, { format: 'hwb' } as PaletteOptions),
+      'hwb(8.42966deg 41.7401% 22.8818%)',
+    );
+  });
+
+  test('should not break later parsing of unitless-hue oklch seeds', () => {
+    formatColor(color, { format: 'oklch' } as PaletteOptions);
+    formatColor(color, { format: 'hsl' } as PaletteOptions);
+    formatColor(color, { format: 'rgb' } as PaletteOptions);
+    assert.deepEqual(
+      new Color('oklch(60% 0.007 250)').coords,
+      [0.6, 0.007, 250],
+    );
   });
 });
 

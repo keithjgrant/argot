@@ -10,7 +10,7 @@ function definition(
 ): PaletteDefinition {
   const { l, c, h } = seed;
   return {
-    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    seedColors: [{ name: 'brand', color: `oklch(${l * 100}% ${c} ${h}deg)` }],
     ...options,
   };
 }
