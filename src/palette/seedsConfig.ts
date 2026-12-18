@@ -16,13 +16,23 @@ function paletteDefinitionFromConfig(config: ArgotConfig): PaletteDefinition {
 }
 
 function resolvedSeedNames(config: ArgotConfig): string[] {
+  return resolvedSeedsWithColors(config).map((seed) => seed.name);
+}
+
+function resolvedSeedsWithColors(
+  config: ArgotConfig,
+): { name: string; color: string }[] {
   const definition = paletteDefinitionFromConfig(config);
-  if ((definition.seedColors ?? []).length === 0) {
+  const raw = definition.seedColors ?? [];
+  if (raw.length === 0) {
     return [];
   }
-  return normalizePaletteDefinition(definition).seedColors.map(
-    (seed) => seed.name,
-  );
+  const normalized = normalizePaletteDefinition(definition).seedColors;
+  return normalized.map((seed, index) => {
+    const entry = raw[index];
+    const color = typeof entry === 'string' ? entry : entry.color;
+    return { name: seed.name, color };
+  });
 }
 
 function validatePaletteDefinition(definition: PaletteDefinition): void {
@@ -81,4 +91,5 @@ export {
   paletteDefinitionFromConfig,
   removeSeedFromConfig,
   resolvedSeedNames,
+  resolvedSeedsWithColors,
 };

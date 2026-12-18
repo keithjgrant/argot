@@ -1,5 +1,6 @@
 import { confirm, select } from '@inquirer/prompts';
-import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
+import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
+import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
 import {
   pickDefaultPrefillScale,
   semanticPrefillRequest,
@@ -13,10 +14,11 @@ interface PromptedSemanticPrefill {
 async function promptSemanticPrefill(
   config: ArgotConfig,
 ): Promise<PromptedSemanticPrefill | undefined> {
-  const names = resolvedSeedNames(config);
-  if (names.length === 0) {
+  const seeds = resolvedSeedsWithColors(config);
+  if (seeds.length === 0) {
     return undefined;
   }
+  const names = seeds.map((seed) => seed.name);
 
   const offer = await confirm({
     message: 'Prefill key background & text tokens from a palette scale?',
@@ -29,10 +31,10 @@ async function promptSemanticPrefill(
   const defaultScale = pickDefaultPrefillScale(config) ?? names[0];
   const scale = await select({
     message: 'Which scale?',
-    choices: names.map((name) => ({
-      name,
-      value: name,
-      description: name === defaultScale ? 'recommended' : undefined,
+    choices: seeds.map((seed) => ({
+      name: formatSeedLabel(seed.name, seed.color),
+      value: seed.name,
+      description: seed.name === defaultScale ? 'recommended' : undefined,
     })),
     default: defaultScale,
   });

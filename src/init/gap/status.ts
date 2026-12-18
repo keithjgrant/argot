@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
 import { planInitWrite } from '../write/plan.ts';
-import { resolvedSeedNames } from '../../palette/seedsConfig.ts';
+import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
+import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
 import type { ArgotConfig } from '../../config/types.ts';
 
 function formatInitStatus(
@@ -17,11 +18,11 @@ function formatInitStatus(
     `Styles: ${plan.scaffoldDirectory}/`,
   ];
 
-  const seedNames = resolvedSeedNames(config);
+  const seeds = resolvedSeedsWithColors(config);
   lines.push(
-    seedNames.length === 0
+    seeds.length === 0
       ? 'Palette seeds: (none)'
-      : `Palette seeds: ${seedNames.join(', ')}`,
+      : `Palette seeds: ${seeds.map((seed) => formatSeedLabel(seed.name, seed.color)).join(', ')}`,
   );
   lines.push('', 'Files:');
 

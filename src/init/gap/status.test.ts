@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { stripAnsi } from '../../cli/stripAnsi.ts';
 import { formatInitStatus } from './status.ts';
 import { recommendedDefaults } from '../defaults.ts';
 
@@ -24,9 +25,9 @@ describe('formatInitStatus', () => {
     fs.mkdirSync(path.join(cwd, 'styles'), { recursive: true });
     fs.writeFileSync(path.join(cwd, 'styles/index.css'), '@layer base;');
 
-    const status = formatInitStatus(config, cwd);
+    const status = stripAnsi(formatInitStatus(config, cwd));
     assert.match(status, /Config: \.argot\.json/);
-    assert.match(status, /Palette seeds: brand/);
+    assert.match(status, /Palette seeds: █ brand/);
     assert.match(status, /styles\/index\.css/);
     assert.match(status, /styles\/reset\.css/);
   });

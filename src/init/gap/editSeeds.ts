@@ -1,10 +1,11 @@
 import { select } from '@inquirer/prompts';
 import chalk from 'chalk';
 import { promptSeedsToAdd } from '../prompts/seeds.ts';
+import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
 import {
   addSeedToConfig,
   removeSeedFromConfig,
-  resolvedSeedNames,
+  resolvedSeedsWithColors,
 } from '../../palette/seedsConfig.ts';
 import { persistPaletteConfig } from '../../palette/persistConfig.ts';
 import { printPersistResult } from '../../palette/addRemove.ts';
@@ -42,16 +43,16 @@ async function runSeedEditor(config: ArgotConfig): Promise<ArgotConfig> {
         current = addSeedToConfig(current, name, color);
       }
     } else {
-      const names = resolvedSeedNames(current);
-      if (names.length === 0) {
+      const seeds = resolvedSeedsWithColors(current);
+      if (seeds.length === 0) {
         console.log(chalk.yellow('No seeds in config.\n'));
         continue;
       }
       const name = await select({
         message: 'Remove which seed?',
-        choices: names.map((seedName) => ({
-          name: seedName,
-          value: seedName,
+        choices: seeds.map((seed) => ({
+          name: formatSeedLabel(seed.name, seed.color),
+          value: seed.name,
         })),
       });
       current = removeSeedFromConfig(current, name);

@@ -4,6 +4,7 @@ import {
   addSeedToConfig,
   removeSeedFromConfig,
   resolvedSeedNames,
+  resolvedSeedsWithColors,
 } from './seedsConfig.ts';
 
 const baseConfig = {
@@ -12,6 +13,14 @@ const baseConfig = {
     seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
   },
 };
+
+describe('resolvedSeedsWithColors', () => {
+  test('should pair normalized names with config color strings', () => {
+    assert.deepEqual(resolvedSeedsWithColors(baseConfig), [
+      { name: 'brand', color: 'oklch(60% 0.2 250)' },
+    ]);
+  });
+});
 
 describe('addSeedToConfig', () => {
   test('should append a validated seed', () => {

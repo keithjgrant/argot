@@ -28,38 +28,6 @@ removed once this list is enough.
 
 ---
 
-## Interactive CLI & init
-
-### Gap menu / re-run
-
-- [ ] **Prefill empty semantic color tokens** — gap menu item (docs described
-      this; `src/cli/usage.ts` still mentions it). Should call guarded populate
-      (empty slots only) when seeds exist, without rewriting the whole template.
-- [ ] **Scaffold regeneration** — optional menu action to overwrite existing
-      scaffold files (today: missing-only + per-file overwrite on first init).
-- [ ] **Status** — show missing files only today; consider whether to surface
-      “out of sync” with config (e.g. semantics set changed but CSS not
-      rewritten).
-
-### First-run UX polish
-
-- [ ] **Theme Machine link** — hint during seed color input (paste hex/oklch);
-      no browser round-trip in v1.
-- [ ] **In-terminal color feedback** — preview/swatches when entering seed
-      colors.
-- [x] **`demo.html`** — static page after init showcasing palette + semantic
-      combinations.
-- [ ] **Seed loop on first init** — add/remove/done sub-menu during initial
-      collection (gap seed editor has remove; first-run loop is add-another
-      only).
-
-### Copy / entry
-
-- [x] Review init entry strings and gap menu descriptions for consistency with
-      config-driven semantics (no separate “populate step” in user-facing copy).
-
----
-
 ## Config & CLI consistency
 
 - [ ] **`palette.output` / `semantics.output`** — conflict with

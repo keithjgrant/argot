@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { formatSeedLabel } from '../../palette/formatColorSwatch.ts';
+import { resolvedSeedsWithColors } from '../../palette/seedsConfig.ts';
 import { templates } from '../../scaffold/templates.ts';
 import { getScaffoldDirectory } from '../../config/util.ts';
 import { resolveConfigWriteTarget } from '../../config/resolveConfigWriteTarget.ts';
@@ -31,11 +33,11 @@ function planInitWrite(
     rel(path.join(cwd, initDemoHtmlRelativePath())),
   ];
 
-  const seeds = config.palette?.seedColors ?? [];
+  const seeds = resolvedSeedsWithColors(config);
   const seedSummary =
     seeds.length === 0
       ? 'no seeds yet'
-      : `from seeds: ${seeds.map((s) => (typeof s === 'string' ? s : (s.name ?? '?'))).join(', ')}`;
+      : `from seeds: ${seeds.map((seed) => formatSeedLabel(seed.name, seed.color)).join(', ')}`;
 
   const semanticsSet = config.semantics?.set ?? 'core';
   const prefill = semanticPrefillRequest(config);

@@ -3,10 +3,11 @@ import { logUsage, logWritten, printError } from '../cli/print.ts';
 import { PALETTE_MUTATE_NON_TTY_MESSAGE } from './messages.ts';
 import { promptSeedNameAndColor } from './promptSeed.ts';
 import { resolveAddSeedFromPositionals } from './resolveAddSeed.ts';
+import { formatSeedLabel } from './formatColorSwatch.ts';
 import {
   addSeedToConfig,
   removeSeedFromConfig,
-  resolvedSeedNames,
+  resolvedSeedsWithColors,
 } from './seedsConfig.ts';
 import { persistPaletteConfig } from './persistConfig.ts';
 import type { ArgotConfig } from '../config/types.ts';
@@ -62,16 +63,16 @@ async function runPaletteRemove(
       logUsage(PALETTE_MUTATE_NON_TTY_MESSAGE);
       process.exit(1);
     }
-    const names = resolvedSeedNames(config);
-    if (names.length === 0) {
+    const seeds = resolvedSeedsWithColors(config);
+    if (seeds.length === 0) {
       printError('No palette seeds in config to remove');
       process.exit(1);
     }
     name = await select({
       message: 'Remove which seed?',
-      choices: names.map((seedName) => ({
-        name: seedName,
-        value: seedName,
+      choices: seeds.map((seed) => ({
+        name: formatSeedLabel(seed.name, seed.color),
+        value: seed.name,
       })),
     });
   } else {

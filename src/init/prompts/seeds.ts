@@ -1,5 +1,7 @@
 import Color from 'colorjs.io';
+import chalk from 'chalk';
 import { confirm, input, select } from '@inquirer/prompts';
+import { formatColorSwatch } from '../../palette/formatColorSwatch.ts';
 import { parseCssColor } from '../../palette/parseCssColor.ts';
 import { promptSeedNameAndColor } from '../../palette/promptSeed.ts';
 import type { OklchColor } from '../../palette/types.ts';
@@ -7,6 +9,7 @@ import type { SeedColor } from '../../config/types.ts';
 
 const NEUTRAL_CHROMA = 0.007;
 const NEUTRAL_OFFER_MIN_CHROMA = 0.03;
+const THEME_MACHINE_URL = 'https://tools.keithjgrant.com/theme-machine/wheel/';
 
 function formatOklchColor({ l, c, h }: OklchColor): string {
   return new Color({ space: 'oklch', coords: [l, c, h] }).toString({
@@ -53,6 +56,13 @@ function shouldOfferNeutralSeed(
 async function promptSeedsToAdd(
   existingSeeds: SeedColor[],
 ): Promise<SeedColor[]> {
+  if (existingSeeds.length === 0) {
+    console.log(
+      chalk.dim(
+        `For help selecting colors, use Theme Machine, then paste hex or oklch here: ${THEME_MACHINE_URL}`,
+      ),
+    );
+  }
   const { name, color } = await promptSeedNameAndColor();
   const coords = parseCssColor(color);
   const primary: SeedColor = { name, color };
@@ -69,8 +79,14 @@ async function promptSeedsToAdd(
     return [primary];
   }
 
+  const previewNeutral = deriveNeutralSeed(coords, 'gray');
+  const neutralColor =
+    typeof previewNeutral === 'string' ? previewNeutral : previewNeutral.color;
+  const neutralSwatch = formatColorSwatch(neutralColor);
   const neutralName = await input({
-    message: 'Name for neutral seed',
+    message: neutralSwatch
+      ? `${neutralSwatch} Name for neutral seed`
+      : 'Name for neutral seed',
     default: 'gray',
   });
   const neutral = deriveNeutralSeed(coords, neutralName.trim() || 'gray');
