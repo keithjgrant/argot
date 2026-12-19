@@ -113,4 +113,38 @@ describe('colorContrast lint rule', () => {
       },
     ],
   });
+
+  testRule({
+    plugins: [plugin],
+    ruleName,
+    config: true,
+    reject: [
+      {
+        description: 'should report contrast when light mode contrast is low',
+        code: `
+          :root {
+            --gray-1: #ffffff;
+            --gray-2: #eeeeee;
+            --gray-16: #111111;
+            --bg-main: light-dark(var(--gray-1), var(--gray-16));
+            --text-primary: light-dark(var(--gray-2), var(--gray-2));
+          }
+        `,
+        warnings: [
+          {
+            message:
+              '"--bg-main" and "--text-primary" have an insufficient contrast ratio of 1.16:1 (goal: 4.5:1) (argot/color-contrast)',
+            line: 5,
+            column: 13,
+          },
+          {
+            message:
+              '"--text-primary" and "--bg-main" have an insufficient contrast ratio of 1.16:1 (goal: 4.5:1) (argot/color-contrast)',
+            line: 6,
+            column: 13,
+          },
+        ],
+      },
+    ],
+  });
 });

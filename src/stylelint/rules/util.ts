@@ -1,12 +1,14 @@
 import type { ChildNode, Declaration } from 'postcss';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
 
+type ResolvedColor = string | [string, string] | undefined;
+
 export interface PrimitiveValues {
   [key: string]: string;
 }
 
 export interface Semantics {
-  [key: string]: string;
+  [key: string]: string | [string, string];
 }
 
 export function isCustomPropertyDeclaration(
@@ -65,12 +67,21 @@ export function getToken(name: string, tokens: TokenSection[]) {
 }
 
 export function resolveColor(
-  value: string,
+  value: string | [string, string],
   primitives: PrimitiveValues,
   semantics: Semantics,
-) {
+): ResolvedColor {
+  if (Array.isArray(value)) {
+    return unwrapLightDarkTuple(
+      resolveColor(value[0], primitives, semantics),
+      resolveColor(value[1], primitives, semantics),
+    );
+  }
   if (isColor(value)) {
     return value;
+  }
+  if (value.startsWith('light-dark(')) {
+    return resolveLightDarkColor(value, primitives, semantics);
   }
   if (!value.startsWith('var(')) {
     return;
@@ -89,4 +100,67 @@ export function resolveColor(
   }
 
   return;
+}
+
+function resolveLightDarkColor(
+  value: string,
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): [string, string] | undefined {
+  if (!value.startsWith('light-dark(') || !value.endsWith(')')) {
+    return;
+  }
+
+  const params = parseParams(value.slice(11, -1));
+  if (!params || params.length < 2) return;
+
+  return unwrapLightDarkTuple(
+    resolveColor(params[0], primitives, semantics),
+    resolveColor(params[1], primitives, semantics),
+  );
+}
+
+function unwrapLightDarkTuple(
+  light: ResolvedColor,
+  dark: ResolvedColor,
+): [string, string] | undefined {
+  if (!light || !dark) return;
+
+  return [
+    Array.isArray(light) ? light[0] : light,
+    Array.isArray(dark) ? dark[1] : dark,
+  ];
+}
+
+// splits comma-separated list of strings, ignoring commas in parens
+export function parseParams(str: string): string[] | undefined {
+  let rest = str;
+  const values: string[] = [];
+  while (rest.length > 0) {
+    const [value, remainder] = parseNextParam(rest);
+    values.push(value.trim());
+    rest = remainder.trim();
+  }
+
+  return values;
+  return str.split(',').map((val) => val.trim());
+}
+
+// strips off next string from comma-separated list
+function parseNextParam(str: string): [string, string] {
+  let depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i]!;
+    if (ch === '(') {
+      depth++;
+    } else if (ch === ')') {
+      depth--;
+    }
+
+    if (ch === ',' && depth === 0) {
+      return [str.slice(0, i), str.slice(i + 1)];
+    }
+  }
+
+  return [str, ''];
 }
