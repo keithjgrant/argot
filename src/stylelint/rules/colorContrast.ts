@@ -6,6 +6,8 @@ import {
   isColorPrimitive,
   getToken,
   resolveColor,
+  getLightColor,
+  getDarkColor,
   type PrimitiveValues,
   type Semantics,
 } from './util.ts';
@@ -77,39 +79,79 @@ const ruleFunction: stylelint.Rule = () => {
 
         reportedPairs.add(pairKey);
 
-        let contrast;
-        try {
-          contrast = new Color(colorString).contrastWCAG21(
-            new Color(pairColor),
-          );
-        } catch (err) {
-          if (err instanceof TypeError) {
-            continue;
-          }
-          throw err;
-        }
-        if (contrast >= AA_CONTRAST) continue;
-        const rounded = contrast.toFixed(2);
-
-        const message = `"${name}" and "${pairName}" have an insufficient contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
-        const message2 = `"${pairName}" and "${name}" have an insufficient contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
-
-        stylelint.utils.report({
-          ruleName,
+        checkContrast(
+          { name, color: colorString, decl },
+          { name: pairName, color: pairColor, decl: pairDecl },
           result,
-          message,
-          node: decl,
-        });
-        stylelint.utils.report({
-          ruleName,
-          result,
-          message: message2,
-          node: pairDecl,
-        });
+        );
       }
     }
   };
 };
+
+interface CheckColor {
+  name: string;
+  color: string | [string, string];
+  decl: Declaration;
+}
+function checkContrast(
+  color: CheckColor,
+  pairColor: CheckColor,
+  result: stylelint.PostcssResult,
+  colorScheme?: 'light' | 'dark',
+) {
+  if (Array.isArray(color.color) || Array.isArray(pairColor.color)) {
+    const colorLight = getLightColor(color.color);
+    const colorDark = getDarkColor(color.color);
+    const pairLight = getLightColor(pairColor.color);
+    const pairDark = getDarkColor(pairColor.color);
+
+    checkContrast(
+      { ...color, color: colorLight },
+      { ...pairColor, color: pairLight },
+      result,
+      'light',
+    );
+    checkContrast(
+      { ...color, color: colorDark },
+      { ...pairColor, color: pairDark },
+      result,
+      'dark',
+    );
+    return;
+  }
+
+  let contrast;
+  try {
+    contrast = new Color(color.color).contrastWCAG21(
+      new Color(pairColor.color),
+    );
+  } catch (err) {
+    if (err instanceof TypeError) {
+      return;
+    }
+    throw err;
+  }
+  if (contrast >= AA_CONTRAST) return;
+  const rounded = contrast.toFixed(2);
+
+  const theme = colorScheme ? `${colorScheme} color scheme ` : '';
+  const message = `"${color.name}" and "${pairColor.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
+  const message2 = `"${pairColor.name}" and "${color.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
+
+  stylelint.utils.report({
+    ruleName,
+    result,
+    message,
+    node: color.decl,
+  });
+  stylelint.utils.report({
+    ruleName,
+    result,
+    message: message2,
+    node: pairColor.decl,
+  });
+}
 
 ruleFunction.ruleName = ruleName;
 ruleFunction.messages = ruleMessages;
