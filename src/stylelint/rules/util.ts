@@ -80,39 +80,61 @@ export function resolveColor(
   if (isColor(value)) {
     return value;
   }
-  if (value.startsWith('light-dark(')) {
-    return resolveLightDarkColor(value, primitives, semantics);
-  }
-  if (!value.startsWith('var(')) {
+
+  const [funcName, params] = parseFunction(value);
+
+  if (!funcName || !params) {
     return;
   }
 
-  for (const key of Object.keys(primitives)) {
-    if (`var(${key})` === value) {
-      return resolveColor(primitives[key], primitives, semantics);
-    }
-  }
+  switch (funcName) {
+    case 'var':
+      return resolveVar(params, primitives, semantics);
 
-  for (const key of Object.keys(semantics)) {
-    if (`var(${key})` === value) {
-      return resolveColor(semantics[key], primitives, semantics);
-    }
+    case 'light-dark':
+      return resolveLightDarkColor(params, primitives, semantics);
   }
 
   return;
 }
 
+const functionNamePattern = /^[a-zA-Z-]+\(/;
+
+export function parseFunction(value: string): [string, string[]] | [] {
+  const match = functionNamePattern.exec(value);
+  if (!match || value.slice(-1) !== ')') {
+    return [];
+  }
+
+  const funcName = match[0].slice(0, -1);
+  const params = parseParams(value.slice(match[0].length, -1)) || [];
+  return [funcName, params];
+}
+
+function resolveVar(
+  params: string[],
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): ResolvedColor {
+  for (const key of Object.keys(primitives)) {
+    if (key === params[0]) {
+      return resolveColor(primitives[key], primitives, semantics);
+    }
+  }
+
+  for (const key of Object.keys(semantics)) {
+    if (key === params[0]) {
+      return resolveColor(semantics[key], primitives, semantics);
+    }
+  }
+}
+
 function resolveLightDarkColor(
-  value: string,
+  params: string[],
   primitives: PrimitiveValues,
   semantics: Semantics,
 ): [string, string] | undefined {
-  if (!value.startsWith('light-dark(') || !value.endsWith(')')) {
-    return;
-  }
-
-  const params = parseParams(value.slice(11, -1));
-  if (!params || params.length < 2) return;
+  if (params.length < 2) return;
 
   return unwrapLightDarkTuple(
     resolveColor(params[0], primitives, semantics),

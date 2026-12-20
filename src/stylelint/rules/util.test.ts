@@ -5,6 +5,7 @@ import {
   isColor,
   getToken,
   resolveColor,
+  parseFunction,
   parseParams,
 } from './util.ts';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
@@ -135,6 +136,13 @@ describe('stylelint utils', () => {
       );
     });
 
+    test('should resolve primitive value with var fallback', () => {
+      assert.equal(
+        resolveColor('var(--blue-3, #006)', { '--blue-3': '#009' }, {}),
+        '#009',
+      );
+    });
+
     test('should resolve semantic value', () => {
       assert.equal(
         resolveColor(
@@ -181,7 +189,7 @@ describe('stylelint utils', () => {
       );
     });
 
-    test.skip('should resolve primitive light-dark() with fallback', () => {
+    test('should resolve primitive light-dark() with fallback', () => {
       assert.deepEqual(
         resolveColor(
           'light-dark(var(--blue-2, #333), var(--blue-13))',
@@ -232,6 +240,26 @@ describe('stylelint utils', () => {
         resolveColor('var(--font-size-md)', {}, { '--font-size-md': '3rem' }),
         undefined,
       );
+    });
+  });
+
+  describe('parseFunction', () => {
+    test('should parse one param function', () => {
+      const [name, params] = parseFunction('var(--blue-3)');
+      assert.equal(name, 'var');
+      assert.deepEqual(params, ['--blue-3']);
+    });
+
+    test('should parse multiple param function', () => {
+      const [name, params] = parseFunction(
+        'light-dark(var(--blue-3), var(--blue-14))',
+      );
+      assert.equal(name, 'light-dark');
+      assert.deepEqual(params, ['var(--blue-3)', 'var(--blue-14)']);
+    });
+
+    test('should return empty array for non-function', () => {
+      assert.deepEqual(parseFunction('#334466'), []);
     });
   });
 
