@@ -241,6 +241,20 @@ describe('stylelint utils', () => {
         undefined,
       );
     });
+
+    test('should resolve basic color mix', () => {
+      assert.equal(
+        resolveColor('color-mix(#000, #fff)', {}, {}),
+        'oklch(56.897% 0 none)',
+      );
+    });
+
+    test.skip('should resolve color mix with percentages', () => {
+      assert.equal(
+        resolveColor('color-mix(#000 50%, #fff 50%)', {}, {}),
+        'oklch(56.897% 0 none)',
+      );
+    });
   });
 
   describe('parseFunction', () => {

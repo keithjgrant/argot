@@ -1,5 +1,6 @@
 import type { ChildNode, Declaration } from 'postcss';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
+import Color from 'colorjs.io';
 
 type ResolvedColor = string | [string, string] | undefined;
 
@@ -93,6 +94,9 @@ export function resolveColor(
 
     case 'light-dark':
       return resolveLightDarkColor(params, primitives, semantics);
+
+    case 'color-mix':
+      return resolveColorMix(params, primitives, semantics);
   }
 
   return;
@@ -157,6 +161,23 @@ export function getLightColor(color: string | [string, string]): string {
 
 export function getDarkColor(color: string | [string, string]): string {
   return Array.isArray(color) ? color[1] : color;
+}
+
+// mostly placeholder for now: currently only supports basic color mix with
+// no color space specified or percentages given
+function resolveColorMix(
+  params: string[],
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): ResolvedColor {
+  if (params.length !== 2) return;
+
+  const color1 = resolveColor(params[0], primitives, semantics);
+  const color2 = resolveColor(params[1], primitives, semantics);
+
+  if (typeof color1 !== 'string' || typeof color2 !== 'string') return;
+
+  return Color.mix(color1, color2).toString({ format: 'oklch' });
 }
 
 // splits comma-separated list of strings, ignoring commas in parens
