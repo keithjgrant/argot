@@ -126,10 +126,15 @@ function unwrapLightDarkTuple(
 ): [string, string] | undefined {
   if (!light || !dark) return;
 
-  return [
-    Array.isArray(light) ? light[0] : light,
-    Array.isArray(dark) ? dark[1] : dark,
-  ];
+  return [getLightColor(light), getDarkColor(dark)];
+}
+
+export function getLightColor(color: string | [string, string]): string {
+  return Array.isArray(color) ? color[0] : color;
+}
+
+export function getDarkColor(color: string | [string, string]): string {
+  return Array.isArray(color) ? color[1] : color;
 }
 
 // splits comma-separated list of strings, ignoring commas in parens
@@ -143,7 +148,6 @@ export function parseParams(str: string): string[] | undefined {
   }
 
   return values;
-  return str.split(',').map((val) => val.trim());
 }
 
 // strips off next string from comma-separated list
