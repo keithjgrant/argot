@@ -1,6 +1,6 @@
 {
   "focus-ring": {
-    "$type": "color",
+    "$type": "focus ring",
     "$value": "",
     "$description": "Focus indicator color or shorthand used for :focus-visible outlines.",
     "tier": "core",
