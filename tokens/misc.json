@@ -2,7 +2,7 @@
   "focus-ring": {
     "$type": "focus ring",
     "$value": "",
-    "$description": "Focus indicator color or shorthand used for :focus-visible outlines.",
+    "$description": "Focus indicator used for :focus-visible outlines.",
     "tier": "core",
     "usage": "keyboard focus rings on interactive elements"
   },
