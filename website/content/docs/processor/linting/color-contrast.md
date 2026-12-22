@@ -148,6 +148,7 @@ The following color types are not yet supported:
 - Named CSS colors: e.g. `rebeccapurple` or `darkslateblue`
 - Relative color syntax: e.g. `oklch(from var(--green-3) l + 20% c h))`
 - Mixed colors*: e.g. `color-mix(var(--green-3) 80%, white 20%)`
+- Semantic properties assigned different values in media queries
 
 <p class="note">*Very basic `color-mix` functions, with only colors and no mix percentage values are supported, but this is rarely how the function is used. This is
 essentially placeholder behavior for more robust implementation in the future.</p>
