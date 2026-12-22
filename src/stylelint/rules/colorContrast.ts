@@ -15,8 +15,9 @@ import { loadTokens } from '../../semantics/load-tokens.ts';
 
 export const ruleName = 'argot/color-contrast';
 
+const AAA_CONTRAST = 7;
 const AA_CONTRAST = 4.5;
-// const AAA_CONTRAST = 7;
+const UI_CONTRAST = 3;
 
 interface SemanticDeclarations {
   [key: string]: Declaration;
@@ -28,7 +29,7 @@ const ruleMessages = stylelint.utils.ruleMessages(ruleName, {
 });
 
 const ruleFunction: stylelint.Rule = () => {
-  const tokens = loadTokens();
+  const tokens = loadTokens({ extended: true });
 
   return async (root, result) => {
     const primitives: PrimitiveValues = {};
@@ -82,6 +83,7 @@ const ruleFunction: stylelint.Rule = () => {
         checkContrast(
           { name, color: colorString, decl },
           { name: pairName, color: pairColor, decl: pairDecl },
+          getMinContrast(name, pairName),
           result,
         );
       }
@@ -97,6 +99,7 @@ interface CheckColor {
 function checkContrast(
   color: CheckColor,
   pairColor: CheckColor,
+  minContrast: number,
   result: stylelint.PostcssResult,
   colorScheme?: 'light' | 'dark',
 ) {
@@ -109,12 +112,14 @@ function checkContrast(
     checkContrast(
       { ...color, color: colorLight },
       { ...pairColor, color: pairLight },
+      minContrast,
       result,
       'light',
     );
     checkContrast(
       { ...color, color: colorDark },
       { ...pairColor, color: pairDark },
+      minContrast,
       result,
       'dark',
     );
@@ -132,12 +137,12 @@ function checkContrast(
     }
     throw err;
   }
-  if (contrast >= AA_CONTRAST) return;
+  if (contrast >= minContrast) return;
   const rounded = contrast.toFixed(2);
 
   const theme = colorScheme ? `${colorScheme} color scheme ` : '';
-  const message = `"${color.name}" and "${pairColor.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
-  const message2 = `"${pairColor.name}" and "${color.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${AA_CONTRAST}:1)`;
+  const message = `"${color.name}" and "${pairColor.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${minContrast}:1)`;
+  const message2 = `"${pairColor.name}" and "${color.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${minContrast}:1)`;
 
   stylelint.utils.report({
     ruleName,
@@ -151,6 +156,34 @@ function checkContrast(
     message: message2,
     node: pairColor.decl,
   });
+}
+
+// text checks for AAA by default; these are the exceptions:
+const AA_TEXT_TOKENS = [
+  '--text-subtle',
+  '--text-interactive-hover',
+  '--text-interactive-active',
+  '--text-disabled',
+];
+
+function getMinContrast(tokenName: string, pairName: string): number {
+  const either = [tokenName, pairName];
+
+  for (const tokenName of AA_TEXT_TOKENS) {
+    if (either.includes(tokenName)) {
+      return AA_CONTRAST;
+    }
+  }
+
+  if (either.find((name) => name.startsWith('--text'))) {
+    return AAA_CONTRAST;
+  }
+
+  if (either.find((name) => name.startsWith('--icon'))) {
+    return UI_CONTRAST;
+  }
+
+  return AA_CONTRAST;
 }
 
 ruleFunction.ruleName = ruleName;
