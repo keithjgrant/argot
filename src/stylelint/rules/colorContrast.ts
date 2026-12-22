@@ -189,7 +189,7 @@ function getMinContrast(tokenName: string, pairName: string): number {
 ruleFunction.ruleName = ruleName;
 ruleFunction.messages = ruleMessages;
 ruleFunction.meta = {
-  url: 'https://github.com/keithjgrant/argot/blob/main/README.md',
+  url: 'https://argot-css.dev/docs/processor/linting/color-contrast/',
 };
 
 export default stylelint.createPlugin(ruleName, ruleFunction);

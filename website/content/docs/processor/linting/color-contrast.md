@@ -11,8 +11,8 @@ permalink: /docs/processor/linting/color-contrast/
 
 **Rule name:** `argot/color-contrast`
 
-Checks that **paired semantic color tokens** meet a **WCAG 2.1 contrast ratio of
-4.5:1** when both sides of a pair are declared and resolve to concrete colors.
+Checks that paired semantic color tokens meet a WCAG 2.1 recommended contrast
+ratios when both sides of a pair are declared and resolve to concrete colors.
 
 ## Enable
 
