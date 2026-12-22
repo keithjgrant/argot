@@ -80,6 +80,10 @@ code {
   color: var(--text-info);
 }
 
+:where(a) code {
+  color: inherit;
+}
+
 pre {
   max-width: 100%;
   overflow-x: auto;

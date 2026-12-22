@@ -10,11 +10,9 @@ import type {
 } from './types.ts';
 
 /**
- * Render a model returned by generatePalette without mutating its raw steps.
- * Gamut mapping happens here, independently of CSS output format.
+ * Render a generated palette to CSS
  */
 function renderPaletteCss(palette: Palette): string {
-  // const options = normalizeOptions(palette.options);
   const blocks = palette.colors.map(({ name, baseStep, steps }) => {
     checkName(name, 'palette color name');
     const lines = steps.map(({ step, l, c, h }) => {
@@ -26,7 +24,7 @@ function renderPaletteCss(palette: Palette): string {
     if (!Number.isInteger(baseStep) || baseStep < 1 || baseStep > 16) {
       throw new Error('palette baseStep: expected an integer from 1 to 16');
     }
-    lines.push(`  --${name}: var(--${name}-${baseStep});`);
+    lines.unshift(`  /* ${name} (seed: ${baseStep}) */`);
     return lines.join('\n');
   });
   return [
@@ -64,20 +62,16 @@ function formatColor(
   if (format === 'hex') {
     return color.to('srgb').toString({ format: 'hex', collapse: false });
   }
-  // Prefer string format ids + per-call `coords`. Passing a format *object*
-  // whose `name` matches a registered format replaces that format on the
-  // color space (colorjs ColorSpace.getFormat), which then breaks later CSS
-  // parsing of unitless hues such as `oklch(60% 0.007 250)`.
   const space = format === 'rgb' ? 'srgb' : format;
   const coords = FORMAT_COORDS[format];
   if (coords) {
     return color.to(space).toString({
-      ...(format === 'rgb' ? {} : { precision: 6 }),
+      precision: 4,
       format,
       coords,
     });
   }
-  return color.to(format).toString({ precision: 6 });
+  return color.to(format).toString({ precision: 4 });
 }
 
 function generatePaletteCss(definition: PaletteDefinition): string {

@@ -37,7 +37,7 @@ describe('renderPaletteCss', () => {
       );
       postcss.parse(css).walkDecls(({ value }) => {
         if (value.startsWith('var(')) return;
-        assert.ok(new Color(value).inGamut(gamut, { epsilon: 0.0001 }), value);
+        assert.ok(new Color(value).inGamut(gamut, { epsilon: 0.001 }), value);
       });
     }
   });
@@ -54,7 +54,7 @@ describe('renderPaletteCss', () => {
         steps++;
         if (format === 'hex') assert.match(value, /^#[0-9a-f]{6}$/i);
         else assert.match(value, /^oklch\(/);
-        assert.ok(new Color(value).inGamut(gamut, { epsilon: 0.0001 }), value);
+        assert.ok(new Color(value).inGamut(gamut, { epsilon: 0.001 }), value);
       });
       assert.equal(steps, 16);
     }
@@ -79,7 +79,7 @@ describe('renderPaletteCss', () => {
     assert.deepEqual(palette, before);
   });
 
-  test('should round CSS output to six digits of precision', () => {
+  test('should round CSS output to four digits of precision', () => {
     const seed = { l: 0.623456789123, c: 0.123456789123, h: 250 };
     const palette = generatePalette(
       definition(seed, {
@@ -125,28 +125,28 @@ describe('formatColor', () => {
   test('should format oklab color', () => {
     assert.equal(
       formatColor(color, { format: 'oklab' } as PaletteOptions),
-      'oklab(65% 0.086603 0.05)',
+      'oklab(65% 0.0866 0.05)',
     );
   });
 
   test('should format lch color', () => {
     assert.equal(
       formatColor(color, { format: 'lch' } as PaletteOptions),
-      'lch(58.5145% 36.4961 34.3399deg)',
+      'lch(58.51% 36.5 34.34deg)',
     );
   });
 
   test('should format lab color', () => {
     assert.equal(
       formatColor(color, { format: 'lab' } as PaletteOptions),
-      'lab(58.5145% 30.1351 20.5875)',
+      'lab(58.51% 30.14 20.59)',
     );
   });
 
   test('should format hsl color', () => {
     assert.equal(
       formatColor(color, { format: 'hsl' } as PaletteOptions),
-      'hsl(8.42966deg 43.6003% 59.4291%)',
+      'hsl(8.43deg 43.6% 59.43%)',
     );
   });
 
@@ -160,14 +160,14 @@ describe('formatColor', () => {
   test('should format rgb color', () => {
     assert.equal(
       formatColor(color, { format: 'rgb' } as PaletteOptions),
-      'rgb(196.65 119.11 106.44)',
+      'rgb(196.7 119.1 106.4)',
     );
   });
 
   test('should format hwb color', () => {
     assert.equal(
       formatColor(color, { format: 'hwb' } as PaletteOptions),
-      'hwb(8.42966deg 41.7401% 22.8818%)',
+      'hwb(8.43deg 41.74% 22.88%)',
     );
   });
 

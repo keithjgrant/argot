@@ -122,7 +122,6 @@ describe('golden palette', () => {
               `--brand-${index + 1}`,
               value,
             ]),
-            ['--brand', `var(--brand-${expected.baseStep})`],
           ],
           `${id}: ${format}/${gamut} CSS declarations`,
         );

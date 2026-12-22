@@ -12,7 +12,7 @@ const PREFILL_STEPS: Record<string, StepPair> = {
   '--bg-body': { light: 2, dark: 13 },
   '--bg-main': { light: 2, dark: 13 },
   '--bg-inset': { light: 1, dark: 15 },
-  '--bg-raised': { light: 3, dark: 11 },
+  '--bg-raised': { light: 3, dark: 12 },
   '--bg-inverse': { light: 15, dark: 5 },
   '--text-primary': { light: 15, dark: 1 },
   '--text-secondary': { light: 12, dark: 3 },
