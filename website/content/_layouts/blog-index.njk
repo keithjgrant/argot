@@ -16,7 +16,14 @@ singleColumn: true
             {% if post.data.description %}
               <p class="blog-list__summary">{{ post.data.description }}</p>
             {% endif %}
-            <div>{{ post.content | safe }}</div>
+            <div class="prose">
+              {%- if post.data.excerpt -%}
+                {{ post.data.excerpt | markdown | safe }}
+                <p><a href="{{ post.url | url}}">Full release notes</a></p>
+              {%- else -%}
+                {{ post.content | safe }}
+              {%- endif -%}
+            </div>
           </div>
         {% endfor %}
       </div>

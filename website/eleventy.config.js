@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import markdownIt from 'markdown-it';
 import { buildReference, reloadTokenLoader } from './lib/reference.js';
 import { docsStubs } from './lib/docs-stubs.js';
 import docsHeadingsPlugin from './lib/docs-headings.js';
+
+const markdown = markdownIt({ html: true, linkify: true });
 
 // Eleventy's dependency scanner only parses JavaScript. Keep this native
 // TypeScript import dynamic so it does not walk into src/.
@@ -22,6 +25,15 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addFilter('blogDate', formatBlogDate);
   eleventyConfig.addFilter('blogDateIso', formatBlogDateIso);
+  eleventyConfig.addFilter('markdown', (value) =>
+    value ? markdown.render(String(value)) : '',
+  );
+
+  eleventyConfig.setFrontMatterParsingOptions({
+    excerpt: true,
+    excerpt_separator: '<!-- more -->',
+    excerpt_alias: 'excerpt',
+  });
 
   eleventyConfig.addWatchTarget('./tokens/');
   eleventyConfig.addWatchTarget('./src/**/*.ts');
