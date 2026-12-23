@@ -57,7 +57,8 @@
           </div>
           <nav class="page-header__nav" aria-label="Primary">
             <a href="{{ '/docs/' | url }}"{% if page.url == '/docs/' %} aria-current="page"{% elif page.url.indexOf('/docs/') == 0 %} aria-current="true"{% endif %}>Docs</a>
-            <a href="{{ '/theme-builder' | url }}">Theme builder</a>
+            <a href="{{ '/blog/' | url }}"{% if page.url == '/blog/' %} aria-current="page"{% elif page.url.indexOf('/blog/') == 0 %} aria-current="true"{% endif %}>Blog</a>
+            <a href="{{ '/theme-builder/' | url }}"{% if page.url == '/theme-builder/' %} aria-current="page"{% endif %}>Theme builder</a>
             <a href="https://github.com/keithjgrant/argot" rel="noopener noreferrer">
               {% include "icons/github.njk" %}<span class="sr-only">GitHub</span></a>
             <button type="button" class="theme-switcher" aria-label="Toggle light and dark mode">

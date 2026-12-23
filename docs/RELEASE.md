@@ -15,7 +15,8 @@ Tags mark release intent; not every merge to `main` ships to npm.
    While on `0.x`, use **patch** for fixes, **minor** for features or breaking
    changes you still want before `1.0`. Document breaks in the notes.
 
-3. Update release notes (changelog section or PR body) for what consumers get.
+3. Update release notes for what consumers get. Prefer a blog post under
+   `website/content/blog/YYYY/`.
 4. Open a PR, wait for CI, merge to `main`.
 
 `preversion` / `prepublishOnly` run `checks` (build, eslint, tests). Prefer

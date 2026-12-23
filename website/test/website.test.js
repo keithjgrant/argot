@@ -300,11 +300,27 @@ for (const prefix of ['/', '/argot/']) {
       const css = fs.readFileSync(path.join(output, 'assets/site.css'), 'utf8');
       assert.doesNotMatch(css, /@import\b/);
       assert.match(css, /--bg-body:/);
+      assert.match(css, /\.blog-list/);
       assert.deepEqual(
         fs
           .readdirSync(path.join(output, 'assets'))
           .filter((file) => file.endsWith('.css')),
         ['site.css'],
+      );
+    });
+
+    test('should publish the blog index and linked posts under /blog/', () => {
+      const indexFile = path.join(output, 'blog/index.html');
+      const { html: indexHtml } = pages.get(indexFile);
+      assert.match(indexHtml, /<h1[^>]*>Blog<\/h1>/);
+      assert.match(indexHtml, /Release notes/);
+    });
+
+    test('should highlight Blog in the primary nav on blog pages', () => {
+      const { html } = pages.get(path.join(output, 'blog/index.html'));
+      assert.match(
+        html,
+        /href="[^"]*\/blog\/"[^>]*aria-current="page"[^>]*>Blog</,
       );
     });
 

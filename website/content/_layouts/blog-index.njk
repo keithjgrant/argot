@@ -1,0 +1,27 @@
+---
+layout: base.njk
+singleColumn: true
+---
+<div class="content-container">
+  <main id="main" class="prose">
+    <h1>{{ title }}</h1>
+    {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
+    {{ content | safe }}
+    {% if collections.blog.length %}
+      <div class="blog-list">
+        {%- for post in collections.blog | reverse -%}
+          <div class="stack">
+            <h2><a class="blog-list__title" href="{{ post.url | url }}">{{ post.data.title }}</a></h2>
+            <time datetime="{{ post.date | blogDateIso }}">{{ post.date | blogDate }}</time>
+            {% if post.data.description %}
+              <p class="blog-list__summary">{{ post.data.description }}</p>
+            {% endif %}
+            <div>{{ post.content | safe }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="note">No posts yet.</p>
+    {% endif %}
+  </main>
+</div>
