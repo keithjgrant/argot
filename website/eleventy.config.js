@@ -11,7 +11,6 @@ const { processStylesheet } = await import('../src/processor/index.ts');
 const CSS_IN = './website/styles/index.css';
 const ARGOT_CONFIG = {
   processor: {
-    minify: false,
     lintConfig: './website/stylelint.config.js',
   },
 };
@@ -20,6 +19,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addPlugin(docsHeadingsPlugin);
   eleventyConfig.addGlobalData('reference', () => buildReference());
   eleventyConfig.addGlobalData('docsStubs', docsStubs);
+
+  eleventyConfig.addFilter('blogDate', formatBlogDate);
+  eleventyConfig.addFilter('blogDateIso', formatBlogDateIso);
 
   eleventyConfig.addWatchTarget('./tokens/');
   eleventyConfig.addWatchTarget('./src/**/*.ts');
@@ -53,4 +55,37 @@ export default function (eleventyConfig) {
     htmlTemplateEngine: 'njk',
     pathPrefix: process.env.WEBSITE_PATH_PREFIX || '/',
   };
+}
+
+/**
+ * @param {Date | string | number} value
+ * @returns {Date}
+ */
+function toUtcDate(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.valueOf())) {
+    throw new TypeError(`Invalid blog date: ${String(value)}`);
+  }
+  return date;
+}
+
+/**
+ * @param {Date | string | number} value
+ * @returns {string}
+ */
+function formatBlogDate(value) {
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(toUtcDate(value));
+}
+
+/**
+ * @param {Date | string | number} value
+ * @returns {string}
+ */
+function formatBlogDateIso(value) {
+  return toUtcDate(value).toISOString().slice(0, 10);
 }
