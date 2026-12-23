@@ -39,6 +39,10 @@
   margin-inline: auto;
   padding-block: var(--space-xl) var(--space-xxl);
 
+  & h1 {
+    margin-block-end: var(--space-xl);
+  }
+
   @media (width >= 800px) {
     display: grid;
     gap: var(--space-xl);

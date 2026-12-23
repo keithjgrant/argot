@@ -5,8 +5,7 @@ import cssnano from 'cssnano';
 import stylelint from 'stylelint';
 import atImport from './atImport.ts';
 import { argotCssParser } from './parseStylesheet.ts';
-import { print } from '../cli/print.ts';
-import { ANSI_GREEN } from '../cli/ansiColors.ts';
+import { logWritten } from '../cli/print.ts';
 import defaultLintConfig from './stylelintDefault.ts';
 import type { ArgotConfig } from '../config/types.ts';
 
@@ -94,7 +93,8 @@ function minifiedDestination(destFile: string): string {
 async function writeProcessedCss(destFile: string, css: string) {
   try {
     await fs.writeFile(destFile, css);
-    print(`Wrote output CSS: ${destFile}\n`, ANSI_GREEN);
+    logWritten(destFile, { label: 'output CSS' });
+    console.log('');
   } catch (error) {
     throw new Error(
       `Cannot write stylesheet ${destFile}: ${(error as NodeJS.ErrnoException).code}\n`,

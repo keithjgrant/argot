@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import type { SemanticColorScheme } from '../config/types.ts';
+
 export interface TokenOptions {
   extended?: boolean;
+  colorScheme?: SemanticColorScheme;
 }
 
 export interface TokenRecord {

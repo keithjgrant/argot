@@ -24,6 +24,7 @@
   --text-interactive-active: ;
   --text-brand: ;
   --text-brand-secondary: ;
+  --text-on-brand: ;
   --text-success: ;
   --text-warning: ;
   --text-danger: ;
@@ -64,15 +65,16 @@
   --font-mono: ;
   --font-size-xs: ;
   --font-size-sm: ;
-  --font-size-md: ;
+  --font-size-md: 1rem;
   --font-size-lg: ;
   --font-size-xl: ;
   --font-size-xxl: ;
-  --font-weight-light: ;
-  --font-weight-normal: ;
-  --font-weight-bold: ;
-  --line-height-normal: ;
-  --line-height-tight: ;
+  --font-weight-light: 200;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+  --line-height-normal: 1.5;
+  --line-height-tight: 1.2;
   --letter-spacing-uppercase: ;
 
   /* spacing */

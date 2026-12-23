@@ -1,0 +1,13 @@
+---
+layout: base.njk
+singleColumn: true
+---
+<div class="content-container">
+  <main class="prose">
+    <h1>{{ title }}</h1>
+    <p class="blog-post-meta">
+      <time datetime="{{ page.date | blogDateIso }}">{{ page.date | blogDate }}</time>
+    </p>
+    {{ content | safe }}
+  </main>
+</div>

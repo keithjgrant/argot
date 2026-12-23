@@ -22,11 +22,11 @@ function buildReference() {
       slug,
       // Prefer `href` over `url`: Eleventy treats `url` as page-location data
       // and can rewrite it (which broke nested /docs/tokens/ paths).
-      href: `/docs/tokens/${slug}/`,
+      href: `/docs/tokens/reference/${slug}/`,
       tokens: section.tokens.map((token) => ({
         ...token,
         id: token.name.slice(2),
-        href: `/docs/tokens/${slug}/#${token.name.slice(2)}`,
+        href: `/docs/tokens/reference/${slug}/#${token.name.slice(2)}`,
         hasValue: token.value !== '' && token.value != null,
       })),
     };

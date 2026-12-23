@@ -1,0 +1,30 @@
+.blog-list {
+  --_stack-gap: var(--space-sm);
+
+  list-style: none;
+  padding: 0;
+  margin-block-start: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+
+  & time {
+    color: var(--text-subtle);
+    font-size: var(--font-size-sm);
+  }
+}
+
+.blog-list__title {
+  text-decoration: none;
+}
+
+.blog-list__summary {
+  font-size: var(--font-size-lg);
+  color: var(--text-secondary);
+}
+
+.blog-post-meta {
+  margin-block-start: var(--space-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-subtle);
+}

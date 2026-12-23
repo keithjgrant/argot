@@ -1,6 +1,6 @@
 {
   "name": "argot-css",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Modern, streamlined CSS development kit",
   "license": "MIT",
   "author": "Keith J. Grant",
@@ -92,6 +92,8 @@
     "website:format:check": "prettier --check website --ignore-unknown"
   },
   "dependencies": {
+    "@inquirer/prompts": "^10.0.0",
+    "chalk": "^6.0.1",
     "colorjs.io": "0.7.1",
     "cssnano": "^9.9.0",
     "postcss": "^8.5.33",
@@ -111,6 +113,7 @@
     "@types/node": "^22.20.5",
     "@types/postcss-reporter": "^7.0.5",
     "eslint": "^10.15.0",
+    "markdown-it": "^15.2.1",
     "markdown-it-anchor": "^10.1.0",
     "prettier": "^3.10.1",
     "stylelint-test-rule-node": "^2.0.0",

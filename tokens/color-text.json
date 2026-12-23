@@ -27,35 +27,49 @@
     "interactive": {
       "$type": "color",
       "$value": "",
-      "$description": "Default color for text links and text-styled controls. Hover/active use text-interactive-hover and text-interactive-active.",
+      "$description": "Default color for text links and text-styled controls",
       "tier": "core",
       "usage": "links, text buttons",
-      "pairsWith": ["bg-main", "bg-raised", "bg-inset"]
+      "pairsWith": ["bg-main", "bg-raised", "bg-inset"],
+      "related": ["text-interactive-hover", "text-interactive-active"]
     },
     "interactive-hover": {
       "$type": "color",
       "$value": "",
       "$description": "Hover state for interactive text.",
-      "tier": "core"
+      "tier": "core",
+      "usage": "links, text buttons",
+      "related": ["text-interactive", "text-interactive-active"]
     },
     "interactive-active": {
       "$type": "color",
       "$value": "",
       "$description": "Active/pressed state for interactive text.",
-      "tier": "core"
+      "tier": "core",
+      "usage": "links, text buttons",
+      "related": ["text-interactive", "text-interactive-hover"]
     },
     "brand": {
       "$type": "color",
       "$value": "",
       "$description": "Text colored with the primary brand accent.",
-      "pairsWith": ["bg-main", "bg-raised", "bg-inset"],
-      "tier": "core"
+      "tier": "core",
+      "pairsWith": ["bg-main", "bg-raised", "bg-inset"]
     },
     "brand-secondary": {
       "$type": "color",
       "$value": "",
       "$description": "Text colored with a secondary brand accent.",
-      "tier": "core"
+      "tier": "core",
+      "pairsWith": ["bg-main", "bg-raised", "bg-inset"]
+    },
+    "on-brand": {
+      "$type": "color",
+      "$value": "",
+      "$description": "Text on primary brand-filled surfaces.",
+      "tier": "core",
+      "usage": "call to action buttons, brand-colored highlights",
+      "pairsWith": ["bg-brand"]
     },
     "success": {
       "$type": "color",
@@ -101,7 +115,7 @@
       "$value": "",
       "$description": "Text intended for inverse or high-contrast surfaces.",
       "tier": "core",
-      "pairsWith": ["bg-inverse", "bg-brand"]
+      "pairsWith": ["bg-inverse"]
     }
   }
 }

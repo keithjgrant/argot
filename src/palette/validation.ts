@@ -19,6 +19,9 @@ const OPTION_VALUES = {
   format: Object.values(ColorFormat),
 } as const;
 
+/** Legacy standalone palette JSON may still include `version: 1`; ignored on read. */
+const LEGACY_PALETTE_DEFINITION_FIELDS = ['version'] as const;
+
 /**
  * Validate a palette definition and return a "normalized" fresh copy with
  * explicit defaults set.
@@ -28,14 +31,14 @@ function normalizePaletteDefinition(
   definition: unknown,
 ): NormalizedPaletteDefinition {
   checkObjectKeys(definition, 'definition', [
-    'version',
+    ...LEGACY_PALETTE_DEFINITION_FIELDS,
     'seedColors',
     'lightnessCurve',
     'chromaCurve',
     'format',
   ]);
 
-  if (definition.version && definition.version !== 1) {
+  if (definition.version !== undefined && definition.version !== 1) {
     throw new Error('definition.version: expected supported version 1');
   }
 
@@ -49,7 +52,6 @@ function normalizePaletteDefinition(
   const colors = Array.from(entries, normalizeSeedColor);
 
   return {
-    version: 1,
     seedColors: dedupeSeedNames(colors),
     options: normalizeOptions(definition),
   };

@@ -26,7 +26,7 @@ export const templates: Template[] = [
 
 html {
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  text-rendering: optimizelegibility;
   font-synthesis: none;
   -moz-text-size-adjust: none;
   -webkit-text-size-adjust: none;

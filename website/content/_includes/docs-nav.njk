@@ -25,12 +25,11 @@
     <li><a href="{{ '/docs/scaffold/' | url }}"{% if page.url == '/docs/scaffold/' %} aria-current="page"{% endif %}>Overview</a></li>
     <li><a href="{{ '/docs/scaffold/architecture/' | url }}"{% if page.url == '/docs/scaffold/architecture/' %} aria-current="page"{% endif %}>Architecture</a></li>
     <li><a href="{{ '/docs/scaffold/palette-generator/' | url }}"{% if page.url == '/docs/scaffold/palette-generator/' %} aria-current="page"{% endif %}>Palette generator</a></li>
-    <li>
-      <a href="{{ '/docs/scaffold/semantic-tokens/' | url }}"{% if page.url == '/docs/scaffold/semantic-tokens/' %} aria-current="page"{% elif page.url.indexOf('/docs/tokens/') == 0 %} aria-current="true"{% endif %}>Semantic tokens</a>
-      <ul>
-        <li><a href="{{ '/docs/tokens/' | url }}"{% if page.url == '/docs/tokens/' %} aria-current="page"{% elif page.url.indexOf('/docs/tokens/') == 0 %} aria-current="true"{% endif %}>Browse tokens</a></li>
-      </ul>
-    </li>
+  </ul>
+  <p>Semantic tokens</p>
+  <ul>
+    <li><a href="{{ '/docs/tokens/' | url }}"{% if page.url == '/docs/tokens/' %} aria-current="page"{% endif %}>Overview</a></li>
+    <li><a href="{{ '/docs/tokens/reference/' | url }}"{% if page.url == '/docs/tokens/reference/' %} aria-current="page"{% elif page.url.indexOf('/docs/tokens/reference/') == 0 %} aria-current="true"{% endif %}>Token reference</a></li>
   </ul>
   <p>Reference</p>
   <ul>

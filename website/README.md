@@ -2,9 +2,10 @@
 
 Static site built with [Eleventy](https://www.11ty.dev/), served at
 [https://argot-css.dev/](https://argot-css.dev/). User-facing docs live under
-`content/docs/`; token reference pages are generated at build time from
-`tokens/*.json` using the same loader as the CSS generator. Token descriptions
-and additional metadata live in `lib/guides.js`.
+`content/docs/`; the blog (release notes) is at `/blog/` from `content/blog/`.
+Token reference pages are generated at build time from `tokens/*.json` using the
+same loader as the CSS generator. Token descriptions and additional metadata
+live in `lib/guides.js`.
 
 The site imports the token loader from TypeScript source under `src/`. Website
 dev, tests, and builds do not require `dist/` or a compiler watch. A watch hook
@@ -26,12 +27,9 @@ JavaScript-only dependency parser.
 
 ## Stylesheets
 
-Author CSS under `website/styles/`. The entrypoint is `index.css` (layers,
-`@import`s into reset, base, primitives, semantics, layout, modules, and
-utilities). On each Eleventy build, `eleventy.before` in
-`website/eleventy.config.js` runs the Argot **processor** on that file and
-writes `website/_site/assets/site.css` (local imports inlined, Stylelint with
-`website/stylelint.config.js`, **minify off**).
+Author CSS under `website/styles/`. The entrypoint is `index.css`. On each
+Eleventy build, `eleventy.before` in `website/eleventy.config.js` runs the Argot
+processor on that file and writes `website/_site/assets/site.css`.
 
 Style edits under `website/styles/` are watched during `website:dev`; missing
 imports fail the build. `prewebsite:build` runs Stylelint on `website/styles/`

@@ -2,9 +2,8 @@ import fs from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import path from 'node:path';
 import { processStylesheet } from './index.ts';
-import { print, printError } from '../cli/print.ts';
+import { logUsage, printError } from '../cli/print.ts';
 import { type ArgotConfig } from '../config/types.ts';
-import { ANSI_YELLOW } from '../cli/ansiColors.ts';
 
 const USAGE =
   'Usage: argot <input.css> <output.css> [--lint-config="path/to/config.js"]\n';
@@ -32,11 +31,11 @@ export async function runProcessor(args: string[], config: ArgotConfig = {}) {
 
   if (!config.processor.source || !config.processor.destination) {
     printError(`Error: cssSource and cssDest must both be provided`);
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     return;
   }
   if (values.help) {
-    print(USAGE, ANSI_YELLOW);
+    logUsage(USAGE);
     return;
   }
   if (values['lint-config']) {

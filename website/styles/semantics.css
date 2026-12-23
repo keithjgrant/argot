@@ -61,6 +61,7 @@
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-bold: 600;
+  --font-weight-black: 800;
 
   --line-height-normal: 1.6;
   --line-height-tight: 1.2;
@@ -87,7 +88,7 @@
   --duration-normal: 250ms;
 
   /* layout */
-  --content-max-width: 1700px;
+  --content-max-width: 1440px;
   --overlay-max-width: 72rem;
 
   --z-menu: 100;
