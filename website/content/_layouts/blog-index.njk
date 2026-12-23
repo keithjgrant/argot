@@ -19,7 +19,7 @@ singleColumn: true
             <div class="prose">
               {%- if post.data.excerpt -%}
                 {{ post.data.excerpt | markdown | safe }}
-                <p><a href="{{ post.url | url}}">Read more</a></p>
+                <p><a href="{{ post.url | url}}">Full release notes</a></p>
               {%- else -%}
                 {{ post.content | safe }}
               {%- endif -%}

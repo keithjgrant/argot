@@ -1,3 +1,14 @@
+# 2.0.0
+
+Dec 23, 2026
+
+- new interactive CLI for initializing a project
+- semantic token improvements
+- color contrast lint rule improvements
+- cleaned up CSS color output with clearer units, fewer decimal places
+
+See the [full release notes](https://argot-css.dev//blog/2026/0.2.0/)
+
 # 0.1.1
 
 Dec 6, 2026

@@ -16,7 +16,7 @@ Tags mark release intent; not every merge to `main` ships to npm.
    changes you still want before `1.0`. Document breaks in the notes.
 
 3. Update release notes for what consumers get. Prefer a blog post under
-   `website/content/blog/YYYY/`.
+   `website/content/blog/`.
 4. Open a PR, wait for CI, merge to `main`.
 
 `preversion` / `prepublishOnly` run `checks` (build, eslint, tests). Prefer
@@ -44,6 +44,10 @@ Lifecycle hooks rebuild `dist/` (`prepack`) and run `checks` (`prepublishOnly`).
 No separate `npm run build` is required.
 
 Optional: create a GitHub Release from the tag with the same notes.
+
+## 4. Merge to release branch
+
+PR from `main` to `release/0.x` to update live website.
 
 ## Notes
 
