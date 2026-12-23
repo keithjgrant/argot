@@ -1,5 +1,19 @@
 # Agent notes
 
+## Coding conventions
+
+- Key/entrypoint functions should appear above other functions in a file; define
+  in-file helper functions below the function(s) that invoke them. If a file
+  exports multiple functions, follow this convention as much as is reasonable.
+- Prefer verb phrases for function names so it is clear what they do.
+- If a file needs many types or large type definitions, prefer defining them in
+  a separate file. When they are in the same file, ensure all types are defined
+  above function definitions.
+- Avoid long functions. If a function body exceeds ~80 lines, look for ways to
+  refactor so long as it doesn't compromise readability.
+- Avoid deep nesting or long if-else chains. Prefer early returns and small
+  helpers.
+
 ## Testing conventions
 
 - Name tests with `should…` so each name is a single falsifiable behavior.

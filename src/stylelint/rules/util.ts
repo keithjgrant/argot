@@ -1,12 +1,15 @@
 import type { ChildNode, Declaration } from 'postcss';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
+import Color from 'colorjs.io';
+
+type ResolvedColor = string | [string, string] | undefined;
 
 export interface PrimitiveValues {
   [key: string]: string;
 }
 
 export interface Semantics {
-  [key: string]: string;
+  [key: string]: string | [string, string];
 }
 
 export function isCustomPropertyDeclaration(
@@ -65,28 +68,146 @@ export function getToken(name: string, tokens: TokenSection[]) {
 }
 
 export function resolveColor(
-  value: string,
+  value: string | [string, string],
   primitives: PrimitiveValues,
   semantics: Semantics,
-) {
+): ResolvedColor {
+  if (Array.isArray(value)) {
+    return unwrapLightDarkTuple(
+      resolveColor(value[0], primitives, semantics),
+      resolveColor(value[1], primitives, semantics),
+    );
+  }
   if (isColor(value)) {
     return value;
   }
-  if (!value.startsWith('var(')) {
+
+  const [funcName, params] = parseFunction(value);
+
+  if (!funcName || !params) {
     return;
   }
 
+  switch (funcName) {
+    case 'var':
+      return resolveVar(params, primitives, semantics);
+
+    case 'light-dark':
+      return resolveLightDarkColor(params, primitives, semantics);
+
+    case 'color-mix':
+      return resolveColorMix(params, primitives, semantics);
+  }
+
+  return;
+}
+
+const functionNamePattern = /^[a-zA-Z-]+\(/;
+
+export function parseFunction(value: string): [string, string[]] | [] {
+  const match = functionNamePattern.exec(value);
+  if (!match || value.slice(-1) !== ')') {
+    return [];
+  }
+
+  const funcName = match[0].slice(0, -1);
+  const params = parseParams(value.slice(match[0].length, -1)) || [];
+  return [funcName, params];
+}
+
+function resolveVar(
+  params: string[],
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): ResolvedColor {
   for (const key of Object.keys(primitives)) {
-    if (`var(${key})` === value) {
+    if (key === params[0]) {
       return resolveColor(primitives[key], primitives, semantics);
     }
   }
 
   for (const key of Object.keys(semantics)) {
-    if (`var(${key})` === value) {
+    if (key === params[0]) {
       return resolveColor(semantics[key], primitives, semantics);
     }
   }
+}
 
-  return;
+function resolveLightDarkColor(
+  params: string[],
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): [string, string] | undefined {
+  if (params.length < 2) return;
+
+  return unwrapLightDarkTuple(
+    resolveColor(params[0], primitives, semantics),
+    resolveColor(params[1], primitives, semantics),
+  );
+}
+
+function unwrapLightDarkTuple(
+  light: ResolvedColor,
+  dark: ResolvedColor,
+): [string, string] | undefined {
+  if (!light || !dark) return;
+
+  return [getLightColor(light), getDarkColor(dark)];
+}
+
+export function getLightColor(color: string | [string, string]): string {
+  return Array.isArray(color) ? color[0] : color;
+}
+
+export function getDarkColor(color: string | [string, string]): string {
+  return Array.isArray(color) ? color[1] : color;
+}
+
+// mostly placeholder for now: currently only supports basic color mix with
+// no color space specified or percentages given
+function resolveColorMix(
+  params: string[],
+  primitives: PrimitiveValues,
+  semantics: Semantics,
+): ResolvedColor {
+  if (params.length !== 2) return;
+
+  const color1 = resolveColor(params[0], primitives, semantics);
+  const color2 = resolveColor(params[1], primitives, semantics);
+
+  if (typeof color1 !== 'string' || typeof color2 !== 'string') return;
+
+  return Color.mix(color1, color2).toString({ format: 'oklch' });
+}
+
+// splits comma-separated list of strings, ignoring commas in parens
+export function parseParams(str: string): string[] | undefined {
+  let rest = str;
+  const values: string[] = [];
+  while (rest.length > 0) {
+    const [value, remainder] = parseNextParam(rest);
+    values.push(value.trim());
+    rest = remainder.trim();
+  }
+
+  return values;
+}
+
+// strips off next string from comma-separated list
+function parseNextParam(str: string): [string, string] {
+  let depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i]!;
+    if (ch === '(') {
+      depth++;
+    } else if (ch === ')') {
+      depth--;
+    }
+
+    if (ch === ',' && depth === 0) {
+      return [str.slice(0, i), str.slice(i + 1)];
+    }
+  }
+
+  return [str, ''];
 }

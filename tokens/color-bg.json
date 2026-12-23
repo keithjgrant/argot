@@ -13,7 +13,15 @@
       "$description": "Primary content surface.",
       "tier": "core",
       "usage": "main column, article, panel",
-      "pairsWith": ["text-primary", "text-secondary", "text-interactive"]
+      "pairsWith": [
+        "text-primary",
+        "text-secondary",
+        "text-subtle",
+        "text-interactive",
+        "text-brand",
+        "text-brand-secondary",
+        "icon-primary"
+      ]
     },
     "inset": {
       "$type": "color",
@@ -21,7 +29,15 @@
       "$description": "Recessed surface below the main background.",
       "tier": "core",
       "usage": "asides, wells, form fields, inputs",
-      "pairsWith": ["text-primary", "border-color"]
+      "pairsWith": [
+        "text-primary",
+        "text-secondary",
+        "text-subtle",
+        "text-interactive",
+        "text-brand",
+        "text-brand-secondary",
+        "icon-primary"
+      ]
     },
     "raised": {
       "$type": "color",
@@ -29,7 +45,14 @@
       "$description": "Surface elevated above the main background.",
       "tier": "core",
       "usage": "cards, menus, dropdowns, raised panels",
-      "pairsWith": ["text-primary", "border-color"]
+      "pairsWith": [
+        "text-primary",
+        "text-secondary",
+        "text-interactive",
+        "text-brand",
+        "text-brand-secondary",
+        "icon-primary"
+      ]
     },
     "inset-strong": {
       "$type": "color",
@@ -48,14 +71,15 @@
       "$value": "",
       "$description": "Background filled with the primary brand color.",
       "tier": "core",
-      "pairsWith": ["text-inverse", "text-brand"],
+      "pairsWith": ["text-on-brand"],
       "usage": "call-to-action buttons"
     },
     "brand-secondary": {
       "$type": "color",
       "$value": "",
       "$description": "Background filled with a secondary brand color.",
-      "tier": "core"
+      "tier": "core",
+      "pairsWith": ["text-on-brand"]
     },
     "success": {
       "$type": "color",
@@ -63,28 +87,32 @@
       "$description": "Background for success state regions.",
       "tier": "core",
       "usage": "banners, badges",
-      "pairsWith": ["text-success", "border-success"]
+      "pairsWith": ["text-success"],
+      "related": ["border-success"]
     },
     "warning": {
       "$type": "color",
       "$value": "",
       "$description": "Background for warning state regions.",
       "tier": "core",
-      "pairsWith": ["text-warning", "border-warning"]
+      "pairsWith": ["text-warning"],
+      "related": ["border-warning"]
     },
     "danger": {
       "$type": "color",
       "$value": "",
       "$description": "Background for danger/error state regions.",
       "tier": "core",
-      "pairsWith": ["text-danger", "border-danger"]
+      "pairsWith": ["text-danger"],
+      "related": ["border-danger"]
     },
     "info": {
       "$type": "color",
       "$value": "",
       "$description": "Background for informational state regions.",
       "tier": "core",
-      "pairsWith": ["text-info", "border-info"]
+      "pairsWith": ["text-info"],
+      "related": ["border-info"]
     },
     "disabled": {
       "$type": "color",
@@ -98,7 +126,7 @@
       "$value": "",
       "$description": "Contrasting surface inverted from the current theme (e.g. dark on light themes).",
       "tier": "core",
-      "pairsWith": ["text-inverse"]
+      "pairsWith": ["text-inverse", "icon-inverse"]
     }
   }
 }

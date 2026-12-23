@@ -57,7 +57,6 @@ export interface PaletteOptions {
 
 // Palette definition with all options filled in
 export interface NormalizedPaletteDefinition {
-  version: 1;
   seedColors: NormalizedSeedColor[];
   options: PaletteOptions;
 }
@@ -74,7 +73,6 @@ export interface PaletteScale {
 
 /** Raw OKLCH coordinates, before output gamut mapping or rounding. */
 export interface Palette {
-  version: 1;
   colors: PaletteScale[];
   options: PaletteOptions;
 }

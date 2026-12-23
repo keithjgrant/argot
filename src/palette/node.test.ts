@@ -10,7 +10,6 @@ import { loadPaletteDefinition, writePalette } from './node.ts';
 import type { PaletteDefinition } from '../config/types.ts';
 
 const definition: PaletteDefinition = {
-  version: 1,
   seedColors: [{ name: 'brand', color: 'oklch(60% 0.2 250)' }],
 };
 
@@ -95,7 +94,6 @@ describe('loadPaletteDefinition', () => {
     fs.writeFileSync(
       input,
       JSON.stringify({
-        version: 1,
         seedColors: [{ name: 'brand', color: 'not-a-color' }],
       }),
     );

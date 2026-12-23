@@ -37,7 +37,10 @@ export async function getConfig() {
   if (path === undefined) {
     return undefined;
   }
-  const result = require(path);
+
+  const resolved = require.resolve(path);
+  delete require.cache[resolved];
+  const result = require(resolved);
 
   if (path.endsWith('package.json')) {
     return result.argot;

@@ -8,7 +8,7 @@ hasSidebar: true
     <nav class="token-group-nav" aria-label="Token groups">
       <p>Token groups</p>
       <ul>
-        <li><a href="{{ '/docs/tokens/' | url }}"{% if page.url == '/docs/tokens/' %} aria-current="page"{% endif %}>All tokens</a></li>
+        <li><a href="{{ '/docs/tokens/reference/' | url }}"{% if page.url == '/docs/tokens/reference/' %} aria-current="page"{% endif %}>All tokens</a></li>
         {% for group in reference.sections %}
         <li><a href="{{ group.href | url }}"{% if page.url == group.href %} aria-current="page"{% endif %}>{{ group.title }} <span>{{ group.tokens.length }}</span></a></li>
         {% endfor %}

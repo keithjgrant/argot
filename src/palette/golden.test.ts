@@ -43,8 +43,7 @@ function definition(
 ): PaletteDefinition {
   const { l, c, h } = seed;
   return {
-    version: 1,
-    seedColors: [{ name: 'brand', color: `oklch(${l} ${c} ${h})` }],
+    seedColors: [{ name: 'brand', color: `oklch(${l * 100}% ${c} ${h}deg)` }],
     ...options,
   };
 }
@@ -123,7 +122,6 @@ describe('golden palette', () => {
               `--brand-${index + 1}`,
               value,
             ]),
-            ['--brand', `var(--brand-${expected.baseStep})`],
           ],
           `${id}: ${format}/${gamut} CSS declarations`,
         );

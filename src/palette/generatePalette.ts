@@ -21,7 +21,7 @@ function generatePalette(definition: PaletteDefinition): Palette {
   const colors = normalized.seedColors.map((seed) =>
     generateScale(seed, normalized.options),
   );
-  return { version: 1, options: normalized.options, colors };
+  return { options: normalized.options, colors };
 }
 
 function generateScale(seed: NormalizedSeedColor, options: PaletteOptions) {

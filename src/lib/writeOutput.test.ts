@@ -6,6 +6,7 @@ import path from 'node:path';
 import {
   assertPathInsideRoot,
   assertWritableOutputFile,
+  outputPathExists,
   writeOutput,
   writeOutputFile,
 } from './writeOutput.ts';
@@ -51,6 +52,20 @@ describe('assertPathInsideRoot', () => {
     assertPathInsideRoot(root, canonicalRoot);
     assertPathInsideRoot(path.join(root, 'nested/out.css'), canonicalRoot);
     assertPathInsideRoot(canonicalRoot, root);
+  });
+});
+
+describe('outputPathExists', () => {
+  test('should return false when the path is missing', (t) => {
+    const root = workspace(t);
+    assert.equal(outputPathExists(path.join(root, 'missing.css')), false);
+  });
+
+  test('should return true when any filesystem entry exists', (t) => {
+    const root = workspace(t);
+    const existing = path.join(root, 'existing.css');
+    fs.writeFileSync(existing, '');
+    assert.equal(outputPathExists(existing), true);
   });
 });
 

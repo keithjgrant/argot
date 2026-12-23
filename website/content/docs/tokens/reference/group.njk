@@ -4,7 +4,7 @@ pagination:
   data: reference.sections
   size: 1
   alias: section
-permalink: "/docs/tokens/{{ section.slug }}/index.html"
+permalink: "/docs/tokens/reference/{{ section.slug }}/index.html"
 eleventyComputed:
   title: "{{ section.title }}"
   description: "{{ section.intro }}"
@@ -51,4 +51,4 @@ eleventyComputed:
   {% endif %}
 </article>
 {% endfor %}
-<p><a href="{{ '/docs/tokens/' | url }}">← All tokens</a></p>
+<p><a href="{{ '/docs/tokens/reference/' | url }}">← All tokens</a></p>

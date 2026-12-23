@@ -15,15 +15,14 @@ Requires **Node.js 22.18+** (native ESM).
 
 ```bash
 npm install --save-dev argot-css
-npx argot styles/index.css dist/styles.css
+npx argot init
+npx argot
 ```
 
-Other common commands:
+`argot init` is interactive (TTY). For one-off processing without scaffold:
 
 ```bash
-npx argot semantics ./styles/vars-semantic.css
-npx argot palette ./palette.json ./styles/vars-primitive.css
-npx argot scaffold
+npx argot styles/index.css dist/styles.css
 ```
 
 See [Getting started](https://argot-css.dev/docs/getting-started/) on the site.

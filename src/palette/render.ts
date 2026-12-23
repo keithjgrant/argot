@@ -2,14 +2,17 @@ import Color from 'colorjs.io';
 import { checkName } from './validation.ts';
 import { generatePalette } from './generatePalette.ts';
 import type { PaletteDefinition } from '../config/types.ts';
-import type { PaletteOptions, OklchColor, Palette } from './types.ts';
+import type {
+  PaletteOptions,
+  OklchColor,
+  Palette,
+  ColorFormatEnum,
+} from './types.ts';
 
 /**
- * Render a model returned by generatePalette without mutating its raw steps.
- * Gamut mapping happens here, independently of CSS output format.
+ * Render a generated palette to CSS
  */
 function renderPaletteCss(palette: Palette): string {
-  // const options = normalizeOptions(palette.options);
   const blocks = palette.colors.map(({ name, baseStep, steps }) => {
     checkName(name, 'palette color name');
     const lines = steps.map(({ step, l, c, h }) => {
@@ -21,7 +24,7 @@ function renderPaletteCss(palette: Palette): string {
     if (!Number.isInteger(baseStep) || baseStep < 1 || baseStep > 16) {
       throw new Error('palette baseStep: expected an integer from 1 to 16');
     }
-    lines.push(`  --${name}: var(--${name}-${baseStep});`);
+    lines.unshift(`  /* ${name} (seed: ${baseStep}) */`);
     return lines.join('\n');
   });
   return [
@@ -32,6 +35,14 @@ function renderPaletteCss(palette: Palette): string {
     '',
   ].join('\n');
 }
+
+const FORMAT_COORDS: Partial<Record<ColorFormatEnum, string[]>> = {
+  oklch: ['<percentage>', '<number>', '<angle>'],
+  rgb: ['<number>[0, 255]', '<number>[0, 255]', '<number>[0, 255]'],
+  hsl: ['<angle>', '<percentage>', '<percentage>'],
+  hwb: ['<angle>', '<percentage>', '<percentage>'],
+  lch: ['<percentage>', '<number>', '<angle>'],
+};
 
 function formatColor(
   { l, c, h }: OklchColor,
@@ -51,11 +62,20 @@ function formatColor(
   if (format === 'hex') {
     return color.to('srgb').toString({ format: 'hex', collapse: false });
   }
-  return color.to(format).toString({ precision: 6 });
+  const space = format === 'rgb' ? 'srgb' : format;
+  const coords = FORMAT_COORDS[format];
+  if (coords) {
+    return color.to(space).toString({
+      precision: 4,
+      format,
+      coords,
+    });
+  }
+  return color.to(format).toString({ precision: 4 });
 }
 
 function generatePaletteCss(definition: PaletteDefinition): string {
   return renderPaletteCss(generatePalette(definition));
 }
 
-export { renderPaletteCss, generatePaletteCss };
+export { renderPaletteCss, generatePaletteCss, formatColor };
