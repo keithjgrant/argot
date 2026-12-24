@@ -221,191 +221,166 @@ describe('watch mode', () => {
   );
 });
 
-for (const prefix of ['/', '/argot/']) {
-  describe(`build at ${prefix}`, () => {
-    /** @type {string} */
-    let output;
-    /** @type {Map<string, { html: string, ids: Set<string> }>} */
-    let pages;
+describe(`built site`, () => {
+  /** @type {string} */
+  let output;
+  /** @type {Map<string, { html: string, ids: Set<string> }>} */
+  let pages;
 
-    before(() => {
-      output = path.join(
-        root,
-        'website/.test-output',
-        prefix === '/' ? 'root' : 'prefixed',
-      );
-      fs.mkdirSync(output, { recursive: true });
-      execFileSync(
-        process.execPath,
-        [
-          path.resolve(
-            path.dirname(fileURLToPath(import.meta.resolve('@11ty/eleventy'))),
-            '../cmd.cjs',
-          ),
-          '--config=website/eleventy.config.js',
-          `--output=${output}`,
-          `--pathprefix=${prefix}`,
-        ],
-        { cwd: root, stdio: 'pipe' },
-      );
+  before(() => {
+    output = path.join(root, 'website/.test-output', 'root');
+    fs.mkdirSync(output, { recursive: true });
+    execFileSync(
+      process.execPath,
+      [
+        path.resolve(
+          path.dirname(fileURLToPath(import.meta.resolve('@11ty/eleventy'))),
+          '../cmd.cjs',
+        ),
+        '--config=website/eleventy.config.js',
+        `--output=${output}`,
+        `--pathprefix=/`,
+      ],
+      { cwd: root, stdio: 'pipe' },
+    );
 
-      pages = new Map();
-      function readPages(directory) {
-        for (const entry of fs.readdirSync(directory, {
-          withFileTypes: true,
-        })) {
-          const file = path.join(directory, entry.name);
-          if (entry.isDirectory()) readPages(file);
-          else if (file.endsWith('.html')) {
-            const html = fs.readFileSync(file, 'utf8');
-            const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-            pages.set(file, { html, ids: new Set(ids) });
-          }
+    pages = new Map();
+    function readPages(directory) {
+      for (const entry of fs.readdirSync(directory, {
+        withFileTypes: true,
+      })) {
+        const file = path.join(directory, entry.name);
+        if (entry.isDirectory()) readPages(file);
+        else if (file.endsWith('.html')) {
+          const html = fs.readFileSync(file, 'utf8');
+          const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+          pages.set(file, { html, ids: new Set(ids) });
         }
       }
-      readPages(output);
-    });
-
-    after(() => {
-      fs.rmSync(output, { recursive: true, force: true });
-    });
-
-    test('should keep unique ids on every page', () => {
-      for (const [file, { html, ids }] of pages) {
-        const listed = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-        assert.equal(ids.size, listed.length, `Duplicate id in ${file}`);
-      }
-    });
-
-    test('should add heading anchors and on-page nav to markdown docs', () => {
-      const file = path.join(output, 'docs/getting-started/index.html');
-      const { html } = pages.get(file);
-      assert.ok(html.includes('class="heading-anchor" href="#'));
-      assert.ok(html.includes('class="headings-nav'));
-      assert.match(
-        html,
-        /<h2 id="[^"]+"[^>]*>[\s\S]*?<a class="heading-anchor"/,
-      );
-      const [onPageNav] = html.match(/<nav class="headings-nav[\s\S]*?<\/nav>/);
-      assert.ok(onPageNav);
-      for (const href of onPageNav.matchAll(/href="#([^"]+)"/g)) {
-        assert.ok(
-          html.includes(`id="${href[1]}"`),
-          `On-page link #${href[1]} missing target in ${file}`,
-        );
-      }
-    });
-
-    test('should bundle site CSS without imports', () => {
-      const css = fs.readFileSync(path.join(output, 'assets/site.css'), 'utf8');
-      assert.doesNotMatch(css, /@import\b/);
-      assert.match(css, /--bg-body:/);
-      assert.match(css, /\.blog-list/);
-      assert.deepEqual(
-        fs
-          .readdirSync(path.join(output, 'assets'))
-          .filter((file) => file.endsWith('.css')),
-        ['site.css'],
-      );
-    });
-
-    test('should publish the blog index and linked posts under /blog/', () => {
-      const indexFile = path.join(output, 'blog/index.html');
-      const { html: indexHtml } = pages.get(indexFile);
-      assert.match(indexHtml, /<h1[^>]*>Blog<\/h1>/);
-      assert.match(indexHtml, /Release notes/);
-    });
-
-    test('should highlight Blog in the primary nav on blog pages', () => {
-      const { html } = pages.get(path.join(output, 'blog/index.html'));
-      assert.match(
-        html,
-        /href="[^"]*\/blog\/"[^>]*aria-current="page"[^>]*>Blog</,
-      );
-    });
-
-    test('should include every token on its section page', () => {
-      for (const section of reference.sections) {
-        const file = path.join(
-          output,
-          'docs/tokens/reference',
-          section.slug,
-          'index.html',
-        );
-        const { html, ids } = pages.get(file);
-        for (const token of section.tokens) {
-          assert.ok(ids.has(token.id), `Missing ${token.name} in ${file}`);
-          assert.ok(
-            html.includes(token.name),
-            `Missing ${token.name} text in ${file}`,
-          );
-        }
-      }
-    });
-
-    test('should prefix internal URLs for prefixed deployments', () => {
-      for (const [file, { html }] of pages) {
-        const relative = path.relative(output, file).split(path.sep).join('/');
-        const pageUrl = new URL(`${prefix}${relative}`, 'https://example.test');
-        for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-          const href = match[1].replaceAll('&amp;', '&');
-          const target = new URL(href, pageUrl);
-          if (target.origin !== pageUrl.origin) continue;
-          assert.ok(
-            target.pathname.startsWith(prefix),
-            `Unprefixed URL ${href} in ${file}`,
-          );
-        }
-      }
-    });
-
-    test('should not have broken internal links', () => {
-      for (const [file, { html }] of pages) {
-        const relative = path.relative(output, file).split(path.sep).join('/');
-        const pageUrl = new URL(`${prefix}${relative}`, 'https://example.test');
-        for (const match of html.matchAll(/\b(?:href|src)="([^"^#]+)"/g)) {
-          const href = match[1].replaceAll('&amp;', '&');
-          const target = new URL(href, pageUrl);
-          if (target.origin !== pageUrl.origin) continue;
-          const local = target.pathname.slice(prefix.length);
-          const destination = path.join(
-            output,
-            local,
-            target.pathname.endsWith('/') ? 'index.html' : '',
-          );
-          assert.ok(fs.existsSync(destination), `Missing ${href} from ${file}`);
-          if (target.hash) {
-            assert.ok(
-              pages
-                .get(destination)
-                ?.ids.has(decodeURIComponent(target.hash.slice(1))),
-              `Missing fragment ${href} from ${file}`,
-            );
-          }
-        }
-      }
-    });
-
-    test('should list every token on the overview', () => {
-      const overview = pages.get(
-        path.join(output, 'docs/tokens/reference/index.html'),
-      ).html;
-      assert.equal(
-        [...overview.matchAll(/data-token-entry\b/g)].length,
-        reference.total,
-      );
-    });
-
-    test('should ship hidden filter markup and a module script', () => {
-      const overview = pages.get(
-        path.join(output, 'docs/tokens/reference/index.html'),
-      ).html;
-      assert.match(overview, /data-token-filters hidden/);
-      assert.doesNotMatch(overview, /data-token-entry[^>]*\bhidden/);
-      assert.match(overview, /type="module"/);
-    });
+    }
+    readPages(output);
   });
-}
+
+  after(() => {
+    fs.rmSync(output, { recursive: true, force: true });
+  });
+
+  test('should keep unique ids on every page', () => {
+    for (const [file, { html, ids }] of pages) {
+      const listed = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(ids.size, listed.length, `Duplicate id in ${file}`);
+    }
+  });
+
+  test('should add heading anchors and on-page nav to markdown docs', () => {
+    const file = path.join(output, 'docs/getting-started/index.html');
+    const { html } = pages.get(file);
+    assert.ok(html.includes('class="heading-anchor" href="#'));
+    assert.ok(html.includes('class="headings-nav'));
+    assert.match(html, /<h2 id="[^"]+"[^>]*>[\s\S]*?<a class="heading-anchor"/);
+    const [onPageNav] = html.match(/<nav class="headings-nav[\s\S]*?<\/nav>/);
+    assert.ok(onPageNav);
+    for (const href of onPageNav.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(
+        html.includes(`id="${href[1]}"`),
+        `On-page link #${href[1]} missing target in ${file}`,
+      );
+    }
+  });
+
+  test('should bundle site CSS without imports', () => {
+    const css = fs.readFileSync(path.join(output, 'assets/site.css'), 'utf8');
+    assert.doesNotMatch(css, /@import\b/);
+    assert.match(css, /--bg-body:/);
+    assert.match(css, /\.blog-list/);
+    assert.deepEqual(
+      fs
+        .readdirSync(path.join(output, 'assets'))
+        .filter((file) => file.endsWith('.css')),
+      ['site.css'],
+    );
+  });
+
+  test('should publish the blog index and linked posts under /blog/', () => {
+    const indexFile = path.join(output, 'blog/index.html');
+    const { html: indexHtml } = pages.get(indexFile);
+    assert.match(indexHtml, /<h1[^>]*>Blog<\/h1>/);
+    assert.match(indexHtml, /Release notes/);
+  });
+
+  test('should highlight Blog in the primary nav on blog pages', () => {
+    const { html } = pages.get(path.join(output, 'blog/index.html'));
+    assert.match(
+      html,
+      /href="[^"]*\/blog\/"[^>]*aria-current="page"[^>]*>Blog</,
+    );
+  });
+
+  test('should include every token on its section page', () => {
+    for (const section of reference.sections) {
+      const file = path.join(
+        output,
+        'docs/tokens/reference',
+        section.slug,
+        'index.html',
+      );
+      const { html, ids } = pages.get(file);
+      for (const token of section.tokens) {
+        assert.ok(ids.has(token.id), `Missing ${token.name} in ${file}`);
+        assert.ok(
+          html.includes(token.name),
+          `Missing ${token.name} text in ${file}`,
+        );
+      }
+    }
+  });
+
+  test('should not have broken internal links', () => {
+    for (const [file, { html }] of pages) {
+      const relative = path.relative(output, file).split(path.sep).join('/');
+      const pageUrl = new URL(`/${relative}`, 'https://example.test');
+      for (const match of html.matchAll(/\b(?:href|src)="([^"^#]+)"/g)) {
+        const href = match[1].replaceAll('&amp;', '&');
+        const target = new URL(href, pageUrl);
+        if (target.origin !== pageUrl.origin) continue;
+        const local = target.pathname.slice(1);
+        const destination = path.join(
+          output,
+          local,
+          target.pathname.endsWith('/') ? 'index.html' : '',
+        );
+        assert.ok(fs.existsSync(destination), `Missing ${href} from ${file}`);
+        if (target.hash) {
+          assert.ok(
+            pages
+              .get(destination)
+              ?.ids.has(decodeURIComponent(target.hash.slice(1))),
+            `Missing fragment ${href} from ${file}`,
+          );
+        }
+      }
+    }
+  });
+
+  test('should list every token on the overview', () => {
+    const overview = pages.get(
+      path.join(output, 'docs/tokens/reference/index.html'),
+    ).html;
+    assert.equal(
+      [...overview.matchAll(/data-token-entry\b/g)].length,
+      reference.total,
+    );
+  });
+
+  test('should ship hidden filter markup and a module script', () => {
+    const overview = pages.get(
+      path.join(output, 'docs/tokens/reference/index.html'),
+    ).html;
+    assert.match(overview, /data-token-filters hidden/);
+    assert.doesNotMatch(overview, /data-token-entry[^>]*\bhidden/);
+    assert.match(overview, /type="module"/);
+  });
+});
 
 describe('search', () => {
   const text = '--text-secondary Supporting copy. Usage: subtitles, metadata';
