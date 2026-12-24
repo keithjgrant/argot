@@ -1,6 +1,6 @@
 import { describe } from 'node:test';
 import { testRule } from 'stylelint-test-rule-node';
-import plugin, { ruleName } from './colorContrast.ts';
+import plugin, { ruleName } from './index.ts';
 
 describe('colorContrast lint rule', () => {
   testRule({
