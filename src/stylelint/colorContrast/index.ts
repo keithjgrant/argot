@@ -23,9 +23,18 @@ interface SemanticDeclarations {
   [key: string]: Declaration;
 }
 
-const ruleMessages = stylelint.utils.ruleMessages(ruleName, {
-  unexpected: (name, prop) =>
-    `Foreground property "${prop}" has insufficient contrast with x".`,
+const messages = stylelint.utils.ruleMessages(ruleName, {
+  unexpected: (
+    propA: string,
+    propB: string,
+    actual: number,
+    minContrast: number,
+    colorScheme?: 'light' | 'dark',
+  ) => {
+    const theme = colorScheme ? `${colorScheme} color scheme ` : '';
+    const rounded = actual.toFixed(2);
+    return `"${propA}" and "${propB}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${minContrast}:1)`;
+  },
 });
 
 const ruleFunction: stylelint.Rule = () => {
@@ -137,23 +146,31 @@ function checkContrast(
     }
     throw err;
   }
-  if (contrast >= minContrast) return;
-  const rounded = contrast.toFixed(2);
 
-  const theme = colorScheme ? `${colorScheme} color scheme ` : '';
-  const message = `"${color.name}" and "${pairColor.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${minContrast}:1)`;
-  const message2 = `"${pairColor.name}" and "${color.name}" have an insufficient ${theme}contrast ratio of ${rounded}:1 (goal: ${minContrast}:1)`;
+  if (contrast >= minContrast) return;
 
   stylelint.utils.report({
     ruleName,
     result,
-    message,
+    message: messages.unexpected(
+      color.name,
+      pairColor.name,
+      contrast,
+      minContrast,
+      colorScheme,
+    ),
     node: color.decl,
   });
   stylelint.utils.report({
     ruleName,
     result,
-    message: message2,
+    message: messages.unexpected(
+      pairColor.name,
+      color.name,
+      contrast,
+      minContrast,
+      colorScheme,
+    ),
     node: pairColor.decl,
   });
 }
@@ -187,7 +204,7 @@ function getMinContrast(tokenName: string, pairName: string): number {
 }
 
 ruleFunction.ruleName = ruleName;
-ruleFunction.messages = ruleMessages;
+ruleFunction.messages = messages;
 ruleFunction.meta = {
   url: 'https://argot-css.dev/docs/processor/linting/color-contrast/',
 };
