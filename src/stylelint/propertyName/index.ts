@@ -14,7 +14,7 @@ interface Options {
   };
 }
 
-const DEFAULT_OPTIONS: Options = {
+export const DEFAULT_OPTIONS: Options = {
   primitiveFiles: ['**/vars-primitive.css', '**/primitives.css'],
   semanticFiles: ['**/vars-semantic.css', '**/semantics.css'],
   patterns: {
@@ -24,7 +24,7 @@ const DEFAULT_OPTIONS: Options = {
   },
 };
 
-const messages = stylelint.utils.ruleMessages(ruleName, {
+export const messages = stylelint.utils.ruleMessages(ruleName, {
   unexpected: (type: string, name: string, pattern: string | RegExp) => {
     return `Expected ${type} custom property "${name}" to match pattern "${pattern}"`;
   },
@@ -92,8 +92,20 @@ const ruleFunction: stylelint.Rule = (opts) => {
         options.patterns.module,
       );
 
-      // if (inPrimitiveFile && inSemanticFile) {
-      // }
+      if (inPrimitiveFile && inSemanticFile) {
+        if (!matchesPrimitive && !matchesSemantic) {
+          report(
+            decl,
+            result,
+            messages.unexpected(
+              'semantic',
+              decl.prop,
+              options.patterns.semantic,
+            ),
+          );
+        }
+        return;
+      }
 
       if (inPrimitiveFile && !matchesPrimitive) {
         report(
@@ -107,7 +119,7 @@ const ruleFunction: stylelint.Rule = (opts) => {
         );
       }
 
-      if (inSemanticFile && !matchesSemantic) {
+      if (inSemanticFile && !matchesSemantic && !matchesModule) {
         report(
           decl,
           result,
