@@ -35,9 +35,9 @@ parameter, or by specifying a pathname in the `lintConfig` key of your
 
 ## Argot Stylelint plugins
 
-Argot has three custom lint rules planned for development, each meant to enforce
-aspects of the three-tier [custom property
-structure]({{ '/docs/custom-property-structure/' | url }}).
+Argot ships custom Stylelint rules meant to enforce aspects of the three-tier
+[custom property structure]({{ '/docs/custom-property-structure/' | url }}). Two
+are available today; a third is planned for development.
 
 ## Shareable config
 
@@ -52,36 +52,38 @@ That config:
 
 - Registers Argot’s Stylelint plugins
 - Enables `argot/color-contrast`
+- Enables `argot/property-name`
 
 It does **not** extend `stylelint-config-recommended` by itself. For standalone
-lint that applies that config plus the color contrast rule:
+lint with recommended rules plus Argot plugins:
 
 ```js
-import { colorContrast } from 'argot-css/stylelint';
+import { colorContrast, propertyName } from 'argot-css/stylelint';
 
 export default {
   extends: ['stylelint-config-recommended'],
-  plugins: [colorContrast],
+  plugins: [colorContrast, propertyName],
   rules: {
     'argot/color-contrast': true,
+    'argot/property-name': true,
   },
 };
 ```
 
 ## Package entrypoints
 
-| Import                       | Provides                              |
-| ---------------------------- | ------------------------------------- |
-| `argot-css/stylelint`        | Plugin exports (e.g. `colorContrast`) |
-| `argot-css/stylelint/config` | Shareable config object               |
+| Import                       | Provides                                         |
+| ---------------------------- | ------------------------------------------------ |
+| `argot-css/stylelint`        | Plugin exports (`colorContrast`, `propertyName`) |
+| `argot-css/stylelint/config` | Shareable config object                          |
 
 Stylelint is an optional peer dependency; install it in the consumer project
 when you lint outside the bundled processor path.
 
 ## Rules
 
-| Rule                                                                    | Status  | Docs      |
-| ----------------------------------------------------------------------- | ------- | --------- |
-| [`argot/color-contrast`]({{ '/docs/processor/linting/color-contrast/'   | url }}) | Available | Checks WCAG 2.1 contrast between paired semantic color tokens |
-| [`argot/property-naming`]({{ '/docs/processor/linting/property-naming/' | url }}) | Planned   | Stub                                                          |
-| [`argot/property-usage`]({{ '/docs/processor/linting/property-usage/'   | url }}) | Planned   | Stub                                                          |
+| Rule                                                                  | Status  | Docs      |
+| --------------------------------------------------------------------- | ------- | --------- |
+| [`argot/color-contrast`]({{ '/docs/processor/linting/color-contrast/' | url }}) | Available | Checks WCAG 2.1 contrast between paired semantic color tokens |
+| [`argot/property-name`]({{ '/docs/processor/linting/property-name/'   | url }}) | Available | Checks custom property declaration names by file tier         |
+| [`argot/property-usage`]({{ '/docs/processor/linting/property-usage/' | url }}) | Planned   | Stub                                                          |

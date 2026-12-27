@@ -1,4 +1,5 @@
-import colorContrast from './rules/colorContrast.ts';
+import colorContrast from './colorContrast/index.ts';
+import propertyName from './propertyName/index.ts';
 
 /** Stylelint plugins shipped by Argot. */
-export { colorContrast };
+export { colorContrast, propertyName };

@@ -1,5 +1,5 @@
 import type { Config } from 'stylelint';
-import { colorContrast } from './index.ts';
+import { colorContrast, propertyName } from './index.ts';
 
 /**
  * Shareable Stylelint config for Argot token usage.
@@ -11,8 +11,9 @@ import { colorContrast } from './index.ts';
  * };
  */
 export default {
-  plugins: [colorContrast],
+  plugins: [colorContrast, propertyName],
   rules: {
     'argot/color-contrast': true,
+    'argot/property-name': true,
   },
 } satisfies Config;
