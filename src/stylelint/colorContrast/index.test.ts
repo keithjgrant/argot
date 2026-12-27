@@ -201,7 +201,8 @@ describe('colorContrast lint rule', () => {
       config: true,
       accept: [
         {
-          description: 'should accept icon-primary at the UI contrast threshold',
+          description:
+            'should accept icon-primary at the UI contrast threshold',
           code: `
             :root {
               --gray-1: #ffffff;

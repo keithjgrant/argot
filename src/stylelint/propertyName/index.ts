@@ -30,22 +30,6 @@ export const messages = stylelint.utils.ruleMessages(ruleName, {
   },
 });
 
-/*
-  if primitive/semantic filenames overlap:
-    - assert matches either pattern
-    - assert selector is :root/html
-    - return
-  in primitive file:
-    - assert matches primitive pattern
-    - assert selector is :root/html
-  in semantic file:
-    - assert matches semantic or module pattern
-    - assert selector is :root/html
-  in any other file:
-    - assert matches module pattern
-    - assert selector is not :root/html ? (with option to disable this check)
-*/
-
 const ruleFunction: stylelint.Rule = (opts) => {
   const options: Options = isObject(opts)
     ? {
