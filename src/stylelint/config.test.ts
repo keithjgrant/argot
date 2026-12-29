@@ -7,6 +7,14 @@ describe('config', () => {
   test('should enable the color-contrast rule', () => {
     assert.equal(config.rules['argot/color-contrast'], true);
   });
+
+  test('should enable the property-name rule', () => {
+    assert.equal(config.rules['argot/property-name'], true);
+  });
+
+  test('should enable the property-usage rule', () => {
+    assert.equal(config.rules['argot/property-usage'], true);
+  });
 });
 
 describe('integration', () => {

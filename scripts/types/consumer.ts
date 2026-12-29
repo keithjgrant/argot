@@ -23,7 +23,11 @@ import {
   type WritePaletteOptions,
   type WritePaletteResult,
 } from 'argot-css/palette/node';
-import { colorContrast } from 'argot-css/stylelint';
+import {
+  colorContrast,
+  propertyName,
+  propertyUsage,
+} from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
 import { processStylesheet } from 'argot-css/processor';
 import type { Config, Plugin } from 'stylelint';
@@ -77,7 +81,7 @@ const rendered: string = renderCss([section]);
 const template = writeTemplate('semantics.css', tokenOptions);
 const filename: string = template.path;
 const lintConfig: Config = config;
-const lintPlugins: Plugin[] = [colorContrast];
+const lintPlugins: Plugin[] = [colorContrast, propertyName, propertyUsage];
 const runProcessor: typeof processStylesheet = processStylesheet;
 
 // @ts-expect-error Curve options must be one of the supported named values.

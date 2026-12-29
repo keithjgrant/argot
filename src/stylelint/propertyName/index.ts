@@ -59,7 +59,10 @@ const ruleFunction: stylelint.Rule = (opts) => {
         sourceFile,
         options.primitiveFiles,
       );
-      const inSemanticFile = fileMatchesGlobs(sourceFile, options.semanticFiles);
+      const inSemanticFile = fileMatchesGlobs(
+        sourceFile,
+        options.semanticFiles,
+      );
 
       const matchesPrimitive = propMatchesPattern(
         decl.prop,

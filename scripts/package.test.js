@@ -143,7 +143,11 @@ import {
   generatePalette, generatePaletteCss, parseCssColor,
 } from 'argot-css/palette';
 import { loadPaletteDefinition, writePalette } from 'argot-css/palette/node';
-import { colorContrast } from 'argot-css/stylelint';
+import {
+  colorContrast,
+  propertyName,
+  propertyUsage,
+} from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
 import { processStylesheet } from 'argot-css/processor';
 import path from 'node:path';
@@ -156,6 +160,8 @@ assert.equal(palette.colors[0].steps.length, 16);
 assert.match(generatePaletteCss(definition), /--brand-16:/);
 assert.match(generateCss(), /--text-primary:/);
 assert.equal(colorContrast.ruleName, 'argot/color-contrast');
+assert.equal(propertyName.ruleName, 'argot/property-name');
+assert.equal(propertyUsage.ruleName, 'argot/property-usage');
 const result = writePalette('palette.css', definition);
 assert.equal(result.written, true);
 const fs = await import('node:fs');
@@ -172,6 +178,7 @@ assert.equal(
   \`stylelint reported errors: \${JSON.stringify(lint.results[0]?.warnings ?? [], null, 2)}\`,
 );
 assert.equal(config.plugins[0].ruleName, 'argot/color-contrast');
+assert.equal(config.rules['argot/property-usage'], true);
 const input = path.join(process.cwd(), 'processor-input.css');
 const output = path.join(process.cwd(), 'processor-output.css');
 fs.writeFileSync(input, 'a { color: red; }\\n');
