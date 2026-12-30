@@ -1,13 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  isColorPrimitive,
-  isColor,
-  getToken,
-  resolveColor,
-  parseFunction,
-  parseParams,
-} from './util.ts';
+import { isColorPrimitive, isColor } from './isColor.ts';
+import { getToken } from './getToken.ts';
+import { resolveColor } from './resolveColor.ts';
+import { parseFunction, parseParams } from './parseCssFunction.ts';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
 
 describe('stylelint utils', () => {

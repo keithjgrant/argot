@@ -1,15 +1,15 @@
 import stylelint from 'stylelint';
 import Color from 'colorjs.io';
 import type { Declaration } from 'postcss';
+import { isColorPrimitive } from './isColor.ts';
+import { getToken } from './getToken.ts';
 import {
-  isColorPrimitive,
-  getToken,
   resolveColor,
   getLightColor,
   getDarkColor,
   type PrimitiveValues,
   type Semantics,
-} from './util.ts';
+} from './resolveColor.ts';
 import { isCustomPropertyDeclaration } from '../shared/customProperty.ts';
 import { loadTokens } from '../../semantics/load-tokens.ts';
 
