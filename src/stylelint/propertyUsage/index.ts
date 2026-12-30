@@ -9,6 +9,8 @@ import {
 } from '../shared/fileTier.ts';
 import {
   collectPrimitiveNamesFromRoot,
+  DEFAULT_IGNORE_DIRECTORIES,
+  DEFAULT_STYLES_DIRECTORIES,
   findCustomPropertyVarNames,
   isAllowedPrimitiveUsage,
   loadPrimitiveNamesFromFiles,
@@ -21,12 +23,23 @@ export interface Options {
   semanticFiles: string[];
   /** When true (default), primitives may define module-tier custom properties. */
   allowPrimitivesInModules: boolean;
+  /**
+   * Directories under the project root searched for primitive files on disk.
+   * Use `'.'` to search the project root.
+   */
+  stylesDirectories: string[];
+  /**
+   * Directory names (path segments) excluded from on-disk primitive discovery.
+   */
+  ignoreDirectories: string[];
 }
 
 export const DEFAULT_OPTIONS: Options = {
   primitiveFiles: [...DEFAULT_PRIMITIVE_FILES],
   semanticFiles: [...DEFAULT_SEMANTIC_FILES],
   allowPrimitivesInModules: true,
+  stylesDirectories: [...DEFAULT_STYLES_DIRECTORIES],
+  ignoreDirectories: [...DEFAULT_IGNORE_DIRECTORIES],
 };
 
 export const messages = stylelint.utils.ruleMessages(ruleName, {
@@ -51,11 +64,13 @@ const ruleFunction: stylelint.Rule = (opts) => {
       root,
       options.primitiveFiles,
     );
-    const searchRoot = resolvePrimitiveSearchRoot(root, result);
-    const fromDisk = await loadPrimitiveNamesFromFiles(
-      options.primitiveFiles,
-      searchRoot,
-    );
+    const projectRoot = resolvePrimitiveSearchRoot(root, result);
+    const fromDisk = await loadPrimitiveNamesFromFiles({
+      primitiveFiles: options.primitiveFiles,
+      projectRoot,
+      stylesDirectories: options.stylesDirectories,
+      ignoreDirectories: options.ignoreDirectories,
+    });
 
     const primitiveNames = new Set<string>([...fromTree, ...fromDisk]);
     if (primitiveNames.size === 0) return;

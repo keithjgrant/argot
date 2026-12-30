@@ -168,6 +168,8 @@ export default {
     'argot/property-usage': {
       primitiveFiles: ['**/tokens/raw.css'],
       semanticFiles: ['**/tokens/intent.css'],
+      stylesDirectories: ['styles', 'packages/ui/styles'],
+      ignoreDirectories: ['node_modules', 'dist', 'coverage'],
       allowPrimitivesInModules: false,
     },
   },
@@ -176,11 +178,13 @@ export default {
 
 Any omitted fields retain the default values.
 
-| Option                     | Type       | Default                                          | Role                                                                                                 |
-| -------------------------- | ---------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `primitiveFiles`           | `string[]` | `['**/vars-primitive.css', '**/primitives.css']` | Globs for primitive property files                                                                   |
-| `semanticFiles`            | `string[]` | `['**/vars-semantic.css', '**/semantics.css']`   | Globs for semantic properties file                                                                   |
-| `allowPrimitivesInModules` | `boolean`  | `true`                                           | When `false`, primitives may only be used to define custom properties in primitive or semantic files |
+| Option                     | Type       | Default                                                    | Role                                                                                                 |
+| -------------------------- | ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `primitiveFiles`           | `string[]` | `['**/vars-primitive.css', '**/primitives.css']`           | Globs for primitive property files                                                                   |
+| `semanticFiles`            | `string[]` | `['**/vars-semantic.css', '**/semantics.css']`             | Globs for semantic properties files                                                                  |
+| `stylesDirectories`        | `string[]` | `['.']`                                                    | Directories under the project root searched for primitive files.                                     |
+| `ignoreDirectories`        | `string[]` | `node_modules`, `.git`, `dist`, `build`, `out`, `coverage` | Directories excluded from search for primitive/semantic properties                                   |
+| `allowPrimitivesInModules` | `boolean`  | `true`                                                     | When `false`, primitives may only be used to define custom properties in primitive or semantic files |
 
 ## Related
 
