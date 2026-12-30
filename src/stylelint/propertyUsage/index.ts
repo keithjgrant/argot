@@ -11,10 +11,9 @@ import {
   collectPrimitiveNamesFromRoot,
   DEFAULT_IGNORE_DIRECTORIES,
   DEFAULT_STYLES_DIRECTORIES,
-  findCustomPropertyVarNames,
-  isAllowedPrimitiveUsage,
   loadPrimitiveNamesFromFiles,
-} from './util.ts';
+} from './primitiveNames.ts';
+import { findCustomPropertyVarNames, isAllowedPrimitiveUsage } from './util.ts';
 
 export const ruleName = 'argot/property-usage';
 

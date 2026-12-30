@@ -1,5 +1,6 @@
-import type { TokenSection } from '../../semantics/load-tokens.ts';
 import Color from 'colorjs.io';
+import { isColor } from './isColor.ts';
+import { parseFunction } from './parseCssFunction.ts';
 
 type ResolvedColor = string | [string, string] | undefined;
 
@@ -9,55 +10,6 @@ export interface PrimitiveValues {
 
 export interface Semantics {
   [key: string]: string | [string, string];
-}
-
-const primitiveNamePattern = /^--[a-zA-Z0-9-_]+-[0-9]+$/;
-
-export function isColorPrimitive(prop: string, value: string) {
-  const match = primitiveNamePattern.exec(prop);
-  if (!match) {
-    return false;
-  }
-  return isColor(value);
-}
-
-const hexColorPattern = /^#([0-9a-f]{3,8})$/;
-const colorFuncs = [
-  'oklch(',
-  'hsl(',
-  'hsla(',
-  'rgb(',
-  'rgba(',
-  'hwb(',
-  'oklab(',
-  'lch(',
-  'lab(',
-];
-// TODO: keyword colors?
-
-/* loose color match; more permissive is ok */
-export function isColor(value: string) {
-  const hexMatch = hexColorPattern.exec(value);
-  if (hexMatch) {
-    return true;
-  }
-  for (const func of colorFuncs) {
-    if (value.startsWith(func)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-export function getToken(name: string, tokens: TokenSection[]) {
-  for (const section of tokens) {
-    const match = section.tokens.find((t) => t.name === name);
-    if (match) {
-      return match;
-    }
-  }
-
-  return null;
 }
 
 export function resolveColor(
@@ -93,19 +45,6 @@ export function resolveColor(
   }
 
   return;
-}
-
-const functionNamePattern = /^[a-zA-Z-]+\(/;
-
-export function parseFunction(value: string): [string, string[]] | [] {
-  const match = functionNamePattern.exec(value);
-  if (!match || value.slice(-1) !== ')') {
-    return [];
-  }
-
-  const funcName = match[0].slice(0, -1);
-  const params = parseParams(value.slice(match[0].length, -1)) || [];
-  return [funcName, params];
 }
 
 function resolveVar(
@@ -171,36 +110,4 @@ function resolveColorMix(
   if (typeof color1 !== 'string' || typeof color2 !== 'string') return;
 
   return Color.mix(color1, color2).toString({ format: 'oklch' });
-}
-
-// splits comma-separated list of strings, ignoring commas in parens
-export function parseParams(str: string): string[] | undefined {
-  let rest = str;
-  const values: string[] = [];
-  while (rest.length > 0) {
-    const [value, remainder] = parseNextParam(rest);
-    values.push(value.trim());
-    rest = remainder.trim();
-  }
-
-  return values;
-}
-
-// strips off next string from comma-separated list
-function parseNextParam(str: string): [string, string] {
-  let depth = 0;
-  for (let i = 0; i < str.length; i++) {
-    const ch = str[i]!;
-    if (ch === '(') {
-      depth++;
-    } else if (ch === ')') {
-      depth--;
-    }
-
-    if (ch === ',' && depth === 0) {
-      return [str.slice(0, i), str.slice(i + 1)];
-    }
-  }
-
-  return [str, ''];
 }

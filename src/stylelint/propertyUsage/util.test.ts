@@ -6,12 +6,11 @@ import { after, describe, test } from 'node:test';
 import postcss, { type Declaration, type Root } from 'postcss';
 import {
   collectPrimitiveNamesFromRoot,
-  findCustomPropertyVarNames,
-  isAllowedPrimitiveUsage,
   isIgnoredFilePath,
   loadPrimitiveNamesFromFiles,
   resolveStylesSearchRoots,
-} from './util.ts';
+} from './primitiveNames.ts';
+import { findCustomPropertyVarNames, isAllowedPrimitiveUsage } from './util.ts';
 
 describe('findCustomPropertyVarNames', () => {
   test('should return custom properties referenced by var()', () => {
