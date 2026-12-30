@@ -1,6 +1,5 @@
 import type { TokenSection } from '../../semantics/load-tokens.ts';
 import Color from 'colorjs.io';
-import { isCustomPropertyDeclaration } from '../shared/customProperty.ts';
 
 type ResolvedColor = string | [string, string] | undefined;
 
@@ -11,8 +10,6 @@ export interface PrimitiveValues {
 export interface Semantics {
   [key: string]: string | [string, string];
 }
-
-export { isCustomPropertyDeclaration };
 
 const primitiveNamePattern = /^--[a-zA-Z0-9-_]+-[0-9]+$/;
 
