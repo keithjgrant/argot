@@ -58,13 +58,3 @@
     min-width: 0;
   }
 }
-
-.shell-placeholder {
-  margin-block-start: var(--space-lg);
-  padding: var(--space-lg);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--border-radius-md);
-  background: var(--bg-inset);
-  color: var(--text-subtle);
-  font-size: var(--font-size-sm);
-}

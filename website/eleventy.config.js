@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import markdownIt from 'markdown-it';
 import { buildReference, reloadTokenLoader } from './lib/reference.js';
-import { docsStubs } from './lib/docs-stubs.js';
 import docsHeadingsPlugin from './lib/docs-headings.js';
 
 const markdown = markdownIt({ html: true, linkify: true });
@@ -21,7 +20,6 @@ const ARGOT_CONFIG = {
 export default function (eleventyConfig) {
   eleventyConfig.addPlugin(docsHeadingsPlugin);
   eleventyConfig.addGlobalData('reference', () => buildReference());
-  eleventyConfig.addGlobalData('docsStubs', docsStubs);
 
   eleventyConfig.addFilter('blogDate', formatBlogDate);
   eleventyConfig.addFilter('blogDateIso', formatBlogDateIso);
