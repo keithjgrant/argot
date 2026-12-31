@@ -2,7 +2,6 @@ import stylelint from 'stylelint';
 import Color from 'colorjs.io';
 import type { Declaration } from 'postcss';
 import {
-  isCustomPropertyDeclaration,
   isColorPrimitive,
   getToken,
   resolveColor,
@@ -11,6 +10,7 @@ import {
   type PrimitiveValues,
   type Semantics,
 } from './util.ts';
+import { isCustomPropertyDeclaration } from '../shared/customProperty.ts';
 import { loadTokens } from '../../semantics/load-tokens.ts';
 
 export const ruleName = 'argot/color-contrast';

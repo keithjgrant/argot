@@ -1,6 +1,11 @@
-import { matchesGlob } from 'node:path';
 import stylelint from 'stylelint';
-import type { ChildNode, Declaration } from 'postcss';
+import type { Declaration } from 'postcss';
+import { isCustomPropertyDeclaration } from '../shared/customProperty.ts';
+import {
+  DEFAULT_PRIMITIVE_FILES,
+  DEFAULT_SEMANTIC_FILES,
+  fileMatchesGlobs,
+} from '../shared/fileTier.ts';
 
 export const ruleName = 'argot/property-name';
 
@@ -15,8 +20,8 @@ interface Options {
 }
 
 export const DEFAULT_OPTIONS: Options = {
-  primitiveFiles: ['**/vars-primitive.css', '**/primitives.css'],
-  semanticFiles: ['**/vars-semantic.css', '**/semantics.css'],
+  primitiveFiles: [...DEFAULT_PRIMITIVE_FILES],
+  semanticFiles: [...DEFAULT_SEMANTIC_FILES],
   patterns: {
     primitive: /^([a-z][a-z0-9]*)(-[a-z0-9]+)*$/,
     semantic: /^([a-z][a-z0-9]*)(-[a-z0-9]+)*$/,
@@ -50,18 +55,14 @@ const ruleFunction: stylelint.Rule = (opts) => {
 
       if (!sourceFile) return;
 
-      let inPrimitiveFile = false;
-      for (const glob of options.primitiveFiles) {
-        if (matchesGlob(sourceFile, glob)) {
-          inPrimitiveFile = true;
-        }
-      }
-      let inSemanticFile = false;
-      for (const glob of options.semanticFiles) {
-        if (matchesGlob(sourceFile, glob)) {
-          inSemanticFile = true;
-        }
-      }
+      const inPrimitiveFile = fileMatchesGlobs(
+        sourceFile,
+        options.primitiveFiles,
+      );
+      const inSemanticFile = fileMatchesGlobs(
+        sourceFile,
+        options.semanticFiles,
+      );
 
       const matchesPrimitive = propMatchesPattern(
         decl.prop,
@@ -121,13 +122,6 @@ const ruleFunction: stylelint.Rule = (opts) => {
     });
   };
 };
-
-// TODO: move to common utils/shared with color-contrast
-export function isCustomPropertyDeclaration(
-  rule: ChildNode,
-): rule is Declaration {
-  return rule.type === 'decl' && rule.prop.startsWith('--');
-}
 
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
 function isObject(val: any) {

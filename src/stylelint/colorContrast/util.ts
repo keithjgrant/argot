@@ -1,4 +1,3 @@
-import type { ChildNode, Declaration } from 'postcss';
 import type { TokenSection } from '../../semantics/load-tokens.ts';
 import Color from 'colorjs.io';
 
@@ -10,12 +9,6 @@ export interface PrimitiveValues {
 
 export interface Semantics {
   [key: string]: string | [string, string];
-}
-
-export function isCustomPropertyDeclaration(
-  rule: ChildNode,
-): rule is Declaration {
-  return rule.type === 'decl' && rule.prop.startsWith('--');
 }
 
 const primitiveNamePattern = /^--[a-zA-Z0-9-_]+-[0-9]+$/;

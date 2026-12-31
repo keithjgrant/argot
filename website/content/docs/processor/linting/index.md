@@ -36,8 +36,7 @@ parameter, or by specifying a pathname in the `lintConfig` key of your
 ## Argot Stylelint plugins
 
 Argot ships custom Stylelint rules meant to enforce aspects of the three-tier
-[custom property structure]({{ '/docs/custom-property-structure/' | url }}). Two
-are available today; a third is planned for development.
+[custom property structure]({{ '/docs/custom-property-structure/' | url }}).
 
 ## Shareable config
 
@@ -53,29 +52,38 @@ That config:
 - Registers Argot’s Stylelint plugins
 - Enables `argot/color-contrast`
 - Enables `argot/property-name`
+- Enables `argot/property-usage`
 
 It does **not** extend `stylelint-config-recommended` by itself. For standalone
-lint with recommended rules plus Argot plugins:
+lint with recommended rules plus Argot plugins, add
+`stylelint-config-recommended` to your config `extends` array.
+
+Alternately, you can apply each Argot rule individually:
 
 ```js
-import { colorContrast, propertyName } from 'argot-css/stylelint';
+import {
+  colorContrast,
+  propertyName,
+  propertyUsage,
+} from 'argot-css/stylelint';
 
 export default {
   extends: ['stylelint-config-recommended'],
-  plugins: [colorContrast, propertyName],
+  plugins: [colorContrast, propertyName, propertyUsage],
   rules: {
     'argot/color-contrast': true,
     'argot/property-name': true,
+    'argot/property-usage': true,
   },
 };
 ```
 
 ## Package entrypoints
 
-| Import                       | Provides                                         |
-| ---------------------------- | ------------------------------------------------ |
-| `argot-css/stylelint`        | Plugin exports (`colorContrast`, `propertyName`) |
-| `argot-css/stylelint/config` | Shareable config object                          |
+| Import                       | Provides                                                          |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `argot-css/stylelint`        | Plugin exports (`colorContrast`, `propertyName`, `propertyUsage`) |
+| `argot-css/stylelint/config` | Shareable config object                                           |
 
 Stylelint is an optional peer dependency; install it in the consumer project
 when you lint outside the bundled processor path.
@@ -84,6 +92,6 @@ when you lint outside the bundled processor path.
 
 | Rule                                                                  | Status  | Docs      |
 | --------------------------------------------------------------------- | ------- | --------- |
-| [`argot/color-contrast`]({{ '/docs/processor/linting/color-contrast/' | url }}) | Available | Checks WCAG 2.1 contrast between paired semantic color tokens |
-| [`argot/property-name`]({{ '/docs/processor/linting/property-name/'   | url }}) | Available | Checks custom property declaration names by file tier         |
-| [`argot/property-usage`]({{ '/docs/processor/linting/property-usage/' | url }}) | Planned   | Stub                                                          |
+| [`argot/color-contrast`]({{ '/docs/processor/linting/color-contrast/' | url }}) | Available | Checks WCAG 2.1 contrast between paired semantic color tokens          |
+| [`argot/property-name`]({{ '/docs/processor/linting/property-name/'   | url }}) | Available | Checks custom property declaration names by file tier                  |
+| [`argot/property-usage`]({{ '/docs/processor/linting/property-usage/' | url }}) | Available | Ensures primitive custom properties are not used directly when styling |

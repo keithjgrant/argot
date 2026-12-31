@@ -15,7 +15,11 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { generateCss, renderCss, writeTemplate } from 'argot-css/semantics';
 import { generatePalette } from 'argot-css/palette';
-import { colorContrast } from 'argot-css/stylelint';
+import {
+  colorContrast,
+  propertyName,
+  propertyUsage,
+} from 'argot-css/stylelint';
 import config from 'argot-css/stylelint/config';
 import { processStylesheet } from 'argot-css/processor';
 
@@ -38,8 +42,18 @@ describe('public package entrypoints', () => {
     assert.equal(colorContrast.ruleName, 'argot/color-contrast');
   });
 
-  test('should enable color-contrast in the published config', () => {
+  test('should expose the property-name stylelint plugin', () => {
+    assert.equal(propertyName.ruleName, 'argot/property-name');
+  });
+
+  test('should expose the property-usage stylelint plugin', () => {
+    assert.equal(propertyUsage.ruleName, 'argot/property-usage');
+  });
+
+  test('should enable Argot stylelint rules in the published config', () => {
     assert.equal(config.rules['argot/color-contrast'], true);
+    assert.equal(config.rules['argot/property-name'], true);
+    assert.equal(config.rules['argot/property-usage'], true);
   });
 
   test('should expose processStylesheet', () => {
